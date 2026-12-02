@@ -129,3 +129,44 @@ test("loja aberta com entregas suspensas: a caixa recolher/entrega continua a ap
     assert.deepEqual(erros, []);
   } finally { await amb.fechar(); }
 });
+
+test("pausa = montra: produtos a cores, sem preços, sem «+» e sem «Em pausa.» nos cartões; fora da pausa tudo normal", async () => {
+  const amb = await abrir({ contexto: TEL, pausa: true });
+  try {
+    const { page, erros } = await pagina(amb, "2026-12-02T10:00:00-01:00");
+    await page.waitForTimeout(400);
+    const r = await page.evaluate(() => {
+      const vis = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+      const txt = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) { const n = w.currentNode, t = n.textContent.trim(); if (t && vis(n.parentElement) && /\d{2,4}\s*(\$|ECV)|\$\s*\d/.test(t)) txt.push(t); }
+      return {
+        montra: document.documentElement.classList.contains("montra"),
+        precos: [...document.querySelectorAll(".best-price,.pc-pr,.drop-price,.combo .cp,.it .pr")].filter(vis).length,
+        mais: [...document.querySelectorAll(".best-add,.pc-add,.combo .add,.drop-add")].filter(vis).length,
+        status: [...document.querySelectorAll(".best-status,.drop-st,.cesg")].filter(vis).length,
+        opac: getComputedStyle(document.querySelector(".best-card")).opacity,
+        filtro: getComputedStyle(document.querySelector(".drop-media figure img")).filter,
+        legenda: document.querySelector('[data-i18n="dropP1s"]').textContent,
+        pdf: vis(document.querySelector(".pdflink")),
+        txt
+      };
+    });
+    assert.equal(r.montra, true);
+    assert.equal(r.precos, 0); assert.equal(r.mais, 0); assert.equal(r.status, 0);
+    assert.equal(r.opac, "1"); assert.equal(r.filtro, "none");
+    assert.equal(r.legenda, "copo 355 ml");
+    assert.equal(r.pdf, false);
+    assert.deepEqual(r.txt, [], "texto com preço à vista: " + JSON.stringify(r.txt));
+    /* continua sem se poder encomendar: tocar no açaí não abre a folha */
+    await page.evaluate(() => { const b = document.querySelector(".best-card .best-media"); b && b.click(); });
+    assert.equal(await page.locator("#optSheet.on").count(), 0);
+    assert.deepEqual(erros, []);
+  } finally { await amb.fechar(); }
+  const amb2 = await abrir({ contexto: TEL, pausa: true });
+  try {
+    const { page } = await pagina(amb2, "2026-12-15T10:00:00-01:00");
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => document.documentElement.classList.contains("montra")), false);
+    assert.ok(await page.locator(".best-price").first().isVisible());
+  } finally { await amb2.fechar(); }
+});
