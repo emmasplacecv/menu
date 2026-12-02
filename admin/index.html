@@ -163,6 +163,10 @@ li b.smx{display:inline-block;padding:1px 8px;border-radius:7px;background:#B326
 .cat.cath.mexeu{animation:catMexeu 1.2s ease-out;}
 @keyframes catMexeu{0%{background:#F3E3C8;}100%{background:transparent;}}
 .vaz{font-size:13px;color:var(--ink2);padding:6px 2px 10px;}
+/* 02-12-2026: caixa do aumento de Dezembro (+15 ECV) no topo do separador Menu */
+.box.aum{margin:0 0 14px;border-color:#C9A27A;background:#FBF3E8;}
+.box.aum p{margin:6px 0 12px;font-size:13.5px;color:var(--ink2);line-height:1.45;}
+.box.aum.ok{border-color:#7FA37A;background:#F1F7EF;}
 /* açaí: linhas de preço por baixo do produto */
 .mrow.sub{margin-left:37px;background:#FBF6EC;border-style:dashed;}
 .mrow.sub .n{font-size:14px;color:var(--ink);}
@@ -1218,13 +1222,63 @@ function addComboNovo(){
  marcar(); desenharMenu();
 }
 
+/* ---------- AUMENTO DE DEZEMBRO 2026 (02-12-2026) ----------
+   Um toque: +15 ECV em todos os produtos desta página, excepto Açaí, Espresso, Espresso Duplo, Americano,
+   Latte Clássico e tostas. Parte do preço que está na Gestão (inclui os produtos acrescentados aqui, como os
+   milkshakes). Só vale depois de «Guardar alterações» — antes disso, «Desfazer» repõe. Os combos acompanham
+   sozinhos (são a soma dos produtos). Fica marcado em edit.ord["__aum:2026-12"] e, por segurança, também se
+   reconhece pelos preços (mais de metade já com +15), para nunca se aplicar duas vezes. */
+const AUM={k:"__aum:2026-12", v:15, ls:"ep_aum_2026_12",
+ fica:n=>["Açaí","Espresso","Espresso Duplo","Americano","Latte Clássico"].includes(n)||/^tosta/i.test(String(n||""))};
+let aumAntes=null, aumN=0;
+function aumItens(){
+ const vistos=new Set(), l=[];
+ MENU.forEach((c,ci)=>itensDaCat(ci).forEach(it=>{ if(vistos.has(it.n)||AUM.fica(it.n)) return; vistos.add(it.n); l.push(it); }));
+ return l;
+}
+function aumFeito(){
+ if(edit.ord && Array.isArray(edit.ord[AUM.k])) return true;
+ try{ if(localStorage.getItem(AUM.ls)) return true; }catch(e){}
+ const base=aumItens().filter(it=>!it.novo);
+ const subidos=base.filter(it=>{ const o=edit.p[it.n]; return o && +o.m===(+it.m)+AUM.v; }).length;
+ return base.length>0 && subidos*2>base.length;
+}
+function htmlAumento(){
+ if(aumAntes && sujo) return `<div class="box aum ok"><b>+15 ECV aplicado em ${aumN} produtos.</b>
+   <p>Confira os preços abaixo e carregue em <b>«Guardar alterações»</b>. Até guardar, nada muda no site.</p>
+   <button class="btn sec" onclick="desfazerAumento()">Desfazer</button></div>`;
+ if(aumFeito()) return "";
+ return `<div class="box aum"><b>Aumento de Dezembro: +15 ECV</b>
+   <p>Em todos os produtos, excepto Açaí, Espresso, Espresso Duplo, Americano, Latte Clássico e tostas. Os combos acompanham sozinhos.</p>
+   <button class="btn" onclick="aplicarAumento()">Aplicar +15 ECV</button></div>`;
+}
+function aplicarAumento(){
+ if(aumFeito()){ alert("O aumento já foi aplicado."); return; }
+ if(!confirm("Subir +15 ECV em todos os produtos, excepto Açaí, Espresso, Espresso Duplo, Americano, Latte Clássico e tostas?\n\nDepois confira e carregue em «Guardar alterações».")) return;
+ aumAntes=JSON.stringify({p:edit.p,add:edit.add,ord:edit.ord}); aumN=0;
+ aumItens().forEach(it=>{
+  if(it.novo){ const a=edit.add[it.k]; a.m=(+a.m||0)+AUM.v; if(a.g!=null && !ehShake(a.n)) a.g=(+a.g||0)+AUM.v; aumN++; return; }
+  const pr=precoDe(it.n,{m:it.m,g:it.g});
+  if(!(+pr.m>0)) return;
+  edit.p[it.n]={m:(+pr.m)+AUM.v, g:(it.g && !ehShake(it.n) && +pr.g>0)?(+pr.g)+AUM.v:null};
+  aumN++;
+ });
+ edit.ord[AUM.k]=["+"+AUM.v];
+ marcar(); desenharMenu();
+ const b=document.querySelector(".box.aum"); if(b) b.scrollIntoView({block:"center"});
+}
+function desfazerAumento(){
+ if(!aumAntes) return;
+ const a=JSON.parse(aumAntes); edit.p=a.p; edit.add=a.add; edit.ord=a.ord; aumAntes=null; aumN=0;
+ marcar(); desenharMenu();
+}
 function desenharMenu(){
  sincronizarCats();
  const selAnt=$("nCat").value;
  $("nCat").innerHTML=MENU.map(([c],k)=>`<option value="${k}">${rotCat(c)}${catOff(c)?" (retirada)":""}</option>`).join("");
  if(selAnt && +selAnt<MENU.length) $("nCat").value=selAnt;
  const q=s=>JSON.stringify(s).replace(/"/g,"&quot;");
- let h=htmlCats();
+ let h=htmlAumento()+htmlCats();
  MENU.forEach(([cat],ci)=>{
   const l=itensDaCat(ci);
   h+=`<div class="cat cath${catOff(cat)?" catoff":""}" id="mcat-${ci}"><span>${rotCat(cat)}${catOff(cat)?" · RETIRADA":""}</span>
@@ -1350,6 +1404,7 @@ async function gravarMenu(){
   const pedi=[CAT_ORD,CAT_OFF,CAT_ADD].filter(k=>edit.ord&&edit.ord[k]&&edit.ord[k].length);
   const veio=d.edit&&d.edit.ord||{};
   const falhou=pedi.filter(k=>!Array.isArray(veio[k])||veio[k].length!==edit.ord[k].length);
+  if(aumAntes){ try{ localStorage.setItem(AUM.ls,"1"); }catch(e){} aumAntes=null; }   // aumento de Dezembro guardado: não volta a aparecer
   edit=d.edit; edit.ord=edit.ord||{}; limparAcaiAntigo(); sujo=false; $("btnGravar").textContent="Guardar alterações";
   if(falhou.length) alert("Atenção: o servidor guardou o menu mas NÃO guardou as categorias.\n\nAvise o Claude: é preciso acrescentar isto no servidor (Worker).");
   else alert("Menu actualizado. O site já mostra as alterações.");
