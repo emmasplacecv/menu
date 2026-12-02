@@ -1475,15 +1475,11 @@ textarea.fld{min-height:74px;resize:vertical;}
  .coffee-miguel img{width:108px;height:135px;}
  .coffee-cta{width:100%;}
 }
-/* 02-12-2026: MONTRA durante a pausa (html.montra). Os produtos ficam com o aspecto normal — sem cinzento,
-   sem «Em pausa.» em cada cartão — mas sem preços e sem «+». Continua sem se poder encomendar
+/* 02-12-2026: MONTRA durante a pausa (html.montra). Os produtos ficam com o aspecto normal — com preço,
+   sem cinzento, sem «Em pausa.» em cada cartão — mas sem «+». Continua sem se poder encomendar
    (a loja está fechada); tocar num produto não abre nada. Volta tudo ao normal sozinho no fim da pausa. */
-html.montra .best-price,html.montra .best-status,html.montra .best-add,
-html.montra .pc-pr,html.montra .pc-add,html.montra .pc-tag,
-html.montra .drop-price,html.montra .drop-st,html.montra .drop-add,
-html.montra .combo .cp,html.montra .combo .cesg,html.montra .combo .add,
-html.montra .it .pr,html.montra .it .add,html.montra .it .noadd,html.montra .pdflink,
-html.montra #contactos [data-i18n="entgratis"],html.montra #contactos [data-i18n="acima"],html.montra #contactos [data-i18n="acima"]+br{display:none !important;}
+html.montra .best-status,html.montra .best-add,html.montra .pc-add,html.montra .drop-st,html.montra .drop-add,
+html.montra .combo .cesg,html.montra .combo .add,html.montra .it .add,html.montra .it .noadd{display:none !important;}
 html.montra .best-card.blocked,html.montra .combo.off,html.montra .it.blk{opacity:1;}
 html.montra .pc.blk{opacity:1;box-shadow:0 1px 0 rgba(52,37,29,.04),0 10px 24px -14px rgba(52,37,29,.28);}
 html.montra .pc.blk .pc-foto img,html.montra .drop-media figure.off img{filter:none;opacity:1;}
@@ -2195,7 +2191,7 @@ function pausaFase(){
  return n<PAUSA.fecha ? "antes" : (n<PAUSA.regresso ? "pausa" : "regresso");
 }
 function pausaFechada(){ const f=pausaFase(); return f==="pausa"||f==="regresso"; }
-/* 02-12-2026: montra = pausa sem preços e sem cinzento (ver CSS html.montra) */
+/* 02-12-2026: montra = pausa com preços mas sem «+» e sem cinzento (ver CSS html.montra) */
 function montra(){ return pausaFechada(); }
 function aplicarMontra(){ document.documentElement.classList.toggle("montra", montra()); }
 aplicarMontra();
@@ -2203,43 +2199,43 @@ function diaNaPausa(iso){ return !!PAUSA && iso>PAUSA.diaFecha && iso<PAUSA.diaA
 function pausaHoje(){ return new Date(Date.now()-36e5).toISOString().slice(0,10)===(PAUSA&&PAUSA.diaFecha); }
 const PAUSA_TX={
  pt:{cta:"Encomendar antes da pausa", estP:"Em pausa", estR:"Volta segunda às 8h",
-     curto:"Em pausa.", av:"Estamos em pausa e as encomendas estão suspensas. Voltamos em Dezembro.",
+     curto:"Em pausa.", av:"Estamos a recarregar energias e as encomendas estão suspensas. Já voltamos, em Dezembro 🙂",
      antesA:"Vamos fazer uma pausa curta.", antesB:"Último dia: quinta-feira, até às 17h.", hojeB:"Hoje é o último dia, até às 17h.",
-     pausaA:"Estamos em pausa.", pausaB:"Voltamos em Dezembro, com novidade.",
+     pausaA:"Estamos a recarregar energias 🙂", pausaB:"Já voltamos — em Dezembro, com novidade.",
      regA:"Já falta pouco.", regB:"Voltamos segunda-feira, 14 de Dezembro. E trazemos novidade.",
-     fecPausa:"<b>Estamos em pausa.</b><br>Voltamos em Dezembro. Até lá, as encomendas estão suspensas.",
+     fecPausa:"<b>Estamos a recarregar energias — já voltamos! 🙂</b><br>Voltamos em Dezembro, com novidade. Até lá, as encomendas estão suspensas, mas pode ver o menu à vontade.",
      fecReg:"<b>Voltamos segunda-feira, 14 de Dezembro.</b><br>As encomendas reabrem nesse dia, a partir das 8h.",
      slots:"Já não há horas antes da pausa. Voltamos em Dezembro."},
  en:{cta:"Order before the break", estP:"On a break", estR:"Back Monday 8am",
-     curto:"On a break.", av:"We're on a short break and orders are on hold. Back in December.",
+     curto:"On a break.", av:"We're recharging our batteries and orders are on hold. Back soon, in December 🙂",
      antesA:"We're taking a short break.", antesB:"Last day: Thursday, until 5pm.", hojeB:"Today is the last day, until 5pm.",
-     pausaA:"We're on a short break.", pausaB:"Back in December, with something new.",
+     pausaA:"Recharging our batteries 🙂", pausaB:"Back soon — in December, with something new.",
      regA:"Almost there.", regB:"Back on Monday, 14 December. With something new.",
-     fecPausa:"<b>We're on a short break.</b><br>Back in December. Until then, orders are on hold.",
+     fecPausa:"<b>Recharging our batteries — back soon! 🙂</b><br>Back in December, with something new. Until then, orders are on hold, but feel free to browse the menu.",
      fecReg:"<b>Back on Monday, 14 December.</b><br>Orders reopen that day, from 8am.",
      slots:"No times left before the break. We're back in December."},
  fr:{cta:"Commander avant la pause", estP:"En pause", estR:"Retour lundi à 8h",
-     curto:"En pause.", av:"Nous sommes en pause et les commandes sont suspendues. De retour en décembre.",
+     curto:"En pause.", av:"On recharge les batteries et les commandes sont suspendues. On revient vite, en décembre 🙂",
      antesA:"Nous faisons une courte pause.", antesB:"Dernier jour\u00a0: jeudi, jusqu'à 17h.", hojeB:"Aujourd'hui, c'est le dernier jour, jusqu'à 17h.",
-     pausaA:"Nous sommes en pause.", pausaB:"De retour en décembre, avec une nouveauté.",
+     pausaA:"On recharge les batteries 🙂", pausaB:"On revient vite — en décembre, avec une nouveauté.",
      regA:"Plus que quelques jours.", regB:"De retour lundi 14 décembre. Avec une nouveauté.",
-     fecPausa:"<b>Nous sommes en pause.</b><br>De retour en décembre. D'ici là, les commandes sont suspendues.",
+     fecPausa:"<b>On recharge les batteries — on revient vite ! 🙂</b><br>De retour en décembre, avec une nouveauté. D'ici là, les commandes sont suspendues, mais vous pouvez consulter le menu.",
      fecReg:"<b>De retour lundi 14 décembre.</b><br>Les commandes rouvrent ce jour-là, dès 8h.",
      slots:"Plus d'horaires avant la pause. De retour en décembre."},
  de:{cta:"Vor der Pause bestellen", estP:"Pause", estR:"Zurück Montag 8 Uhr",
-     curto:"Pause.", av:"Wir machen gerade Pause, Bestellungen sind ausgesetzt. Zurück im Dezember.",
+     curto:"Pause.", av:"Wir tanken gerade Energie, Bestellungen sind ausgesetzt. Bald zurück, im Dezember 🙂",
      antesA:"Wir machen eine kurze Pause.", antesB:"Letzter Tag: Donnerstag, bis 17 Uhr.", hojeB:"Heute ist der letzte Tag, bis 17 Uhr.",
-     pausaA:"Wir machen gerade Pause.", pausaB:"Zurück im Dezember – mit etwas Neuem.",
+     pausaA:"Wir tanken gerade Energie 🙂", pausaB:"Bald zurück – im Dezember, mit etwas Neuem.",
      regA:"Bald ist es so weit.", regB:"Zurück am Montag, 14. Dezember. Mit etwas Neuem.",
-     fecPausa:"<b>Wir machen gerade Pause.</b><br>Zurück im Dezember. Bis dahin sind Bestellungen ausgesetzt.",
+     fecPausa:"<b>Wir tanken gerade Energie – bald sind wir zurück! 🙂</b><br>Zurück im Dezember, mit etwas Neuem. Bis dahin sind Bestellungen ausgesetzt, aber stöbern Sie gern im Menü.",
      fecReg:"<b>Zurück am Montag, 14. Dezember.</b><br>Bestellungen sind ab diesem Tag wieder möglich, ab 8 Uhr.",
      slots:"Vor der Pause sind keine Zeiten mehr frei. Zurück im Dezember."},
  nl:{cta:"Bestel vóór de pauze", estP:"Even pauze", estR:"Terug maandag 8.00",
-     curto:"Even pauze.", av:"We hebben even pauze en bestellingen zijn opgeschort. Terug in december.",
+     curto:"Even pauze.", av:"We laden even op en bestellingen zijn opgeschort. Snel terug, in december 🙂",
      antesA:"We nemen een korte pauze.", antesB:"Laatste dag: donderdag, tot 17.00 uur.", hojeB:"Vandaag is de laatste dag, tot 17.00 uur.",
-     pausaA:"We hebben even pauze.", pausaB:"Terug in december, met iets nieuws.",
+     pausaA:"We laden even op 🙂", pausaB:"Snel terug – in december, met iets nieuws.",
      regA:"Bijna zover.", regB:"Terug op maandag 14 december. Met iets nieuws.",
-     fecPausa:"<b>We hebben even pauze.</b><br>Terug in december. Tot dan zijn bestellingen opgeschort.",
+     fecPausa:"<b>We laden even op – we zijn snel terug! 🙂</b><br>Terug in december, met iets nieuws. Tot dan zijn bestellingen opgeschort, maar kijk gerust rond in het menu.",
      fecReg:"<b>Terug op maandag 14 december.</b><br>Bestellen kan weer vanaf die dag, vanaf 8.00 uur.",
      slots:"Geen tijden meer vóór de pauze. Terug in december."}
 };
@@ -2951,10 +2947,8 @@ function desenharDestaque(){
  const ac=findMenuItem(DESTAQUE[0]);            // {p} = preço ao balcão · {o} = no site com hora marcada (com os 7,9%, "8%": 950 → 875)
  const pm=ac?Math.min(ac.item.p,ac.item.sp||ac.item.p):0;
  sec.querySelectorAll('[data-i18n="dropSub"],[data-i18n="dropP1s"]').forEach(e=>{ e.innerHTML=t(e.dataset.i18n).replace(/\{p\}/g,pm||"").replace(/\{o\}/g,pm?precoAcaiOnline(pm):""); });
- /* 02-12-2026: na montra (pausa) a legenda fica só «copo 355 ml» e o texto com os preços do site sai */
- if(montra()) sec.querySelectorAll('[data-i18n="dropP1s"]').forEach(e=>{ e.textContent=t("dropP1s").split(" · ")[0]; });
  /* 21-10-2026: sem açaí no menu (retirado no /admin) o texto do açaí saía com os preços em branco ("$ aqui no site") */
- sec.querySelectorAll('[data-i18n="dropSub"]').forEach(e=>{ e.hidden=!ac||montra(); });
+ sec.querySelectorAll('[data-i18n="dropSub"]').forEach(e=>{ e.hidden=!ac; });
  sec.style.display=visiveis?"":"none";
  sec.querySelector(".drop-media").classList.toggle("um",visiveis===1);
 }

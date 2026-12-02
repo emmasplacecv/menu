@@ -56,11 +56,11 @@ test("durante a pausa: loja fechada no site, só o aviso na capa, sem enviar", a
     const c = await capa(page);
     assert.deepEqual(c.lista, ["pausa"]);
     /* 26-11-2026: «encomendas suspensas» e sem a caixa recolher/entrega (nem «o levantamento continua disponível») */
-    assert.match(c.banner, /Até lá, as encomendas estão suspensas\./);
+    assert.match(c.banner, /Até lá, as encomendas estão suspensas, mas pode ver o menu à vontade\./);
     assert.equal(await page.locator("#como-encomendar").isVisible(), false, "caixa recolher/entrega à vista na pausa");
     assert.equal(await page.getByText("levantamento no local continua").isVisible().catch(() => false), false);
-    assert.equal(c.a, "Estamos em pausa."); assert.equal(c.b, "Voltamos em Dezembro, com novidade.");
-    assert.equal(c.fechada, true); assert.match(c.banner, /Estamos em pausa\.Voltamos em Dezembro/); assert.equal(c.barra, "none");
+    assert.equal(c.a, "Estamos a recarregar energias 🙂"); assert.equal(c.b, "Já voltamos — em Dezembro, com novidade.");
+    assert.equal(c.fechada, true); assert.match(c.banner, /Estamos a recarregar energias — já voltamos! 🙂Voltamos em Dezembro/); assert.equal(c.barra, "none");
     assert.equal(c.cta, true, "durante a pausa a capa não tem botão");
     assert.equal(await page.evaluate(() => $("bannerFechado").classList.contains("pausa")), true, "caixa no roxo da marca");
     assert.ok(await page.locator("#bestGrid .best-card.blocked").count() > 0, "produtos bloqueados");
@@ -130,7 +130,7 @@ test("loja aberta com entregas suspensas: a caixa recolher/entrega continua a ap
   } finally { await amb.fechar(); }
 });
 
-test("pausa = montra: produtos a cores, sem preços, sem «+» e sem «Em pausa.» nos cartões; fora da pausa tudo normal", async () => {
+test("pausa = montra: produtos a cores, com preço, sem «+» e sem «Em pausa.» nos cartões; fora da pausa tudo normal", async () => {
   const amb = await abrir({ contexto: TEL, pausa: true });
   try {
     const { page, erros } = await pagina(amb, "2026-12-02T10:00:00-01:00");
@@ -152,11 +152,9 @@ test("pausa = montra: produtos a cores, sem preços, sem «+» e sem «Em pausa.
       };
     });
     assert.equal(r.montra, true);
-    assert.equal(r.precos, 0); assert.equal(r.mais, 0); assert.equal(r.status, 0);
+    assert.ok(r.precos > 10, "preços escondidos"); assert.equal(r.mais, 0); assert.equal(r.status, 0);
     assert.equal(r.opac, "1"); assert.equal(r.filtro, "none");
-    assert.equal(r.legenda, "copo 355 ml");
-    assert.equal(r.pdf, false);
-    assert.deepEqual(r.txt, [], "texto com preço à vista: " + JSON.stringify(r.txt));
+    assert.match(r.legenda, /^copo 355 ml · \d+\$ no site$/);
     /* continua sem se poder encomendar: tocar no açaí não abre a folha */
     await page.evaluate(() => { const b = document.querySelector(".best-card .best-media"); b && b.click(); });
     assert.equal(await page.locator("#optSheet.on").count(), 0);
