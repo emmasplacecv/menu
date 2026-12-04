@@ -443,7 +443,7 @@ body{padding-bottom:76px;}
       <select id="canC" onchange="canDesenhar()"><option value="">Carta: todas</option><option value="sim">Com carta</option><option value="nao">Sem carta</option></select>
       <select id="canD" onchange="canDesenhar()"><option value="">Disponível: todos</option><option value="ambas">Total e às 06:30</option><option value="cedo">Entra às 06:30</option><option value="total">Disponibilidade total</option></select>
       <select id="canE" onchange="canDesenhar()"><option value="">Estado: em aberto</option><option value="todos">Estado: todos</option>
-       <option value="nova">Novas (ainda por ver)</option><option value="chamar">A chamar</option><option value="marcada">Entrevista marcada</option>
+       <option value="nova">Novas (ainda por ver)</option><option value="chamar">Passa à 2.ª fase</option><option value="marcada">Entrevista marcada</option>
        <option value="entrevistada">Entrevistadas</option><option value="contratada">Contratadas</option><option value="nao">Não seleccionadas</option></select>
     </div>
     <div class="canres" id="canRes">A carregar…</div>
@@ -1508,12 +1508,13 @@ const CAN_HOR={completo:"Horário completo",parcial:"Horário parcial",qualquer:
 const CAN_SC={"18":"18–22 mil","22":"22–26 mil","26m":"+26 mil"}, CAN_SP={"15":"15–17 mil","17":"17–19 mil","19m":"+19 mil"};
 const CAN_DISP={total:"Disp. total",manha:"Só de manhã",tarde:"Só à tarde",dias:"Só alguns dias"};
 const CAN_CEDO={sim:"Entra às 06:30",vezes:"06:30 nem sempre",nao:"Não entra às 06:30"};
-/* 04-12-2026 (v5): 100 pontos — com pontualidade. As fichas do formulário anterior (sem pontualidade) mostram-se com os máximos antigos. */
-const CAN_PARTES={disponibilidade:["Disponibilidade",12],pontualidade:["Pontualidade",10],transporte:["Transporte",4],conducao:["Condução",16],experiencia:["Experiência",14],
+/* 04-12-2026 (1.ª fase, 18 perguntas): 100 pontos. As fichas dos formulários anteriores mostram-se com os máximos de então. */
+const CAN_PARTES={disponibilidade:["Disponibilidade",20],pontualidade:["Pontualidade",20],conducao:["Condução",20],experiencia:["Experiência",16],situacoes:["Situações",24]};
+const CAN_PARTES_V5={disponibilidade:["Disponibilidade",12],pontualidade:["Pontualidade",10],transporte:["Transporte",4],conducao:["Condução",16],experiencia:["Experiência",14],
  saberFazer:["Saber fazer",8],linguas:["Línguas",3],contas:["Contas",9],situacoes:["Situações",24]};
 const CAN_PARTES_ANT={disponibilidade:["Disponibilidade",12],transporte:["Transporte",5],conducao:["Condução",20],experiencia:["Experiência",18],
  saberFazer:["Saber fazer",8],linguas:["Línguas",4],contas:["Contas",9],situacoes:["Situações",24]};
-const CAN_EST={nova:"Nova",chamar:"A chamar",marcada:"Entrevista marcada",entrevistada:"Entrevistada",contratada:"Contratada",nao:"Não seleccionada"};
+const CAN_EST={nova:"Nova",chamar:"Passa à 2.ª fase",marcada:"Entrevista marcada",entrevistada:"Entrevistada",contratada:"Contratada",nao:"Não seleccionada"};
 let canDados=[], canTodas=false, canAberta="";
 async function canCarregar(){
  $("canRes").textContent="A carregar…";
@@ -1533,7 +1534,7 @@ function canFiltro(c){
 }
 function canCartao(c,pos){
  const extra=[CAN_IDADE[c.i],CAN_SIT[c.st],CAN_HOR[c.h],(c.ca&&c.ca!=="nao")?"Com carta":"Sem carta",c.z].filter(Boolean).map(hEsc).join(" · ");
- const disp=[CAN_DISP[c.d],CAN_CEDO[c.cd],c.pu!=null?"Pontualidade "+c.pu+"/10":""].filter(Boolean).map(hEsc).join(" · ");
+ const disp=[CAN_DISP[c.d],CAN_CEDO[c.cd],c.pu!=null?"Pontualidade "+c.pu+"/"+(c.pm||10):""].filter(Boolean).map(hEsc).join(" · ");
  const sal=(c.sc||c.sp)?`Salário justo: ${hEsc(CAN_SC[c.sc]||"—")} (completo) · ${hEsc(CAN_SP[c.sp]||"—")} (parcial)`:"";
  const dt=new Date(c.t||0).toLocaleDateString("pt-PT",{day:"2-digit",month:"2-digit"});
  return `<div class="can${c.e?" elim":""}" id="can-${hEsc(c.id)}">
@@ -1570,7 +1571,7 @@ async function canAbrir(id,manter){
  try{
   const r=await fetch(CAN_API+"/candidatura?key="+encodeURIComponent(KEY)+"&id="+encodeURIComponent(id),{cache:"no-store"});
   const d=await r.json(); if(d.erro){ box.innerHTML=`<div class="vaz">${hEsc(d.erro)}</div>`; return; }
-  const c=d.candidatura, p=c.pont||{}, partes=p.partes||{}, PT=partes.pontualidade==null?CAN_PARTES_ANT:CAN_PARTES;
+  const c=d.candidatura, p=c.pont||{}, partes=p.partes||{}, PT=partes.pontualidade==null?CAN_PARTES_ANT:partes.saberFazer!=null?CAN_PARTES_V5:CAN_PARTES;
   const nome=String(c.r.nome||"").split(" ")[0];
   const msg=encodeURIComponent(`Olá ${nome}! Aqui é da Emma's Place. Recebemos a tua candidatura a barista e gostávamos de falar contigo. Quando podes passar pela carrinha no Plateau?`);
   box.innerHTML=`<div class="can-pts">${Object.keys(PT).map(k=>`<span>${PT[k][0]} <b>${partes[k]||0}</b>/${PT[k][1]}</span>`).join("")}</div>
@@ -1635,9 +1636,10 @@ async function canCopiar(){
  }
  const texto=`Sou dono da Emma's Place, uma cafetaria móvel (carrinha) no Plateau, na Praia. Estou a contratar um(a) barista para atendimento e vendas, com entrada às 06:30.
 Abaixo estão os ${top.length} melhores candidatos segundo a pontuação automática do formulário (0 a 100).
-Lê sobretudo as respostas abertas («Porque a Emma's Place», «Cliente difícil», «Último trabalho», «Porque saiu») e as situações, e diz-me:
-1) quais 5 devo entrevistar primeiro e porquê;
-2) uma pergunta de entrevista à medida de cada um desses 5;
+O formulário é a 1.ª fase (18 perguntas curtas, sem respostas abertas); quem eu escolher passa à 2.ª fase (entrevista com mais perguntas).
+Olha para a disponibilidade, a pontualidade, as situações e os alertas, e diz-me:
+1) quais devo passar à 2.ª fase e porquê (no máximo 10);
+2) o que confirmar na entrevista com cada um;
 3) sinais de alerta que vês em algum candidato.
 Há uma pergunta-rasteira sobre pontualidade («Nunca na vida cheguei atrasado(a)»): quem concorda totalmente pode estar a responder para agradar — trata isso como sinal a confirmar na entrevista, não como prova.
 Não uses a idade, o sexo, a situação actual nem o salário pretendido para decidir.
