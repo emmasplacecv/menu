@@ -164,8 +164,8 @@ li b.smx{display:inline-block;padding:1px 8px;border-radius:7px;background:#B326
 @keyframes catMexeu{0%{background:#F3E3C8;}100%{background:transparent;}}
 .vaz{font-size:13px;color:var(--ink2);padding:6px 2px 10px;}
 /* 04-12-2026: candidaturas */
-.canfil{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px;}
-.canfil select{padding:11px 10px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:14.5px;color:var(--ink);}
+.canfil{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0 8px;}
+.canfil select{min-width:0;width:100%;text-overflow:ellipsis;padding:11px 10px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:14.5px;color:var(--ink);}
 .canres{font-size:13.5px;color:var(--ink2);margin:4px 2px 10px;}
 .can{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden;}
 .can.elim{opacity:.75;}
@@ -441,7 +441,8 @@ body{padding-bottom:76px;}
       <select id="canS" onchange="canDesenhar()"><option value="">Situação: todas</option><option value="estudante">Estudante</option><option value="desempregado">Desempregado(a)</option><option value="empregado">Empregado(a)</option><option value="outra">Outra</option></select>
       <select id="canI" onchange="canDesenhar()"><option value="">Idade: todas</option><option value="18">18 a 21</option><option value="22">22 a 25</option><option value="26">26 a 30</option><option value="31">31 a 40</option><option value="40m">Mais de 40</option></select>
       <select id="canC" onchange="canDesenhar()"><option value="">Carta: todas</option><option value="sim">Com carta</option><option value="nao">Sem carta</option></select>
-      <select id="canE" onchange="canDesenhar()" class="canfil-l"><option value="">Estado: em aberto</option><option value="todos">Estado: todos</option>
+      <select id="canD" onchange="canDesenhar()"><option value="">Disponível: todos</option><option value="ambas">Total e às 06:30</option><option value="cedo">Entra às 06:30</option><option value="total">Disponibilidade total</option></select>
+      <select id="canE" onchange="canDesenhar()"><option value="">Estado: em aberto</option><option value="todos">Estado: todos</option>
        <option value="nova">Novas (ainda por ver)</option><option value="chamar">A chamar</option><option value="marcada">Entrevista marcada</option>
        <option value="entrevistada">Entrevistadas</option><option value="contratada">Contratadas</option><option value="nao">Não seleccionadas</option></select>
     </div>
@@ -1505,7 +1506,12 @@ const CAN_IDADE={m18:"menos de 18","18":"18–21","22":"22–25","26":"26–30",
 const CAN_SIT={estudante:"Estudante universitário(a)",desempregado:"Desempregado(a)",empregado:"Empregado(a) noutra empresa",outra:"Outra situação"};
 const CAN_HOR={completo:"Horário completo",parcial:"Horário parcial",qualquer:"Qualquer horário"};
 const CAN_SC={"18":"18–22 mil","22":"22–26 mil","26m":"+26 mil"}, CAN_SP={"15":"15–17 mil","17":"17–19 mil","19m":"+19 mil"};
-const CAN_PARTES={disponibilidade:["Disponibilidade",12],transporte:["Transporte",5],conducao:["Condução",20],experiencia:["Experiência",18],
+const CAN_DISP={total:"Disp. total",manha:"Só de manhã",tarde:"Só à tarde",dias:"Só alguns dias"};
+const CAN_CEDO={sim:"Entra às 06:30",vezes:"06:30 nem sempre",nao:"Não entra às 06:30"};
+/* 04-12-2026 (v5): 100 pontos — com pontualidade. As fichas do formulário anterior (sem pontualidade) mostram-se com os máximos antigos. */
+const CAN_PARTES={disponibilidade:["Disponibilidade",12],pontualidade:["Pontualidade",10],transporte:["Transporte",4],conducao:["Condução",16],experiencia:["Experiência",14],
+ saberFazer:["Saber fazer",8],linguas:["Línguas",3],contas:["Contas",9],situacoes:["Situações",24]};
+const CAN_PARTES_ANT={disponibilidade:["Disponibilidade",12],transporte:["Transporte",5],conducao:["Condução",20],experiencia:["Experiência",18],
  saberFazer:["Saber fazer",8],linguas:["Línguas",4],contas:["Contas",9],situacoes:["Situações",24]};
 const CAN_EST={nova:"Nova",chamar:"A chamar",marcada:"Entrevista marcada",entrevistada:"Entrevistada",contratada:"Contratada",nao:"Não seleccionada"};
 let canDados=[], canTodas=false, canAberta="";
@@ -1520,18 +1526,20 @@ async function canCarregar(){
  }catch(e){ $("canRes").innerHTML="Não foi possível ler as candidaturas. Confirme a internet — ou se o servidor das candidaturas já está instalado (<b>/versao</b>)."; }
 }
 function canFiltro(c){
- const h=$("canH").value, st=$("canS").value, i=$("canI").value, ca=$("canC").value, es=$("canE").value, e=c.es||"nova";
- return (!h||c.h===h)&&(!st||c.st===st)&&(!i||c.i===i)&&(!ca||(ca==="sim"?(c.ca&&c.ca!=="nao"):(!c.ca||c.ca==="nao")))
+ const h=$("canH").value, st=$("canS").value, i=$("canI").value, ca=$("canC").value, es=$("canE").value, dp=$("canD").value, e=c.es||"nova";
+ const okD=!dp||(dp==="total"?c.d==="total":dp==="cedo"?c.cd==="sim":(c.d==="total"&&c.cd==="sim"));
+ return okD&&(!h||c.h===h)&&(!st||c.st===st)&&(!i||c.i===i)&&(!ca||(ca==="sim"?(c.ca&&c.ca!=="nao"):(!c.ca||c.ca==="nao")))
   &&(es==="todos"||(es===""?e!=="nao":e===es));
 }
 function canCartao(c,pos){
  const extra=[CAN_IDADE[c.i],CAN_SIT[c.st],CAN_HOR[c.h],(c.ca&&c.ca!=="nao")?"Com carta":"Sem carta",c.z].filter(Boolean).map(hEsc).join(" · ");
+ const disp=[CAN_DISP[c.d],CAN_CEDO[c.cd],c.pu!=null?"Pontualidade "+c.pu+"/10":""].filter(Boolean).map(hEsc).join(" · ");
  const sal=(c.sc||c.sp)?`Salário justo: ${hEsc(CAN_SC[c.sc]||"—")} (completo) · ${hEsc(CAN_SP[c.sp]||"—")} (parcial)`:"";
  const dt=new Date(c.t||0).toLocaleDateString("pt-PT",{day:"2-digit",month:"2-digit"});
  return `<div class="can${c.e?" elim":""}" id="can-${hEsc(c.id)}">
   <button type="button" class="can-top" onclick="canAbrir('${hEsc(c.id)}')">
    <span class="can-pos">${pos?"#"+pos:"✕"}</span>
-   <span class="can-n"><b>${hEsc(c.n)}</b><small>${extra}</small>${sal?`<small>${sal}</small>`:""}
+   <span class="can-n"><b>${hEsc(c.n)}</b><small>${extra}</small>${disp?`<small>${disp}</small>`:""}${sal?`<small>${sal}</small>`:""}
     ${c.e?`<small class="can-e">Eliminada: ${hEsc(c.e)}</small>`:""}${c.a?`<small class="can-e">⚠ ${c.a} alerta${c.a>1?"s":""}</small>`:""}
     ${(c.es&&c.es!=="nova")?`<small><span class="can-es es-${hEsc(c.es)}">${hEsc(CAN_EST[c.es]||c.es)}</span>${c.no?" "+hEsc(c.no):""}</small>`:""}</span>
    <span class="can-p">${c.p}<small>pts · ${dt}</small></span>
@@ -1562,10 +1570,10 @@ async function canAbrir(id,manter){
  try{
   const r=await fetch(CAN_API+"/candidatura?key="+encodeURIComponent(KEY)+"&id="+encodeURIComponent(id),{cache:"no-store"});
   const d=await r.json(); if(d.erro){ box.innerHTML=`<div class="vaz">${hEsc(d.erro)}</div>`; return; }
-  const c=d.candidatura, p=c.pont||{}, partes=p.partes||{};
+  const c=d.candidatura, p=c.pont||{}, partes=p.partes||{}, PT=partes.pontualidade==null?CAN_PARTES_ANT:CAN_PARTES;
   const nome=String(c.r.nome||"").split(" ")[0];
   const msg=encodeURIComponent(`Olá ${nome}! Aqui é da Emma's Place. Recebemos a tua candidatura a barista e gostávamos de falar contigo. Quando podes passar pela carrinha no Plateau?`);
-  box.innerHTML=`<div class="can-pts">${Object.keys(CAN_PARTES).map(k=>`<span>${CAN_PARTES[k][0]} <b>${partes[k]||0}</b>/${CAN_PARTES[k][1]}</span>`).join("")}</div>
+  box.innerHTML=`<div class="can-pts">${Object.keys(PT).map(k=>`<span>${PT[k][0]} <b>${partes[k]||0}</b>/${PT[k][1]}</span>`).join("")}</div>
    ${(p.alertas||[]).length?`<div class="can-al">⚠ ${p.alertas.map(hEsc).join(" · ")}</div>`:""}
    <div class="can-estado"><b>Em que ponto está</b>
     <div class="can-chips">${Object.keys(CAN_EST).map(k=>`<button type="button" data-es="${k}" class="${(c.estado||"nova")===k?"sel":""}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b===this))">${CAN_EST[k]}</button>`).join("")}</div>
@@ -1596,9 +1604,9 @@ async function canEstado(id,bt){
 function canExcel(){
  if(!canDados.length){ alert("Ainda não há candidaturas."); return; }
  const q=v=>{ const t=String(v==null?"":v); return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t; };
- const cab=["Posição","Nome","Telemóvel","Pontos","Pontos das situações","Eliminada","Alertas","Estado","Nota","Idade","Situação","Horário","Carta","Zona","Salário justo (completo)","Salário justo (parcial)","Enviada em"];
+ const cab=["Posição","Nome","Telemóvel","Pontos","Pontos das situações","Eliminada","Alertas","Estado","Nota","Idade","Disponibilidade","Entrar às 06:30","Pontos de pontualidade","Situação","Horário","Carta","Zona","Salário justo (completo)","Salário justo (parcial)","Enviada em"];
  let pos=0;
- const linhas=canDados.map(c=>[c.e?"—":++pos,c.n,"+238 "+c.id,c.p,c.s,c.e||"",c.a||0,CAN_EST[c.es||"nova"],c.no||"",CAN_IDADE[c.i]||"",CAN_SIT[c.st]||"",CAN_HOR[c.h]||"",
+ const linhas=canDados.map(c=>[c.e?"—":++pos,c.n,"+238 "+c.id,c.p,c.s,c.e||"",c.a||0,CAN_EST[c.es||"nova"],c.no||"",CAN_IDADE[c.i]||"",CAN_DISP[c.d]||"",CAN_CEDO[c.cd]||"",c.pu!=null?c.pu:"",CAN_SIT[c.st]||"",CAN_HOR[c.h]||"",
   (c.ca&&c.ca!=="nao")?"Sim":"Não",c.z||"",CAN_SC[c.sc]||"",CAN_SP[c.sp]||"",new Date(c.t||0).toLocaleString("pt-PT")]);
  const csv="\ufeff"+[cab].concat(linhas).map(l=>l.map(q).join(";")).join("\r\n");
  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
@@ -1631,6 +1639,7 @@ Lê sobretudo as respostas abertas («Porque a Emma's Place», «Cliente difíci
 1) quais 5 devo entrevistar primeiro e porquê;
 2) uma pergunta de entrevista à medida de cada um desses 5;
 3) sinais de alerta que vês em algum candidato.
+Há uma pergunta-rasteira sobre pontualidade («Nunca na vida cheguei atrasado(a)»): quem concorda totalmente pode estar a responder para agradar — trata isso como sinal a confirmar na entrevista, não como prova.
 Não uses a idade, o sexo, a situação actual nem o salário pretendido para decidir.
 
 ${linhas.join("\n\n")}`;

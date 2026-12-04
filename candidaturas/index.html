@@ -8,92 +8,156 @@
 <link rel="canonical" href="https://emmasplace.cv/candidaturas/">
 <link rel="icon" href="/img/logo.webp">
 <meta name="theme-color" content="#2F2119">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Jost:wght@400;500;600&display=swap">
+<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/dm-serif-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/img/cafe-capa.jpg" as="image">
 <style>
-/* 04-12-2026: formulário de candidatura (barista). Telemóvel primeiro; no computador fica numa coluna central.
+/* 04-12-2026 (v5): formulário de candidatura (barista). Telemóvel primeiro; no computador numa coluna central.
+   Letras guardadas no site (/fonts): Inter (texto) e DM Serif Display (títulos).
    As respostas vão para o servidor, que calcula a pontuação — a chave das respostas NÃO está nesta página. */
-:root{--cream:#F7F1E4;--card:#FFFCF6;--line:#E7DCC8;--ink:#34251D;--ink2:#785B42;--gold:#B8783D;--dark:#2F2119;
- --roxo:#4A2545;--lilas:#F1E4EE;--erro:#A3322A;}
+@font-face{font-family:"Inter";src:url(/fonts/inter-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;}
+@font-face{font-family:"Inter";src:url(/fonts/inter-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap;}
+@font-face{font-family:"Inter";src:url(/fonts/inter-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap;}
+@font-face{font-family:"Inter";src:url(/fonts/inter-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;}
+@font-face{font-family:"DM Serif Display";src:url(/fonts/dm-serif-display-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;}
+:root{--cream:#F7F1E4;--card:#FFFCF6;--line:#E7DCC8;--ink:#2B1D16;--ink2:#6F5540;--gold:#B8783D;--dark:#2F2119;
+ --roxo:#4A2545;--lilas:#F3E7F0;--erro:#A3322A;--sombra:0 1px 0 rgba(52,37,29,.04),0 12px 28px -18px rgba(52,37,29,.35);
+ --tit:"DM Serif Display",Georgia,serif;--txt:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;}
 *{box-sizing:border-box;}
 html{-webkit-text-size-adjust:100%;}
-body{margin:0;background:var(--cream);color:var(--ink);font-family:'Jost',system-ui,sans-serif;font-size:17px;line-height:1.5;}
+body{margin:0;color:var(--ink);font-family:var(--txt);font-size:16.5px;line-height:1.55;letter-spacing:-.005em;
+ background:var(--cream) radial-gradient(1200px 500px at 110% -10%,#EFE2CC 0,transparent 60%) no-repeat;}
 button,input,select,textarea{font:inherit;color:inherit;}
 .topo{background:var(--dark);color:var(--cream);position:sticky;top:0;z-index:5;}
-.topo-in{max-width:640px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:10px;}
+.topo-in{max-width:660px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:10px;}
 .topo img{width:34px;height:34px;border-radius:50%;}
-.topo b{font-family:'Playfair Display',serif;font-size:18px;letter-spacing:.3px;}
-.topo span{margin-left:auto;font-size:13.5px;opacity:.8;}
-/* 04-12-2026: botão da música (toca baixinho depois de «Começar»; o candidato pode desligar) */
+.topo b{font-family:var(--tit);font-weight:400;font-size:19px;letter-spacing:.2px;}
+.topo span{margin-left:auto;font-size:13px;opacity:.8;font-weight:500;}
 .som{flex:0 0 38px;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(247,241,228,.35);background:transparent;
  color:var(--cream);display:grid;place-items:center;cursor:pointer;position:relative;margin-left:4px;}
 .som svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .som i{position:absolute;width:24px;height:2px;background:var(--cream);transform:rotate(-45deg);border-radius:2px;}
 .som[aria-pressed="true"]{background:rgba(201,160,191,.25);border-color:#C9A0BF;}
 .som[aria-pressed="true"] i{display:none;}
-.prog{height:4px;background:rgba(247,241,228,.18);}
-.prog i{display:block;height:100%;width:0;background:#C9A0BF;transition:width .3s;}
-main{max-width:640px;margin:0 auto;padding:22px 18px 130px;}
-.passo-n{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--ink2);font-weight:600;}
-h1{font-family:'Playfair Display',serif;font-size:31px;line-height:1.15;margin:6px 0 8px;}
-h2{font-family:'Playfair Display',serif;font-size:26px;line-height:1.2;margin:6px 0 4px;}
-.sub{color:var(--ink2);margin:0 0 18px;font-size:16px;}
-.q{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;margin:0 0 14px;}
-.q.falta{border-color:var(--erro);box-shadow:0 0 0 2px rgba(163,50,42,.12);}
-.q-t{font-weight:600;font-size:17.5px;line-height:1.35;margin:0 0 4px;}
-.q-h{font-size:14.5px;color:var(--ink2);margin:0 0 10px;}
+.prog{height:4px;background:rgba(247,241,228,.16);}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#C9A0BF,#E8C9A2);transition:width .6s cubic-bezier(.2,.8,.2,1);}
+main{max-width:660px;margin:0 auto;padding:18px 16px 130px;}
+
+/* cabeçalho de cada passo: foto + título */
+.cab{position:relative;border-radius:22px;overflow:hidden;height:150px;margin:0 0 12px;box-shadow:var(--sombra);background:#E9DCC6;}
+.cab img{width:100%;height:100%;object-fit:cover;display:block;}
+.cab::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,29,22,0) 30%,rgba(43,29,22,.72) 100%);}
+.cab-t{position:absolute;left:18px;right:18px;bottom:14px;z-index:1;color:#fff;}
+.cab-t span{font-size:11.5px;letter-spacing:2.2px;text-transform:uppercase;font-weight:600;opacity:.9;}
+.cab-t h2{font-family:var(--tit);font-weight:400;font-size:29px;line-height:1.1;margin:2px 0 0;letter-spacing:.1px;}
+.sub{color:var(--ink2);margin:0 2px 16px;font-size:15.5px;}
+
+.q{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;margin:0 0 12px;box-shadow:var(--sombra);}
+.q.falta{border-color:var(--erro);box-shadow:0 0 0 3px rgba(163,50,42,.12);}
+.q-t{font-weight:600;font-size:17px;line-height:1.38;margin:0 0 4px;letter-spacing:-.01em;}
+.q-t em{font-style:normal;font-weight:400;color:var(--ink2);font-size:14px;}
+.q-h{font-size:14.5px;color:var(--ink2);margin:0 0 8px;}
 .q-e{display:none;color:var(--erro);font-size:14px;margin-top:8px;font-weight:500;}
 .q.falta .q-e{display:block;}
+.citacao{font-family:var(--tit);font-size:21px;line-height:1.3;margin:8px 0 2px;padding-left:12px;border-left:3px solid var(--roxo);}
 .ops{display:grid;gap:8px;margin-top:10px;}
+.ops.lado{grid-template-columns:1fr 1fr;}
 .op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:52px;padding:12px 14px;border-radius:14px;
- border:1.5px solid var(--line);background:#fff;cursor:pointer;transition:border-color .15s,background .15s;}
-.op:active{transform:scale(.99);}
-.op .bola{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid #C8B79F;display:grid;place-items:center;}
+ border:1.5px solid var(--line);background:#fff;cursor:pointer;transition:border-color .2s,background .2s,transform .12s;font-size:16px;}
+.op:active{transform:scale(.985);}
+.op .bola{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid #C8B79F;display:grid;place-items:center;transition:all .2s;}
 .op.multi .bola{border-radius:6px;}
 .op.sel{border-color:var(--roxo);background:var(--lilas);}
 .op.sel .bola{border-color:var(--roxo);background:var(--roxo);}
 .op.sel .bola::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff;}
 .op.multi.sel .bola::after{width:10px;height:6px;border-radius:0;background:none;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px);}
-.ops.lado{grid-template-columns:1fr 1fr;}
-.campo{width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:17px;}
-.campo:focus{outline:none;border-color:var(--roxo);}
+.campo{width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:16.5px;transition:border-color .2s,box-shadow .2s;}
+.campo:focus{outline:none;border-color:var(--roxo);box-shadow:0 0 0 3px rgba(74,37,69,.12);}
 textarea.campo{min-height:110px;resize:vertical;line-height:1.45;}
 .conta{font-size:13px;color:var(--ink2);text-align:right;margin-top:4px;}
 .num{display:flex;align-items:center;gap:10px;margin-top:10px;}
-.num .campo{max-width:170px;font-size:22px;font-weight:600;letter-spacing:.5px;}
+.num .campo{max-width:170px;font-size:22px;font-weight:600;letter-spacing:.5px;font-variant-numeric:tabular-nums;}
 .num span{color:var(--ink2);font-weight:500;}
 .ling{display:grid;gap:12px;margin-top:10px;}
 .ling-l{font-weight:500;margin-bottom:6px;}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
-.seg button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:14px;cursor:pointer;padding:4px;}
+.seg button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;cursor:pointer;padding:4px;transition:all .2s;}
 .seg button.sel{border-color:var(--roxo);background:var(--roxo);color:#fff;font-weight:600;}
 .aceito{display:flex;gap:12px;align-items:flex-start;cursor:pointer;}
 .aceito input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--roxo);flex:0 0 24px;}
 .aceito small{display:block;color:var(--ink2);font-size:14px;margin-top:4px;}
 .mel{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
+
 /* capa da vaga */
-.vaga{background:var(--roxo);color:#F5EAF2;border-radius:22px;padding:22px 20px;margin:0 0 16px;}
-.vaga h1{color:#fff;margin-top:4px;}
-.vaga .tag{display:inline-block;font-size:12.5px;letter-spacing:2px;text-transform:uppercase;font-weight:600;opacity:.85;}
-.vaga p{margin:6px 0 0;}
-.bloco{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 12px;}
-.bloco b{display:block;font-family:'Playfair Display',serif;font-size:19px;margin-bottom:6px;}
-.bloco ul{margin:0;padding-left:20px;}
+.heroi{position:relative;border-radius:26px;overflow:hidden;min-height:420px;display:flex;align-items:flex-end;margin:0 0 14px;box-shadow:var(--sombra);background:#3A2A20;}
+.heroi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;}
+.heroi::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,20,15,.05) 20%,rgba(30,20,15,.82) 78%);}
+.heroi-t{position:relative;z-index:1;color:#fff;padding:22px 20px 22px;}
+.heroi-t .tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:2.2px;text-transform:uppercase;font-weight:600;
+ background:rgba(255,255,255,.14);backdrop-filter:blur(6px);padding:6px 11px;border-radius:30px;}
+.heroi-t .tag i{width:7px;height:7px;border-radius:50%;background:#7FD69A;box-shadow:0 0 0 0 rgba(127,214,154,.7);}
+.heroi-t h1{font-family:var(--tit);font-weight:400;font-size:44px;line-height:1.02;margin:12px 0 8px;letter-spacing:.2px;}
+.heroi-t p{margin:0;font-size:16px;opacity:.92;max-width:30em;}
+.bloco{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 12px;box-shadow:var(--sombra);display:flex;gap:14px;}
+.bloco .ic{flex:0 0 42px;height:42px;border-radius:12px;background:var(--lilas);color:var(--roxo);display:grid;place-items:center;}
+.bloco .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.bloco b{display:block;font-family:var(--tit);font-weight:400;font-size:21px;margin:2px 0 6px;}
+.bloco ul{margin:0;padding-left:18px;}
 .bloco li{margin:3px 0;}
 .nota{font-size:14.5px;color:var(--ink2);margin:14px 2px 0;}
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px;}
+.fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:var(--sombra);}
+
 /* barra de baixo */
-.barra{position:fixed;left:0;right:0;bottom:0;background:rgba(247,241,228,.96);backdrop-filter:blur(6px);border-top:1px solid var(--line);
- padding:12px 18px calc(12px + env(safe-area-inset-bottom));z-index:5;}
-.barra-in{max-width:640px;margin:0 auto;display:flex;gap:10px;}
-.bt{flex:1;min-height:54px;border-radius:40px;border:0;background:var(--dark);color:var(--cream);font-weight:600;font-size:17px;cursor:pointer;}
+.barra{position:fixed;left:0;right:0;bottom:0;background:rgba(247,241,228,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);
+ padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:5;}
+.barra-in{max-width:660px;margin:0 auto;display:flex;gap:10px;}
+.bt{flex:1;min-height:54px;border-radius:40px;border:0;background:var(--dark);color:var(--cream);font-weight:600;font-size:16.5px;cursor:pointer;
+ position:relative;overflow:hidden;letter-spacing:.01em;transition:transform .12s;}
+.bt:active{transform:scale(.985);}
 .bt.sec{flex:0 0 auto;padding:0 20px;background:transparent;color:var(--dark);border:2px solid var(--dark);}
 .bt:disabled{opacity:.55;}
-.fim{text-align:center;padding-top:30px;}
-.fim .selo{width:76px;height:76px;border-radius:50%;background:var(--roxo);color:#fff;display:grid;place-items:center;margin:0 auto 14px;font-size:36px;}
+.bt.brilho::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);animation:brilho 3.2s ease-in-out 1.2s infinite;}
+
+/* fim */
+.fim{text-align:center;padding-top:26px;}
+.fim svg{width:96px;height:96px;margin:0 auto 10px;display:block;}
+.fim h2{font-family:var(--tit);font-weight:400;font-size:34px;margin:0 0 8px;}
+.confete{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9;}
+.confete i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;opacity:.9;animation:cai var(--d,2.6s) cubic-bezier(.25,.6,.5,1) forwards;}
+
+/* ---------- animações (desligadas se o telemóvel pedir menos movimento) ---------- */
+@keyframes entraDir{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes entraEsq{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes sobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes zoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.035)}100%{transform:scale(1)}}
+@keyframes bolaPop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes brilho{0%{left:-60%}35%,100%{left:130%}}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(127,214,154,.7)}70%{box-shadow:0 0 0 9px rgba(127,214,154,0)}100%{box-shadow:0 0 0 0 rgba(127,214,154,0)}}
+@keyframes treme{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes desenha{to{stroke-dashoffset:0}}
+@keyframes cai{0%{transform:translate3d(0,0,0) rotate(0)}100%{transform:translate3d(var(--x,0),105vh,0) rotate(var(--r,540deg));opacity:.85}}
+@media (prefers-reduced-motion:no-preference){
+ main.ir>*{animation:entraDir .42s cubic-bezier(.2,.8,.2,1) both;}
+ main.voltar>*{animation:entraEsq .42s cubic-bezier(.2,.8,.2,1) both;}
+ main.anim .q,main.anim .bloco,main.anim .fotos{animation:sobe .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*55ms + 80ms);}
+ main.anim .cab img,main.anim .heroi img{animation:zoom 1.6s cubic-bezier(.2,.8,.2,1) both;}
+ main.anim .heroi-t>*{animation:sobe .7s cubic-bezier(.2,.8,.2,1) both;}
+ main.anim .heroi-t>*:nth-child(2){animation-delay:.12s} main.anim .heroi-t>*:nth-child(3){animation-delay:.22s}
+ .heroi-t .tag i{animation:pulso 2s infinite;}
+ .op.pop{animation:pop .3s ease;} .op.pop .bola{animation:bolaPop .3s ease;}
+ .q.falta{animation:treme .4s ease;}
+ .fim svg circle{stroke-dasharray:290;stroke-dashoffset:290;animation:desenha .7s ease-out .1s forwards;}
+ .fim svg path{stroke-dasharray:60;stroke-dashoffset:60;animation:desenha .45s ease-out .7s forwards;}
+ .fim>*:not(svg){animation:sobe .6s ease .5s both;}
+}
+@media (prefers-reduced-motion:reduce){ .bt.brilho::after,.confete{display:none;} }
 @media (min-width:760px){
- main{padding-top:34px;}
- h1{font-size:38px;}
- .ops.lado2{grid-template-columns:1fr 1fr;}
+ main{padding-top:28px;}
+ .cab{height:190px;}
+ .heroi{min-height:460px;}
+ .heroi-t h1{font-size:54px;}
 }
 </style>
 </head>
@@ -116,7 +180,7 @@ const CFG = {
 
 /* ===================== PERGUNTAS =====================
    tipo: sn / radio / multi / num / texto / area / zona / ling / sit (situação: opções em ordem aleatória) / aceito
-   A pontuação e o que elimina estão no servidor (não aqui). */
+   A pontuação e o que elimina estão no servidor (não aqui) — se mudar perguntas aqui, mudar também lá. */
 const ZONAS = ["Platô / Plateau","Santa Maria da Vitória","Achada Grande Frente","Chã de Areia","Várzea","Prainha","Lém Ferreira",
  "Achada Grande Trás","Ilhéu de São Filipe","Pedregal","Monte Facho","Ribeira de São Filipe","Achada Mato","Achada Limpo",
  "Figueira d'Água","Água Funda","Achada Palha de Sé","São Tomé","Achada Ribeirão Pedro","Portete","São Francisco","Fazenda","Paiol",
@@ -128,15 +192,16 @@ const ZONAS = ["Platô / Plateau","Santa Maria da Vitória","Achada Grande Frent
  "Achada de São Jorginho","Simão Ribeiro","Bom Coi","Chã de Limão"].sort((a,b)=>a.localeCompare(b,"pt"));
 const ANOS = [["0","Nenhuma"],["m6","Menos de 6 meses"],["a1","6 meses a 1 ano"],["a3","1 a 3 anos"],["a3m","Mais de 3 anos"]];
 
-/* 04-12-2026 (v4): as 34 perguntas da v1 + faixa etária (no lugar de «18 ou mais»), situação actual, horário pretendido
-   e salário justo em horário completo e parcial — 38 perguntas. Idade, situação, horário e salário não dão pontos:
-   aparecem na ficha e servem para filtrar na Gestão. A carta não elimina (dá muitos pontos). */
+/* 04-12-2026 (v5): 43 perguntas (41 sem carta) em 9 passos. Disponibilidade total + entrar cedo (06:30) sem eliminar;
+   passo novo de pontualidade (com uma «rasteira»). Idade, situação, horário e salário não dão pontos. */
 const PASSOS = [
  { id:"vaga", capa:true },
- { id:"req", t:"Primeiro, o essencial", s:"O que é mesmo preciso para esta vaga.", qs:[
+ { id:"req", t:"Primeiro, o essencial", s:"O que precisamos de saber logo.", img:"/img/capa-1.webp", pos:"72% 70%", qs:[
    {id:"idade", tipo:"radio", t:"Que idade tens?", lado:true,
      op:[["m18","Menos de 18"],["18","18 a 21"],["22","22 a 25"],["26","26 a 30"],["31","31 a 40"],["40m","Mais de 40"]]},
-   {id:"h0630", tipo:"radio", t:"Podes entrar às 06:30, de segunda a sábado?", op:[["sim","Sim, todos os dias"],["alguns","Só em alguns dias"],["nao","Não"]]},
+   {id:"disp", tipo:"radio", t:"Que disponibilidade tens?",
+     op:[["total","Disponibilidade total (qualquer dia e horário, de segunda a sábado)"],["manha","Só de manhã"],["tarde","Só à tarde"],["dias","Só em alguns dias da semana"]]},
+   {id:"cedo", tipo:"radio", t:"Podes entrar cedo, inclusive às 06:30?", op:[["sim","Sim, sem problema"],["vezes","Sim, mas não todos os dias"],["nao","Não"]]},
    {id:"horario", tipo:"radio", t:"Que horário procuras?", op:[["completo","Completo (8 h por dia)"],["parcial","Parcial (5 h por dia)"],["qualquer","Qualquer um"]]},
    {id:"carta", tipo:"radio", t:"Tens carta de condução?", h:"Não é obrigatória, mas é uma grande vantagem.", op:[["nao","Não"],["b","Sim, de ligeiros"],["bc","Sim, de ligeiros e pesados"]]},
    {id:"cartaAnos", tipo:"radio", t:"Há quanto tempo tens carta?", se:r=>r.carta&&r.carta!=="nao", lado:true,
@@ -146,11 +211,22 @@ const PASSOS = [
    {id:"legal", tipo:"sn", t:"Podes trabalhar legalmente em Cabo Verde?"},
    {id:"inicio", tipo:"radio", t:"Quando podes começar?", op:[["ja","Já"],["s2","Daqui a 2 semanas"],["m1","Daqui a 1 mês ou mais"]]}
  ]},
- { id:"onde", t:"Onde vives", s:"Começamos cedo — queremos saber se chegas a horas sem stress.", qs:[
+ { id:"onde", t:"Onde vives", s:"Começamos cedo — queremos saber se chegas a horas sem stress.", img:"/img/capa-6.webp", pos:"72% 70%", qs:[
    {id:"zona", tipo:"zona", t:"Em que zona vives?"},
    {id:"transp", tipo:"radio", t:"Como vais chegar ao trabalho às 06:30?", op:[["pe","A pé"],["proprio","Carro ou mota próprios"],["hiace","Hiace ou táxi"],["boleia","Boleia de alguém"],["naosei","Ainda não sei"]]}
  ]},
- { id:"exp", t:"A tua experiência", s:"Não é preciso ter sido barista — damos formação.", qs:[
+ { id:"pont", t:"Pontualidade", s:"Abrimos cedo e os clientes não esperam. Responde com sinceridade.", img:"/img/capa-5.webp", pos:"70% 70%", qs:[
+   {id:"atrasos", tipo:"radio", t:"Nos últimos 3 meses, quantas vezes chegaste atrasado(a) a um compromisso (trabalho, aulas, consultas)?",
+     op:[["0","Nenhuma"],["2","1 a 2 vezes"],["5","3 a 5 vezes"],["5m","Mais de 5 vezes"]]},
+   {id:"chegar", tipo:"radio", t:"O turno começa às 06:30. A que horas chegas?",
+     op:[["ponto","Às 06:30 em ponto"],["antes","Uns minutos antes, para às 06:30 já estar pronto(a)"],["volta","Por volta das 06:30 — um pouco antes ou depois"],["depende","Depende do transporte"]]},
+   {id:"s9", tipo:"sit", t:"Às 06:10 percebes que vais chegar 15 minutos atrasado(a). O que fazes?", op:[
+     ["a","Chego e peço desculpa."],["b","Aviso logo o responsável, digo a que horas chego e compenso o tempo."],
+     ["c","Não digo nada — são só 15 minutos."],["d","Já que vou chegar tarde, não vou."]]},
+   {id:"nunca", tipo:"radio", t:"Concordas com esta frase?", cit:"«Nunca na vida cheguei atrasado(a) a lado nenhum.»",
+     op:[["total","Concordo totalmente"],["parte","Concordo em parte"],["nao","Não concordo"]]}
+ ]},
+ { id:"exp", t:"A tua experiência", s:"Não é preciso ter sido barista — damos formação.", img:"/img/capa-2.webp", pos:"40% 70%", qs:[
    {id:"situacao", tipo:"radio", t:"Qual é a tua situação neste momento?",
      op:[["estudante","Estudante universitário(a)"],["desempregado","Desempregado(a)"],["empregado","Empregado(a) noutra empresa"],["outra","Outra"]]},
    {id:"expBarista", tipo:"radio", t:"Experiência como barista ou em cafetaria", op:ANOS},
@@ -158,7 +234,7 @@ const PASSOS = [
    {id:"ultimo", tipo:"texto", t:"Último trabalho: onde e que função?", h:"Ex.: Café X, empregada de balcão. Se for o primeiro emprego, escreve «primeiro emprego».", max:90},
    {id:"saida", tipo:"texto", t:"Porque saíste (ou queres sair)?", obrig:false, max:120}
  ]},
- { id:"sabe", t:"O que já sabes fazer", s:"Marca tudo o que já fizeste num trabalho.", qs:[
+ { id:"sabe", t:"O que já sabes fazer", s:"Marca tudo o que já fizeste num trabalho.", img:"/img/capa-3.webp", pos:"62% 70%", qs:[
    {id:"fez", tipo:"multi", t:"Já fiz…", obrig:false, op:[["espresso","Tirar espresso em máquina profissional"],["leite","Vaporizar leite (cappuccino, latte)"],
      ["liquid","Frappés e batidos no liquidificador"],["pos","Receber pagamentos no POS (vinti4)"],["caixa","Trabalhar com caixa e dar trocos"],
      ["tablet","Registar vendas em tablet ou computador"],["comida","Preparar sandes, tostas ou saladas"],["limpeza","Limpeza e fecho do espaço"]]},
@@ -166,12 +242,12 @@ const PASSOS = [
      ["atend","Atendimento ao cliente"],["hotel","Hotelaria ou restauração"]]},
    {id:"linguas", tipo:"ling", t:"Que línguas falas?", h:"Temos clientes de cá e de fora.", l:[["kv","Crioulo"],["pt","Português"],["en","Inglês"],["fr","Francês"]]}
  ]},
- { id:"contas", t:"Três perguntas rápidas", s:"Sem calculadora, como ao balcão. 🙂", qs:[
+ { id:"contas", t:"Três perguntas rápidas", s:"Sem calculadora, como ao balcão. 🙂", img:"/img/p/pao-recheado-de-frango.webp", pos:"50% 55%", qs:[
    {id:"troco", tipo:"num", t:"Um cliente compra um café de 190 ECV e um bolo de 165 ECV. Paga com uma nota de 1000. Quanto lhe dás de troco?", un:"ECV"},
    {id:"desc", tipo:"num", t:"Um pedido de 400 ECV tem 5% de desconto. Quanto paga o cliente?", un:"ECV"},
    {id:"espuma", tipo:"radio", t:"Qual destas bebidas leva mais espuma de leite?", op:[["capp","Cappuccino"],["latte","Latte"],["igual","Levam a mesma"],["ns","Não sei"]]}
  ]},
- { id:"sit1", t:"O que farias?", s:"Não há respostas «bonitas»: escolhe o que farias mesmo.", qs:[
+ { id:"sit1", t:"O que farias?", s:"Não há respostas «bonitas»: escolhe o que farias mesmo.", img:"/img/capa-4.webp", pos:"84% 70%", qs:[
    {id:"s1", tipo:"sit", t:"Tens 5 pessoas na fila e chega ao tablet um pedido do site para levantar daqui a 10 minutos.", op:[
      ["a","Paro a fila e faço já o pedido do site."],["b","Continuo a fila, aviso a colega e preparo o do site a tempo da hora marcada."],
      ["c","Acabo a fila primeiro; o do site espera o que for preciso."],["d","Ligo ao cliente do site a pedir que venha mais tarde."]]},
@@ -185,7 +261,7 @@ const PASSOS = [
      ["a","Dou — é cliente da casa."],["b","Explico com simpatia que não posso e lembro que aceitamos cartão e transferência."],
      ["c","Pago eu e ele paga-me depois."],["d","Digo que não, sem explicar."]]}
  ]},
- { id:"sit2", t:"Mais quatro", s:"Quase a acabar.", qs:[
+ { id:"sit2", t:"Mais quatro", s:"Quase a acabar.", img:"/img/p/salada-fria-de-frango.webp", pos:"50% 45%", qs:[
    {id:"s5", tipo:"sit", t:"São 8h e uma pessoa pede só um espresso.", op:[
      ["a","Sirvo o espresso e mais nada."],["b","Sirvo e pergunto se quer acompanhar com uma merenda, que acabou de chegar."],
      ["c","Digo que só um espresso não compensa e sugiro um combo."],["d","Ofereço um bolo para ela voltar."]]},
@@ -199,7 +275,7 @@ const PASSOS = [
      ["a","Respondo no mesmo tom para ele perceber."],["b","Mantenho a calma, peço desculpa pela espera e digo-lhe, com verdade, quanto tempo falta."],
      ["c","Finjo que não ouvi e continuo."],["d","Passo-o à frente dos outros para ele se calar."]]}
  ]},
- { id:"eu", t:"Sobre ti", s:"Último passo. É por aqui que te contactamos.", qs:[
+ { id:"eu", t:"Sobre ti", s:"Último passo. É por aqui que te contactamos.", img:"/img/p/latte-espanhol.webp", pos:"50% 55%", qs:[
    {id:"nome", tipo:"texto", t:"Nome completo", max:60, auto:"name"},
    {id:"tel", tipo:"texto", t:"Telemóvel (WhatsApp)", h:"7 algarismos, ex.: 991 23 45", max:16, tel:true, auto:"tel"},
    {id:"email", tipo:"texto", t:"Email", obrig:false, max:80, email:true, auto:"email"},
@@ -237,9 +313,10 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) { if 
 musica.addEventListener("play", mostrarSom); musica.addEventListener("pause", mostrarSom);
 
 /* ===================== ESTADO ===================== */
-const LS = "ep_cand_rascunho";
+const LS = "ep_cand_rascunho_v5";
 let R = {}, passo = 0, inicio = Date.now(), aEnviar = false;
-try { const g = JSON.parse(localStorage.getItem(LS) || "null"); if (g && g.R) { R = g.R; passo = g.passo || 0; inicio = g.inicio || inicio; } } catch (e) {}
+try { const g = JSON.parse(localStorage.getItem(LS) || "null"); if (g && g.R) { R = g.R; passo = Math.min(g.passo || 0, NPASSOS); inicio = g.inicio || inicio; } } catch (e) {}
+try { localStorage.removeItem("ep_cand_rascunho"); } catch (e) {}   // rascunho da versão anterior (perguntas diferentes)
 R._ord = R._ord || {};
 function guardar() { try { localStorage.setItem(LS, JSON.stringify({ R, passo, inicio })); } catch (e) {} }
 const $ = id => document.getElementById(id);
@@ -248,6 +325,11 @@ const visivel = q => !q.se || q.se(R);
 const obrig = q => q.obrig !== false && q.tipo !== "multi";
 
 /* ===================== DESENHO ===================== */
+const IC = {
+  cafe: '<svg viewBox="0 0 24 24"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V8z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 2v3M12 2v3"/></svg>',
+  ok: '<svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>',
+  rel: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+};
 function opsHtml(q, lista, multi) {
   return `<div class="ops${q.lado ? " lado" : ""}">` + lista.map(([v, l]) => {
     const sel = multi ? (R[q.id] || []).includes(v) : R[q.id] === v;
@@ -258,7 +340,7 @@ function ordemSit(q) {
   if (!R._ord[q.id]) { const o = q.op.map(x => x[0]); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } R._ord[q.id] = o; }
   return R._ord[q.id].map(v => q.op.find(x => x[0] === v));
 }
-function qHtml(q) {
+function qHtml(q, i) {
   let c = "";
   if (q.tipo === "sn") c = opsHtml(Object.assign({ lado: true }, q), [["sim", "Sim"], ["nao", "Não"]]);
   else if (q.tipo === "radio") c = opsHtml(q, q.op);
@@ -272,40 +354,46 @@ function qHtml(q) {
     c = `<div class="ling">` + q.l.map(([k, n]) => `<div><div class="ling-l">${n}</div><div class="seg">` +
       [["0", "Não falo"], ["1", "Pouco"], ["2", "Bem"], ["3", "Muito bem"]].map(([v, l]) => `<button type="button" class="${L[k] === v ? "sel" : ""}" data-lq="${q.id}" data-lk="${k}" data-v="${v}">${l}</button>`).join("") +
       `</div></div>`).join("") + `</div>`; }
-  else if (q.tipo === "aceito") return `<div class="q" id="q-aceito"><label class="aceito"><input type="checkbox" data-q="aceito" ${R.aceito ? "checked" : ""}>
+  else if (q.tipo === "aceito") return `<div class="q" id="q-aceito" style="--i:${i}"><label class="aceito"><input type="checkbox" data-q="aceito" ${R.aceito ? "checked" : ""}>
      <span>Aceito que a Emma's Place use estes dados só para esta selecção e os apague ao fim de 6 meses.
      <small>Podes pedir para os ver ou apagar em <a href="mailto:geral@emmasplace.cv">geral@emmasplace.cv</a>. <a href="/privacidade/" target="_blank">Privacidade</a></small></span></label>
      <div class="q-e">Para enviar, tens de aceitar.</div></div>
      <div class="mel" aria-hidden="true"><label>Não preencher <input id="mel" tabindex="-1" autocomplete="off"></label></div>`;
-  return `<div class="q" id="q-${q.id}"><div class="q-t">${esc(q.t)}${obrig(q) ? "" : ' <span style="font-weight:400;color:var(--ink2);font-size:14px">(opcional)</span>'}</div>${q.h ? `<div class="q-h">${esc(q.h)}</div>` : ""}${c}<div class="q-e">Responde a esta pergunta.</div></div>`;
+  return `<div class="q" id="q-${q.id}" style="--i:${i}"><div class="q-t">${esc(q.t)}${obrig(q) ? "" : " <em>(opcional)</em>"}</div>${q.cit ? `<div class="citacao">${esc(q.cit)}</div>` : ""}${q.h ? `<div class="q-h">${esc(q.h)}</div>` : ""}${c}<div class="q-e">Responde a esta pergunta.</div></div>`;
 }
 function capaHtml() {
-  return `<section class="vaga"><span class="tag">Vaga · Plateau, Praia</span><h1>Procuramos barista</h1>
-    <p>Atendimento e vendas na nossa carrinha da Av. Amílcar Cabral, em frente ao BAI.</p></section>
-   <div class="bloco"><b>O que vais fazer</b><ul>
+  return `<section class="heroi"><img src="/img/cafe-capa.jpg" alt=""><div class="heroi-t">
+     <span class="tag"><i></i>Vaga aberta · Plateau, Praia</span>
+     <h1>Procuramos barista</h1>
+     <p>Atendimento e vendas na nossa carrinha da Av. Amílcar Cabral, em frente ao BAI.</p></div></section>
+   <div class="bloco" style="--i:1"><span class="ic">${IC.cafe}</span><div><b>O que vais fazer</b><ul>
     <li>Preparar bebidas: cafés, frappés, açaí, sumos e batidos</li>
     <li>Atender, registar as vendas no tablet e receber em dinheiro e POS</li>
-    <li>Montar e fechar a carrinha — e conduzi-la, se tiveres carta</li></ul></div>
-   <div class="bloco"><b>O que pedimos</b><ul>
+    <li>Montar e fechar a carrinha — e conduzi-la, se tiveres carta</li></ul></div></div>
+   <div class="fotos" style="--i:2"><img src="/img/p/frappe-de-caramelo.webp" alt=""><img src="/img/p/acai.webp" alt=""><img src="/img/p/iced-matcha-latte.webp" alt=""></div>
+   <div class="bloco" style="--i:3"><span class="ic">${IC.ok}</span><div><b>O que pedimos</b><ul>
     <li>18 anos ou mais</li>
-    <li>Entrada às 06:30, de segunda a sábado</li>
+    <li>Disponibilidade total, incluindo entrar cedo (às 06:30)</li>
     <li>Carta de condução de ligeiros: não é obrigatória, mas é uma grande vantagem</li>
-    <li>Simpatia, rapidez e vontade de aprender — a formação é nossa</li></ul></div>
-   <div class="bloco"><b>Horário</b><ul>
+    <li>Pontualidade, simpatia e vontade de aprender — a formação é nossa</li></ul></div></div>
+   <div class="bloco" style="--i:4"><span class="ic">${IC.rel}</span><div><b>Horário</b><ul>
     <li>Completo (8 horas por dia) ou parcial (5 horas por dia)</li>
-    <li>De segunda a sábado; domingo de folga</li></ul></div>
+    <li>De segunda a sábado; domingo de folga</li></ul></div></div>
    <p class="nota">Demora cerca de 10 minutos. Se tiveres de parar, as respostas ficam guardadas neste telemóvel.
     Respondemos por WhatsApp a quem passar à entrevista, em até ${CFG.dias} dias.</p>`;
 }
-function desenhar() {
-  const p = PASSOS[passo];
+function desenhar(anim) {
+  const p = PASSOS[passo], m = $("corpo");
   $("prog").style.width = (passo / NPASSOS * 100) + "%";
   $("topoTx").textContent = p.capa ? "Candidatura" : `Passo ${passo} de ${NPASSOS}`;
-  if (p.capa) $("corpo").innerHTML = capaHtml();
-  else $("corpo").innerHTML = `<div class="passo-n">Passo ${passo} de ${NPASSOS}</div><h2>${esc(p.t)}</h2><p class="sub">${esc(p.s)}</p>` + p.qs.filter(visivel).map(qHtml).join("");
-  $("barra").innerHTML = p.capa ? `<button class="bt" id="seguir">Começar</button>`
-    : `<button class="bt sec" id="voltar" aria-label="Voltar">←</button><button class="bt" id="seguir">${passo === NPASSOS ? "Enviar candidatura" : "Continuar"}</button>`;
-  $("seguir").onclick = seguir; if ($("voltar")) $("voltar").onclick = () => { passo--; guardar(); desenhar(); scrollTo(0, 0); };
+  m.className = anim ? "anim " + anim : "";
+  if (p.capa) m.innerHTML = capaHtml();
+  else m.innerHTML = `<div class="cab"><img src="${p.img}" alt="" style="object-position:${p.pos || "50% 50%"}"><div class="cab-t"><span>Passo ${passo} de ${NPASSOS}</span><h2>${esc(p.t)}</h2></div></div>
+     <p class="sub">${esc(p.s)}</p>` + p.qs.filter(visivel).map((q, i) => qHtml(q, i)).join("");
+  $("barra").innerHTML = p.capa ? `<button class="bt brilho" id="seguir">Começar a candidatura</button>`
+    : `<button class="bt sec" id="voltar" aria-label="Voltar">←</button><button class="bt${passo === NPASSOS ? " brilho" : ""}" id="seguir">${passo === NPASSOS ? "Enviar candidatura" : "Continuar"}</button>`;
+  $("seguir").onclick = seguir; if ($("voltar")) $("voltar").onclick = () => { passo--; guardar(); desenhar("voltar"); scrollTo(0, 0); };
+  if (anim) { const prox = PASSOS[passo + 1]; if (prox && prox.img) { const i = new Image(); i.src = prox.img; } }   // a foto do passo seguinte já fica carregada
   ligar();
 }
 function ligar() {
@@ -315,6 +403,7 @@ function ligar() {
     else R[q.id] = v;
     if (q.id === "carta" && v === "nao") { delete R.cartaAnos; delete R.carrinha; }
     limparFalta(q.id); guardar(); const y = scrollY; desenhar(); scrollTo(0, y);
+    const nb = document.querySelector(`.op[data-q="${q.id}"][data-v="${v}"]`); if (nb) nb.classList.add("pop");
   });
   document.querySelectorAll("[data-lq]").forEach(b => b.onclick = () => {
     const L = R[b.dataset.lq] = R[b.dataset.lq] || {}; L[b.dataset.lk] = b.dataset.v;
@@ -346,12 +435,14 @@ function seguir() {
   const p = PASSOS[passo];
   if (!p.capa) {
     const f = p.qs.filter(visivel).filter(falta);
+    document.querySelectorAll(".q.falta").forEach(e => e.classList.remove("falta"));
+    void document.body.offsetWidth;                                 // para a animação de «falta» voltar a tocar
     f.forEach(q => { const e = $("q-" + q.id); if (e) e.classList.add("falta"); });
     if (f.length) { const e = $("q-" + f[0].id); if (e) e.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   }
   if (passo === NPASSOS) return enviar();
   if (p.capa && querMusica && musica.paused) tocar();          // o toque em «Começar» liga a música
-  passo++; guardar(); desenhar(); scrollTo(0, 0);
+  passo++; guardar(); desenhar("ir"); scrollTo(0, 0);
 }
 async function enviar() {
   if (aEnviar) return; aEnviar = true; const b = $("seguir"); b.disabled = true; b.textContent = "A enviar…";
@@ -371,14 +462,26 @@ async function enviar() {
     alert(e.servidor ? e.message : "Não foi possível enviar. Verifica a internet e tenta outra vez — as respostas continuam guardadas.");
   }
 }
+function confetes() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("div"); c.className = "confete"; const cores = ["#4A2545", "#C9A0BF", "#B8783D", "#E8C9A2", "#2F2119", "#7FA37A"];
+  for (let k = 0; k < 70; k++) { const i = document.createElement("i");
+    i.style.cssText = `left:${Math.random() * 100}%;background:${cores[k % cores.length]};--x:${(Math.random() - .5) * 160}px;--r:${(Math.random() * 900 + 200) | 0}deg;--d:${(2 + Math.random() * 1.6).toFixed(2)}s;animation-delay:${(Math.random() * .5).toFixed(2)}s;width:${6 + Math.random() * 5}px`;
+    c.appendChild(i); }
+  document.body.appendChild(c); setTimeout(() => c.remove(), 4500);
+}
 function obrigado() {
   $("prog").style.width = "100%"; $("topoTx").textContent = "Enviada";
-  $("corpo").innerHTML = `<div class="fim"><div class="selo">✓</div><h2>Obrigado${R.nome ? ", " + esc(String(R.nome).split(" ")[0]) : ""}!</h2>
+  $("corpo").className = "anim";
+  $("corpo").innerHTML = `<div class="fim"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#4A2545" stroke="#C9A0BF" stroke-width="4"/>
+    <path d="M30 52 l13 13 l27 -29" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2>Obrigado${R.nome ? ", " + esc(String(R.nome).split(" ")[0]) : ""}!</h2>
     <p class="sub">Recebemos a tua candidatura. Se passares à entrevista, falamos contigo por WhatsApp em até ${CFG.dias} dias.</p>
     ${CFG.API ? "" : '<p class="nota">(Pré-visualização: nada foi enviado.)</p>'}</div>`;
   $("barra").innerHTML = `<a class="bt" href="/" style="display:grid;place-items:center;text-decoration:none">Ver o nosso menu</a>`;
+  confetes();
 }
-desenhar();
+desenhar("anim");
 </script>
 </body>
 </html>
