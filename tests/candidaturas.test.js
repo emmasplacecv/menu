@@ -7,7 +7,7 @@ const CAN = "https://emmasplace-candidaturas.joaomleal88.workers.dev";
 const TEL = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
 async function servidorCand(amb, opc = {}) {
-  const s = { recebidas: [], lista: opc.lista || [], apagadas: [] };
+  const s = { recebidas: [], lista: opc.lista || [], apagadas: [], estados: [] };
   await amb.context.route(CAN + "/**", async route => {
     const q = route.request(), u = new URL(q.url());
     let st = 200, r;
@@ -19,6 +19,7 @@ async function servidorCand(amb, opc = {}) {
     else if (u.pathname === "/candidatura") r = { candidatura: { id: u.searchParams.get("id"), t: Date.now(), seg: 600, de: "instagram", r: { nome: "Teste" },
       pont: { total: 70, partes: { situacoes: 21 }, alertas: [] }, legivel: [["Situação actual", "Estudante universitário(a)"], ["Porque a Emma's Place", "Gosto de café"]] } };
     else if (u.pathname === "/candidatura-del") { s.apagadas.push(u.searchParams.get("id")); r = { ok: true }; }
+    else if (u.pathname === "/candidatura-estado") { const b = JSON.parse(q.postData()); s.estados.push([u.searchParams.get("id"), b.estado, b.nota]); r = { ok: true, estado: b.estado, nota: b.nota }; }
     route.fulfill({ status: st, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(r) });
   });
   return s;
@@ -101,12 +102,30 @@ test("Gestão: top 20, eliminadas à parte, filtros, ficha e apagar", async () =
     await page.click("#canMais"); assert.equal((await nomes()).length, 25);
     await page.selectOption("#canH", "parcial"); l = await nomes(); assert.equal(l.length, 12);
     await page.selectOption("#canH", ""); await page.selectOption("#canC", "nao"); l = await nomes(); assert.equal(l.length, 9);
-    await page.selectOption("#canC", "");
+    await page.selectOption("#canC", ""); await page.click("#canMais");   // volta ao top 20
+    assert.equal((await nomes()).length, 20);
     await page.evaluate(() => canAbrir("9000024")); await page.waitForTimeout(300);
     assert.match(await page.locator("#cand-9000024").innerText(), /Estudante universitário/);
     assert.match(await page.locator("#cand-9000024 .can-wa").getAttribute("href"), /^https:\/\/wa\.me\/2389000024\?text=/);
+    /* marcar entrevista: fica no top 20 com o estado à vista; «não seleccionada» sai e entra o seguinte */
+    await page.click('#cand-9000024 .can-chips button[data-es="marcada"]');
+    await page.fill("#canNota-9000024", "Sexta às 10h"); await page.click("#cand-9000024 .can-guardar"); await page.waitForTimeout(300);
+    assert.deepEqual(s.estados, [["9000024", "marcada", "Sexta às 10h"]]);
+    assert.match(await page.locator("#can-9000024 .can-es").textContent(), /Entrevista marcada/);
+    assert.equal(await page.locator("#nCan").textContent(), "24");
+    await page.evaluate(() => canAbrir("9000023")); await page.waitForTimeout(300);
+    await page.click('#cand-9000023 .can-chips button[data-es="nao"]'); await page.click("#cand-9000023 .can-guardar"); await page.waitForTimeout(300);
+    l = await nomes(); assert.ok(!l.includes("Candidato 23")); assert.equal(l.length, 20); assert.ok(l.includes("Candidato 4"));
+    await page.selectOption("#canE", "nao"); assert.deepEqual(await nomes(), ["Candidato 23"]);
+    await page.selectOption("#canE", "");
+    /* lista para Excel */
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.evaluate(() => canExcel())]);
+    const csv = require("fs").readFileSync(await dl.path(), "utf8");
+    assert.match(dl.suggestedFilename(), /^candidaturas-barista-\d{4}-\d{2}-\d{2}\.csv$/);
+    assert.match(csv, /^\ufeffPosição;Nome;Telemóvel;Pontos/); assert.match(csv, /Candidato 24;\+238 9000024;64;/); assert.match(csv, /Entrevista marcada;Sexta às 10h/);
+    assert.equal(csv.trim().split("\r\n").length, 27);
     await page.evaluate(() => canApagar("9000024")); await page.waitForTimeout(300);
-    assert.deepEqual(s.apagadas, ["9000024"]); assert.equal((await nomes())[0], "Candidato 23");
+    assert.deepEqual(s.apagadas, ["9000024"]); assert.equal((await nomes())[0], "Candidato 22");
     assert.deepEqual(erros, []);
   } finally { await amb.fechar(); }
 });
