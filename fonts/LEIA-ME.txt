@@ -1,0 +1,4 @@
+Letras usadas em /candidaturas (guardadas no site, sem depender do Google):
+- Inter (Rasmus Andersson) — SIL Open Font License 1.1
+- DM Serif Display (Colophon Foundry) — SIL Open Font License 1.1
+Ficheiros tirados de @fontsource (subconjunto latino: cobre todos os acentos do português).
