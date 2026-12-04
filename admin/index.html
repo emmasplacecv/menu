@@ -163,6 +163,46 @@ li b.smx{display:inline-block;padding:1px 8px;border-radius:7px;background:#B326
 .cat.cath.mexeu{animation:catMexeu 1.2s ease-out;}
 @keyframes catMexeu{0%{background:#F3E3C8;}100%{background:transparent;}}
 .vaz{font-size:13px;color:var(--ink2);padding:6px 2px 10px;}
+/* 04-12-2026: candidaturas */
+.canfil{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px;}
+.canfil select{padding:11px 10px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:14.5px;color:var(--ink);}
+.canres{font-size:13.5px;color:var(--ink2);margin:4px 2px 10px;}
+.can{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden;}
+.can.elim{opacity:.75;}
+.can-top{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;}
+.can-pos{flex:0 0 34px;height:34px;border-radius:50%;background:var(--dark);color:#F7F1E4;display:grid;place-items:center;font-weight:700;font-size:13px;}
+.can.elim .can-pos{background:var(--vermelho);}
+.can-n{flex:1;min-width:0;}
+.can-n b{display:block;font-size:16px;}
+.can-n small{display:block;font-size:12.5px;color:var(--ink2);line-height:1.4;margin-top:2px;}
+.can-n small.can-e{color:var(--vermelho);font-weight:600;}
+.can-p{flex:0 0 auto;text-align:right;font-size:24px;font-weight:700;line-height:1;}
+.can-p small{display:block;font-size:11px;font-weight:500;color:var(--ink2);margin-top:3px;}
+.can-det{border-top:1px solid var(--line);padding:12px 14px;}
+.can-pts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.can-pts span{font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:4px 9px;}
+.can-al{background:#F6E9E6;border:1px solid var(--vermelho);color:var(--vermelho);border-radius:10px;padding:8px 10px;font-size:13.5px;font-weight:600;margin-bottom:10px;}
+.can-det dl{margin:0;display:grid;grid-template-columns:minmax(110px,40%) 1fr;gap:6px 10px;font-size:14px;}
+.can-det dt{color:var(--ink2);}
+.can-det dd{margin:0;font-weight:500;overflow-wrap:anywhere;}
+.can-acc{display:flex;gap:8px;margin:14px 0 6px;}
+.can-acc a,.can-acc button{flex:1;text-align:center;padding:11px;border-radius:30px;font:inherit;font-weight:600;font-size:14.5px;text-decoration:none;cursor:pointer;}
+.can-wa{background:#1F8A4C;color:#fff;border:0;}
+.can-tel{background:#fff;color:var(--dark);border:2px solid var(--dark);}
+.can-del{background:#fff;color:var(--vermelho);border:2px solid var(--vermelho);}
+.canelim{margin:8px 0 4px;}
+.canfil-l{grid-column:1 / -1;}
+.can-es{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:20px;background:#EDE3F0;color:#4A2545;margin-top:3px;}
+.can-es.es-chamar{background:#FFF1CC;color:#7A5200;} .can-es.es-marcada{background:#DDEBFF;color:#1F4E8C;}
+.can-es.es-entrevistada{background:#E4F1E6;color:#2E6B32;} .can-es.es-contratada{background:#2E6B32;color:#fff;} .can-es.es-nao{background:#F6E9E6;color:#8C2F2F;}
+.can-estado{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;}
+.can-estado b{display:block;font-size:13.5px;margin-bottom:8px;}
+.can-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.can-chips button{padding:8px 11px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:13px;cursor:pointer;}
+.can-chips button.sel{background:var(--dark);border-color:var(--dark);color:#F7F1E4;font-weight:600;}
+.can-estado input{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:14.5px;margin-bottom:8px;}
+.can-guardar{width:100%;padding:10px;border-radius:30px;border:0;background:var(--dark);color:#F7F1E4;font:inherit;font-weight:600;cursor:pointer;}
+.canelim summary{cursor:pointer;font-weight:600;color:var(--vermelho);padding:8px 2px;}
 /* 02-12-2026: caixa do aumento de Dezembro (+15 ECV) no topo do separador Menu */
 .box.aum{margin:0 0 14px;border-color:#C9A27A;background:#FBF3E8;}
 .box.aum p{margin:6px 0 12px;font-size:13.5px;color:var(--ink2);line-height:1.45;}
@@ -379,6 +419,7 @@ body{padding-bottom:76px;}
     <button class="tabb" id="tabStk" onclick="verAba('stk')">Stock</button>
     <button class="tabb" id="tabMen" onclick="verAba('men')">Menu</button>
     <button class="tabb" id="tabHis" onclick="verAba('his')">Histórico</button>
+    <button class="tabb" id="tabCan" onclick="verAba('can')">Candidaturas <span class="pill" id="nCan" hidden>0</span></button>
     <a class="tabb" href="../vendas/" target="_blank" rel="noopener"
        style="text-decoration:none;display:flex;align-items:center;justify-content:center">Vendas ↗</a>
   </div>
@@ -386,6 +427,31 @@ body{padding-bottom:76px;}
   <div class="ferramentas">
     <button class="somBtn" id="somBtn" onclick="alternarAlerta()">🔔 Som ligado</button>
     <button class="notifBtn" id="notifBtn" onclick="tocarNotifBtn()">🔔 Activar notificações</button>
+  </div>
+
+  <!-- 04-12-2026: candidaturas a barista (emmasplace.cv/candidaturas), servidor próprio -->
+  <div id="abaCan" style="display:none">
+    <div class="aviso">
+      Candidaturas a <b>barista</b>, ordenadas por pontos (0 a 100). Idade, situação, horário e salário pretendido <b>não dão pontos</b> — servem para filtrar.
+      Quem falha um requisito fica em «Eliminadas». Toque num nome para ver tudo e marcar em que ponto está (a chamar, entrevista marcada…).
+      Os «Não seleccionados» saem do top 20 e entra o seguinte. Tudo se apaga sozinho ao fim de 6 meses — descarregue a lista se a quiser guardar.
+    </div>
+    <div class="canfil">
+      <select id="canH" onchange="canDesenhar()"><option value="">Horário: todos</option><option value="completo">Completo</option><option value="parcial">Parcial</option><option value="qualquer">Qualquer um</option></select>
+      <select id="canS" onchange="canDesenhar()"><option value="">Situação: todas</option><option value="estudante">Estudante</option><option value="desempregado">Desempregado(a)</option><option value="empregado">Empregado(a)</option><option value="outra">Outra</option></select>
+      <select id="canI" onchange="canDesenhar()"><option value="">Idade: todas</option><option value="18">18 a 21</option><option value="22">22 a 25</option><option value="26">26 a 30</option><option value="31">31 a 40</option><option value="40m">Mais de 40</option></select>
+      <select id="canC" onchange="canDesenhar()"><option value="">Carta: todas</option><option value="sim">Com carta</option><option value="nao">Sem carta</option></select>
+      <select id="canE" onchange="canDesenhar()" class="canfil-l"><option value="">Estado: em aberto</option><option value="todos">Estado: todos</option>
+       <option value="nova">Novas (ainda por ver)</option><option value="chamar">A chamar</option><option value="marcada">Entrevista marcada</option>
+       <option value="entrevistada">Entrevistadas</option><option value="contratada">Contratadas</option><option value="nao">Não seleccionadas</option></select>
+    </div>
+    <div class="canres" id="canRes">A carregar…</div>
+    <div id="canLista"></div>
+    <button class="btn sec" id="canMais" onclick="canTodas=!canTodas;canDesenhar()" hidden></button>
+    <details class="canelim" id="canElimBox" hidden><summary id="canElimT">Eliminadas</summary><div id="canElim"></div></details>
+    <button class="btn" onclick="canCopiar()">Copiar o top 20 para o Claude</button>
+    <button class="btn sec" onclick="canExcel()">Descarregar a lista (Excel)</button>
+    <div class="vaz" style="margin-top:6px">Copia as respostas abertas do top 20 (sem telefones) e um pedido para o Claude ajudar a escolher quem entrevistar. Cole numa conversa com o Claude.</div>
   </div>
 
   <div id="abaPed">
@@ -1418,7 +1484,7 @@ const ESTADOS={aguarda:"Aguarda comprovativo",confirmado:"Confirmado — à espe
 let pedidos=[];
 
 function verAba(q){
- [["ped","abaPed","tabPed"],["esg","abaEsg","tabEsg"],["stk","abaStk","tabStk"],["men","abaMen","tabMen"],["his","abaHis","tabHis"]].forEach(([k,aba,tab])=>{
+ [["ped","abaPed","tabPed"],["esg","abaEsg","tabEsg"],["stk","abaStk","tabStk"],["men","abaMen","tabMen"],["his","abaHis","tabHis"],["can","abaCan","tabCan"]].forEach(([k,aba,tab])=>{
   $(aba).style.display = (k===q)?"block":"none";
   $(tab).classList.toggle("sel", k===q);
  });
@@ -1429,6 +1495,147 @@ function verAba(q){
  if(q==="men") desenharMenu();
  if(q==="stk") carregarStock();
  if(q==="his") hisAbrir();
+ if(q==="can") canCarregar();
+}
+
+/* ---------- CANDIDATURAS (04-12-2026) ----------
+   Servidor próprio (Worker «emmasplace-candidaturas»), separado do das encomendas. A pontuação é feita lá. */
+const CAN_API="https://emmasplace-candidaturas.joaomleal88.workers.dev";
+const CAN_IDADE={m18:"menos de 18","18":"18–21","22":"22–25","26":"26–30","31":"31–40","40m":"mais de 40"};
+const CAN_SIT={estudante:"Estudante universitário(a)",desempregado:"Desempregado(a)",empregado:"Empregado(a) noutra empresa",outra:"Outra situação"};
+const CAN_HOR={completo:"Horário completo",parcial:"Horário parcial",qualquer:"Qualquer horário"};
+const CAN_SC={"18":"18–22 mil","22":"22–26 mil","26m":"+26 mil"}, CAN_SP={"15":"15–17 mil","17":"17–19 mil","19m":"+19 mil"};
+const CAN_PARTES={disponibilidade:["Disponibilidade",12],transporte:["Transporte",5],conducao:["Condução",20],experiencia:["Experiência",18],
+ saberFazer:["Saber fazer",8],linguas:["Línguas",4],contas:["Contas",9],situacoes:["Situações",24]};
+const CAN_EST={nova:"Nova",chamar:"A chamar",marcada:"Entrevista marcada",entrevistada:"Entrevistada",contratada:"Contratada",nao:"Não seleccionada"};
+let canDados=[], canTodas=false, canAberta="";
+async function canCarregar(){
+ $("canRes").textContent="A carregar…";
+ try{
+  const r=await fetch(CAN_API+"/candidaturas?key="+encodeURIComponent(KEY),{cache:"no-store"});
+  const d=await r.json();
+  if(d.erro){ $("canRes").textContent=d.erro; return; }
+  canDados=(d.candidaturas||[]).sort((a,b)=>(b.p-a.p)||(b.s-a.s)||(a.t-b.t));
+  canDesenhar();
+ }catch(e){ $("canRes").innerHTML="Não foi possível ler as candidaturas. Confirme a internet — ou se o servidor das candidaturas já está instalado (<b>/versao</b>)."; }
+}
+function canFiltro(c){
+ const h=$("canH").value, st=$("canS").value, i=$("canI").value, ca=$("canC").value, es=$("canE").value, e=c.es||"nova";
+ return (!h||c.h===h)&&(!st||c.st===st)&&(!i||c.i===i)&&(!ca||(ca==="sim"?(c.ca&&c.ca!=="nao"):(!c.ca||c.ca==="nao")))
+  &&(es==="todos"||(es===""?e!=="nao":e===es));
+}
+function canCartao(c,pos){
+ const extra=[CAN_IDADE[c.i],CAN_SIT[c.st],CAN_HOR[c.h],(c.ca&&c.ca!=="nao")?"Com carta":"Sem carta",c.z].filter(Boolean).map(hEsc).join(" · ");
+ const sal=(c.sc||c.sp)?`Salário justo: ${hEsc(CAN_SC[c.sc]||"—")} (completo) · ${hEsc(CAN_SP[c.sp]||"—")} (parcial)`:"";
+ const dt=new Date(c.t||0).toLocaleDateString("pt-PT",{day:"2-digit",month:"2-digit"});
+ return `<div class="can${c.e?" elim":""}" id="can-${hEsc(c.id)}">
+  <button type="button" class="can-top" onclick="canAbrir('${hEsc(c.id)}')">
+   <span class="can-pos">${pos?"#"+pos:"✕"}</span>
+   <span class="can-n"><b>${hEsc(c.n)}</b><small>${extra}</small>${sal?`<small>${sal}</small>`:""}
+    ${c.e?`<small class="can-e">Eliminada: ${hEsc(c.e)}</small>`:""}${c.a?`<small class="can-e">⚠ ${c.a} alerta${c.a>1?"s":""}</small>`:""}
+    ${(c.es&&c.es!=="nova")?`<small><span class="can-es es-${hEsc(c.es)}">${hEsc(CAN_EST[c.es]||c.es)}</span>${c.no?" "+hEsc(c.no):""}</small>`:""}</span>
+   <span class="can-p">${c.p}<small>pts · ${dt}</small></span>
+  </button>
+  <div class="can-det" id="cand-${hEsc(c.id)}" hidden></div>
+ </div>`;
+}
+function canDesenhar(){
+ const ok=canDados.filter(c=>!c.e), elim=canDados.filter(c=>c.e);
+ const vis=ok.filter(canFiltro), mostrar=canTodas?vis:vis.slice(0,20);
+ const novas=ok.filter(c=>!c.es||c.es==="nova").length;
+ $("nCan").hidden=!novas; $("nCan").textContent=novas;
+ $("canRes").textContent=canDados.length
+  ? `${canDados.length} candidatura${canDados.length>1?"s":""} · ${elim.length} eliminada${elim.length===1?"":"s"}`+
+    (vis.length!==ok.length?` · ${vis.length} com estes filtros`:"")+` · a mostrar ${canTodas?"todas":"o top 20"}`
+  : "Ainda não há candidaturas.";
+ $("canLista").innerHTML=mostrar.map((c,k)=>canCartao(c,k+1)).join("")||(canDados.length?'<div class="vaz">Ninguém com estes filtros.</div>':"");
+ $("canMais").hidden=vis.length<=20; $("canMais").textContent=canTodas?"Mostrar só o top 20":`Mostrar todas (${vis.length})`;
+ $("canElimBox").hidden=!elim.length; $("canElimT").textContent=`Eliminadas (${elim.length})`;
+ $("canElim").innerHTML=elim.map(c=>canCartao(c,0)).join("");
+ if(canAberta) canAbrir(canAberta,true);
+}
+async function canAbrir(id,manter){
+ const box=$("cand-"+id); if(!box) return;
+ if(!box.hidden&&!manter){ box.hidden=true; canAberta=""; return; }
+ document.querySelectorAll(".can-det").forEach(b=>{ if(b!==box) b.hidden=true; });
+ canAberta=id; box.hidden=false; box.innerHTML='<div class="vaz">A abrir…</div>';
+ try{
+  const r=await fetch(CAN_API+"/candidatura?key="+encodeURIComponent(KEY)+"&id="+encodeURIComponent(id),{cache:"no-store"});
+  const d=await r.json(); if(d.erro){ box.innerHTML=`<div class="vaz">${hEsc(d.erro)}</div>`; return; }
+  const c=d.candidatura, p=c.pont||{}, partes=p.partes||{};
+  const nome=String(c.r.nome||"").split(" ")[0];
+  const msg=encodeURIComponent(`Olá ${nome}! Aqui é da Emma's Place. Recebemos a tua candidatura a barista e gostávamos de falar contigo. Quando podes passar pela carrinha no Plateau?`);
+  box.innerHTML=`<div class="can-pts">${Object.keys(CAN_PARTES).map(k=>`<span>${CAN_PARTES[k][0]} <b>${partes[k]||0}</b>/${CAN_PARTES[k][1]}</span>`).join("")}</div>
+   ${(p.alertas||[]).length?`<div class="can-al">⚠ ${p.alertas.map(hEsc).join(" · ")}</div>`:""}
+   <div class="can-estado"><b>Em que ponto está</b>
+    <div class="can-chips">${Object.keys(CAN_EST).map(k=>`<button type="button" data-es="${k}" class="${(c.estado||"nova")===k?"sel":""}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b===this))">${CAN_EST[k]}</button>`).join("")}</div>
+    <input id="canNota-${hEsc(c.id)}" maxlength="200" placeholder="Nota (ex.: entrevista sexta às 10h)" value="${hEsc(c.nota||"")}">
+    <button type="button" class="can-guardar" onclick="canEstado('${hEsc(c.id)}',this)">Guardar</button>
+   </div>
+   <dl>${c.legivel.map(([t,v])=>`<dt>${hEsc(t)}</dt><dd>${hEsc(v)}</dd>`).join("")}</dl>
+   <div class="can-acc">
+    <a href="https://wa.me/238${hEsc(c.id)}?text=${msg}" target="_blank" rel="noopener" class="can-wa">WhatsApp</a>
+    <a href="tel:+238${hEsc(c.id)}" class="can-tel">Ligar</a>
+    <button type="button" class="can-del" onclick="canApagar('${hEsc(c.id)}')">Apagar</button>
+   </div>
+   <div class="vaz">Enviada ${new Date(c.t).toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} · respondeu em ${Math.max(1,Math.round((c.seg||0)/60))} min${c.de?" · veio de «"+hEsc(c.de)+"»":""}</div>`;
+ }catch(e){ box.innerHTML='<div class="vaz">Não foi possível abrir. Confirme a internet.</div>'; }
+}
+async function canEstado(id,bt){
+ const box=$("cand-"+id), sel=box&&box.querySelector(".can-chips button.sel"), nota=($("canNota-"+id)||{}).value||"";
+ if(!sel) return;
+ bt.disabled=true; bt.textContent="A guardar…";
+ try{
+  const r=await fetch(CAN_API+"/candidatura-estado?key="+encodeURIComponent(KEY)+"&id="+encodeURIComponent(id),
+   {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({estado:sel.dataset.es,nota})});
+  const d=await r.json(); if(d.erro){ alert(d.erro); bt.disabled=false; bt.textContent="Guardar"; return; }
+  const c=canDados.find(x=>x.id===id); if(c){ c.es=d.estado; c.no=d.nota.slice(0,80); }
+  canAberta=""; canDesenhar();
+ }catch(e){ alert("Não foi possível guardar. Confirme a internet."); bt.disabled=false; bt.textContent="Guardar"; }
+}
+function canExcel(){
+ if(!canDados.length){ alert("Ainda não há candidaturas."); return; }
+ const q=v=>{ const t=String(v==null?"":v); return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t; };
+ const cab=["Posição","Nome","Telemóvel","Pontos","Pontos das situações","Eliminada","Alertas","Estado","Nota","Idade","Situação","Horário","Carta","Zona","Salário justo (completo)","Salário justo (parcial)","Enviada em"];
+ let pos=0;
+ const linhas=canDados.map(c=>[c.e?"—":++pos,c.n,"+238 "+c.id,c.p,c.s,c.e||"",c.a||0,CAN_EST[c.es||"nova"],c.no||"",CAN_IDADE[c.i]||"",CAN_SIT[c.st]||"",CAN_HOR[c.h]||"",
+  (c.ca&&c.ca!=="nao")?"Sim":"Não",c.z||"",CAN_SC[c.sc]||"",CAN_SP[c.sp]||"",new Date(c.t||0).toLocaleString("pt-PT")]);
+ const csv="\ufeff"+[cab].concat(linhas).map(l=>l.map(q).join(";")).join("\r\n");
+ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ a.download="candidaturas-barista-"+new Date().toISOString().slice(0,10)+".csv"; document.body.appendChild(a); a.click();
+ setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000);
+}
+async function canApagar(id){
+ const c=canDados.find(x=>x.id===id);
+ if(!confirm(`Apagar de vez a candidatura de ${c?c.n:id}? Não se pode desfazer.`)) return;
+ try{
+  const r=await fetch(CAN_API+"/candidatura-del?key="+encodeURIComponent(KEY)+"&id="+encodeURIComponent(id),{method:"POST"});
+  const d=await r.json(); if(d.erro){ alert(d.erro); return; }
+  canDados=canDados.filter(x=>x.id!==id); canAberta=""; canDesenhar();
+ }catch(e){ alert("Não foi possível apagar. Confirme a internet."); }
+}
+async function canCopiar(){
+ const top=canDados.filter(c=>!c.e).filter(canFiltro).slice(0,20);
+ if(!top.length){ alert("Ainda não há candidaturas no top 20."); return; }
+ const linhas=[];
+ for(const [k,c] of top.entries()){
+  try{
+   const d=await (await fetch(CAN_API+"/candidatura?key="+encodeURIComponent(KEY)+"&id="+encodeURIComponent(c.id),{cache:"no-store"})).json();
+   const L=(d.candidatura&&d.candidatura.legivel||[]).filter(([t])=>!/^(Telemóvel|Email|Nome)$/.test(t));
+   linhas.push(`### ${k+1}. ${c.n} — ${c.p} pontos${c.a?" (⚠ "+(d.candidatura.pont.alertas||[]).join("; ")+")":""}\n`+L.map(([t,v])=>`- ${t}: ${v}`).join("\n"));
+  }catch(e){ linhas.push(`### ${k+1}. ${c.n} — ${c.p} pontos (não foi possível ler a ficha)`); }
+ }
+ const texto=`Sou dono da Emma's Place, uma cafetaria móvel (carrinha) no Plateau, na Praia. Estou a contratar um(a) barista para atendimento e vendas, com entrada às 06:30.
+Abaixo estão os ${top.length} melhores candidatos segundo a pontuação automática do formulário (0 a 100).
+Lê sobretudo as respostas abertas («Porque a Emma's Place», «Cliente difícil», «Último trabalho», «Porque saiu») e as situações, e diz-me:
+1) quais 5 devo entrevistar primeiro e porquê;
+2) uma pergunta de entrevista à medida de cada um desses 5;
+3) sinais de alerta que vês em algum candidato.
+Não uses a idade, o sexo, a situação actual nem o salário pretendido para decidir.
+
+${linhas.join("\n\n")}`;
+ try{ await navigator.clipboard.writeText(texto); alert("Copiado. Cole numa conversa com o Claude."); }
+ catch(e){ const t=document.createElement("textarea"); t.value=texto; document.body.appendChild(t); t.select(); try{ document.execCommand("copy"); alert("Copiado. Cole numa conversa com o Claude."); }catch(x){ alert("Não foi possível copiar."); } t.remove(); }
 }
 
 /* QUANDO O PEDIDO FOI FEITO (não confundir com a hora do levantamento, que é p.slot).
