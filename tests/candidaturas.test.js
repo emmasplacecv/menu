@@ -76,7 +76,7 @@ test("formulário: 43 perguntas, letras do site, validação, música no «Come�
     const c = s.recebidas[0];
     assert.equal(c.de, "instagram"); assert.equal(c.r.tel, "981 23 45"); assert.equal(c.r.aceito, true);
     assert.equal(c.r._ord, undefined); assert.equal(c.r.cartaAnos, undefined); assert.equal(c.r.salParcial, "17");
-    assert.equal(c.r.disp, "total"); assert.equal(c.r.cedo, "vezes"); assert.equal(c.r.nunca, "parte"); assert.equal(c.r.s9, "b"); assert.equal(c.r.h0630, undefined);
+    assert.equal(c.r.disp, "total"); assert.equal(c.r.cedo, "vezes"); assert.equal(c.r.nunca, "parte"); assert.equal(c.r.s9, "b"); assert.equal(c.r.h0630, "alguns", "compatível com o servidor 04b");
     assert.equal(await page.evaluate(() => localStorage.getItem("ep_cand_rascunho_v5")), null);
     assert.deepEqual(erros, []);
   } finally { await amb.fechar(); }

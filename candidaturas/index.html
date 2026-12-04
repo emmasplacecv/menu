@@ -447,7 +447,9 @@ function seguir() {
 async function enviar() {
   if (aEnviar) return; aEnviar = true; const b = $("seguir"); b.disabled = true; b.textContent = "A enviar…";
   const de = (new URLSearchParams(location.search).get("de") || "").slice(0, 20);   // origem do link: ?de=instagram, ?de=tiktok…
-  const corpo = { r: Object.assign({}, R, { _ord: undefined }), de, seg: Math.round((Date.now() - inicio) / 1000), mel: ($("mel") || {}).value || "" };
+  const r0 = Object.assign({}, R, { _ord: undefined });
+  r0.h0630 = { sim: "sim", vezes: "alguns", nao: "nao" }[R.cedo];   // para o servidor anterior (04b) aceitar enquanto o 04c não estiver instalado; o 04c ignora
+  const corpo = { r: r0, de, seg: Math.round((Date.now() - inicio) / 1000), mel: ($("mel") || {}).value || "" };
   try {
     if (CFG.API) {
       const r = await fetch(CFG.API + "/candidatura", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
