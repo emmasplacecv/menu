@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Candidatura · Barista — Emma's Place</title>
-<meta name="description" content="Candidata-te a barista na Emma's Place, no Plateau (Praia). Demora cerca de 10 minutos.">
+<meta name="description" content="Candidata-te a barista na Emma's Place, no Plateau (Praia). Demora cerca de 7 minutos.">
 <link rel="canonical" href="https://emmasplace.cv/candidaturas/">
 <link rel="icon" href="/img/logo.webp">
 <meta name="theme-color" content="#2F2119">
@@ -120,18 +120,19 @@ const ZONAS = ["Platô / Plateau","Santa Maria da Vitória","Achada Grande Frent
  "Achada de São Jorginho","Simão Ribeiro","Bom Coi","Chã de Limão"].sort((a,b)=>a.localeCompare(b,"pt"));
 const ANOS = [["0","Nenhuma"],["m6","Menos de 6 meses"],["a1","6 meses a 1 ano"],["a3","1 a 3 anos"],["a3m","Mais de 3 anos"]];
 
+/* 04-12-2026 (v2): 20 perguntas, a pedido do Miguel (15 a 20). Faixa etária e situação actual não dão pontos:
+   aparecem na ficha de cada candidato e servem para filtrar na Gestão. */
 const PASSOS = [
  { id:"vaga", capa:true },
  { id:"req", t:"Primeiro, o essencial", s:"O que é mesmo preciso para esta vaga.", qs:[
-   {id:"maior", tipo:"sn", t:"Tens 18 anos ou mais?"},
+   {id:"idade", tipo:"radio", t:"Que idade tens?", lado:true,
+     op:[["m18","Menos de 18"],["18","18 a 21"],["22","22 a 25"],["26","26 a 30"],["31","31 a 40"],["40m","Mais de 40"]]},
+   {id:"situacao", tipo:"radio", t:"Qual é a tua situação neste momento?",
+     op:[["estudante","Estudante universitário(a)"],["desempregado","Desempregado(a)"],["empregado","Empregado(a) noutra empresa"],["outra","Outra"]]},
    {id:"h0630", tipo:"radio", t:"Podes entrar às 06:30, de segunda a sábado?", op:[["sim","Sim, todos os dias"],["alguns","Só em alguns dias"],["nao","Não"]]},
-   {id:"carta", tipo:"radio", t:"Tens carta de condução?", op:[["nao","Não"],["b","Sim, de ligeiros"],["bc","Sim, de ligeiros e pesados"]]},
-   {id:"cartaAnos", tipo:"radio", t:"Há quanto tempo tens carta?", se:r=>r.carta&&r.carta!=="nao", lado:true,
-     op:[["a1","Menos de 1 ano"],["a2","1 a 2 anos"],["a5","3 a 5 anos"],["a5m","Mais de 5 anos"]]},
-   {id:"carrinha", tipo:"radio", t:"Já conduziste carrinha ou viatura de trabalho?", se:r=>r.carta&&r.carta!=="nao",
-     op:[["nunca","Nunca"],["vezes","Algumas vezes"],["muito","Com frequência"],["prof","Já foi o meu trabalho"]]},
-   {id:"legal", tipo:"sn", t:"Podes trabalhar legalmente em Cabo Verde?"},
-   {id:"inicio", tipo:"radio", t:"Quando podes começar?", op:[["ja","Já"],["s2","Daqui a 2 semanas"],["m1","Daqui a 1 mês ou mais"]]}
+   {id:"carta", tipo:"radio", t:"Tens carta de condução de ligeiros?",
+     op:[["nao","Não"],["a2","Sim, há menos de 2 anos"],["a5","Sim, há 2 a 5 anos"],["a5m","Sim, há mais de 5 anos"]]},
+   {id:"legal", tipo:"sn", t:"Podes trabalhar legalmente em Cabo Verde?"}
  ]},
  { id:"onde", t:"Onde vives", s:"Começamos cedo — queremos saber se chegas a horas sem stress.", qs:[
    {id:"zona", tipo:"zona", t:"Em que zona vives?"},
@@ -140,23 +141,16 @@ const PASSOS = [
  { id:"exp", t:"A tua experiência", s:"Não é preciso ter sido barista — damos formação.", qs:[
    {id:"expBarista", tipo:"radio", t:"Experiência como barista ou em cafetaria", op:ANOS},
    {id:"expPublico", tipo:"radio", t:"Experiência a atender público", h:"Loja, restaurante, hotel, mercado, call center…", op:ANOS},
-   {id:"ultimo", tipo:"texto", t:"Último trabalho: onde e que função?", h:"Ex.: Café X, empregada de balcão. Se for o primeiro emprego, escreve «primeiro emprego».", max:90},
-   {id:"saida", tipo:"texto", t:"Porque saíste (ou queres sair)?", obrig:false, max:120}
+   {id:"fez", tipo:"multi", t:"O que já sabes fazer?", h:"Marca tudo o que se aplica.", obrig:false, op:[["espresso","Tirar espresso em máquina profissional"],
+     ["leite","Vaporizar leite (cappuccino, latte)"],["liquid","Frappés e batidos no liquidificador"],["pos","Receber pagamentos no POS (vinti4)"],
+     ["caixa","Trabalhar com caixa e dar trocos"],["tablet","Registar vendas em tablet ou computador"],["ingles","Atender clientes em inglês"],
+     ["formacao","Tenho formação de barista ou de higiene alimentar"]]}
  ]},
- { id:"sabe", t:"O que já sabes fazer", s:"Marca tudo o que já fizeste num trabalho.", qs:[
-   {id:"fez", tipo:"multi", t:"Já fiz…", obrig:false, op:[["espresso","Tirar espresso em máquina profissional"],["leite","Vaporizar leite (cappuccino, latte)"],
-     ["liquid","Frappés e batidos no liquidificador"],["pos","Receber pagamentos no POS (vinti4)"],["caixa","Trabalhar com caixa e dar trocos"],
-     ["tablet","Registar vendas em tablet ou computador"],["comida","Preparar sandes, tostas ou saladas"],["limpeza","Limpeza e fecho do espaço"]]},
-   {id:"formacao", tipo:"multi", t:"Fizeste alguma formação?", obrig:false, op:[["barista","Barista"],["higiene","Higiene e segurança alimentar"],
-     ["atend","Atendimento ao cliente"],["hotel","Hotelaria ou restauração"]]},
-   {id:"linguas", tipo:"ling", t:"Que línguas falas?", h:"Temos clientes de cá e de fora.", l:[["kv","Crioulo"],["pt","Português"],["en","Inglês"],["fr","Francês"]]}
- ]},
- { id:"contas", t:"Três perguntas rápidas", s:"Sem calculadora, como ao balcão. 🙂", qs:[
+ { id:"contas", t:"Duas contas rápidas", s:"Sem calculadora, como ao balcão. 🙂", qs:[
    {id:"troco", tipo:"num", t:"Um cliente compra um café de 190 ECV e um bolo de 165 ECV. Paga com uma nota de 1000. Quanto lhe dás de troco?", un:"ECV"},
-   {id:"desc", tipo:"num", t:"Um pedido de 400 ECV tem 5% de desconto. Quanto paga o cliente?", un:"ECV"},
-   {id:"espuma", tipo:"radio", t:"Qual destas bebidas leva mais espuma de leite?", op:[["capp","Cappuccino"],["latte","Latte"],["igual","Levam a mesma"],["ns","Não sei"]]}
+   {id:"desc", tipo:"num", t:"Um pedido de 400 ECV tem 5% de desconto. Quanto paga o cliente?", un:"ECV"}
  ]},
- { id:"sit1", t:"O que farias?", s:"Não há respostas «bonitas»: escolhe o que farias mesmo.", qs:[
+ { id:"sit", t:"O que farias?", s:"Não há respostas «bonitas»: escolhe o que farias mesmo.", qs:[
    {id:"s1", tipo:"sit", t:"Tens 5 pessoas na fila e chega ao tablet um pedido do site para levantar daqui a 10 minutos.", op:[
      ["a","Paro a fila e faço já o pedido do site."],["b","Continuo a fila, aviso a colega e preparo o do site a tempo da hora marcada."],
      ["c","Acabo a fila primeiro; o do site espera o que for preciso."],["d","Ligo ao cliente do site a pedir que venha mais tarde."]]},
@@ -166,32 +160,17 @@ const PASSOS = [
    {id:"s3", tipo:"sit", t:"No fecho, a caixa tem menos 500 ECV do que as vendas registadas.", op:[
      ["a","Ponho os 500 do meu bolso e não digo nada."],["b","Volto a contar, revejo as vendas do dia e aviso logo o responsável."],
      ["c","Deixo para amanhã — pode ter sido engano."],["d","Apago uma venda para a conta bater certo."]]},
-   {id:"s4", tipo:"sit", t:"Um cliente habitual pede um café e diz que paga amanhã.", op:[
-     ["a","Dou — é cliente da casa."],["b","Explico com simpatia que não posso e lembro que aceitamos cartão e transferência."],
-     ["c","Pago eu e ele paga-me depois."],["d","Digo que não, sem explicar."]]}
- ]},
- { id:"sit2", t:"Mais quatro", s:"Quase a acabar.", qs:[
    {id:"s5", tipo:"sit", t:"São 8h e uma pessoa pede só um espresso.", op:[
      ["a","Sirvo o espresso e mais nada."],["b","Sirvo e pergunto se quer acompanhar com uma merenda, que acabou de chegar."],
      ["c","Digo que só um espresso não compensa e sugiro um combo."],["d","Ofereço um bolo para ela voltar."]]},
    {id:"s6", tipo:"sit", t:"Acordas às 5h30 com febre e não te sentes capaz de trabalhar.", op:[
      ["a","Não vou e explico quando voltar."],["b","Aviso logo o responsável, por chamada ou WhatsApp, para ele se organizar."],
-     ["c","Peço a uma amiga para ir no meu lugar."],["d","Vou na mesma e não digo nada."]]},
-   {id:"s7", tipo:"sit", t:"Um cliente pergunta como fazemos o açaí, que marcas usamos e quanto leva de cada coisa.", op:[
-     ["a","Explico tudo em detalhe — não há segredos."],["b","Falo com simpatia do que leva (fruta, granola…), mas não dou marcas, quantidades nem fornecedores."],
-     ["c","Digo que não posso falar sobre isso."],["d","Chamo-o para dentro da carrinha para ver como se faz."]]},
-   {id:"s8", tipo:"sit", t:"Há fila e um cliente começa a reclamar alto que está à espera há muito tempo.", op:[
-     ["a","Respondo no mesmo tom para ele perceber."],["b","Mantenho a calma, peço desculpa pela espera e digo-lhe, com verdade, quanto tempo falta."],
-     ["c","Finjo que não ouvi e continuo."],["d","Passo-o à frente dos outros para ele se calar."]]}
+     ["c","Peço a uma amiga para ir no meu lugar."],["d","Vou na mesma e não digo nada."]]}
  ]},
- { id:"eu", t:"Sobre ti", s:"Último passo. É por aqui que te contactamos.", qs:[
+ { id:"eu", t:"Para te contactarmos", s:"Último passo.", qs:[
+   {id:"porque", tipo:"area", t:"Porque queres trabalhar na Emma's Place?", max:300},
    {id:"nome", tipo:"texto", t:"Nome completo", max:60, auto:"name"},
    {id:"tel", tipo:"texto", t:"Telemóvel (WhatsApp)", h:"7 algarismos, ex.: 991 23 45", max:16, tel:true, auto:"tel"},
-   {id:"email", tipo:"texto", t:"Email", obrig:false, max:80, email:true, auto:"email"},
-   {id:"porque", tipo:"area", t:"Porque queres trabalhar na Emma's Place?", max:300},
-   {id:"dificil", tipo:"area", t:"Conta uma vez em que trataste bem um cliente difícil.", h:"Se nunca trabalhaste com público, conta uma situação com alguém difícil.", max:400},
-   {id:"video", tipo:"radio", t:"Gostavas de aparecer de vez em quando nos vídeos da marca (Instagram, TikTok)?", h:"Não conta para a selecção.", op:[["sim","Sim, gosto"],["talvez","Talvez"],["nao","Prefiro não"]]},
-   {id:"origem", tipo:"radio", t:"Como soubeste desta vaga?", lado:true, op:[["ig","Instagram"],["tt","TikTok"],["amigo","Um amigo"],["carrinha","Na carrinha"],["outro","Outro"]]},
    {id:"aceito", tipo:"aceito"}
  ]}
 ];
@@ -254,7 +233,7 @@ function capaHtml() {
    <div class="bloco"><b>Horário e salário</b><ul>
     <li>8 horas por dia, até 44 horas por semana; domingo de folga</li>
     <li>Salário: ${esc(CFG.salario)}</li></ul></div>
-   <p class="nota">Demora cerca de 10 minutos. Se tiveres de parar, as respostas ficam guardadas neste telemóvel.
+   <p class="nota">Demora cerca de 7 minutos. Se tiveres de parar, as respostas ficam guardadas neste telemóvel.
     Respondemos por WhatsApp a quem passar à entrevista até ${esc(CFG.ate)}.</p>`;
 }
 function desenhar() {
@@ -314,7 +293,8 @@ function seguir() {
 }
 async function enviar() {
   if (aEnviar) return; aEnviar = true; const b = $("seguir"); b.disabled = true; b.textContent = "A enviar…";
-  const corpo = { r: Object.assign({}, R, { _ord: undefined }), seg: Math.round((Date.now() - inicio) / 1000), mel: ($("mel") || {}).value || "" };
+  const de = (new URLSearchParams(location.search).get("de") || "").slice(0, 20);   // origem do link: ?de=instagram, ?de=tiktok…
+  const corpo = { r: Object.assign({}, R, { _ord: undefined }), de, seg: Math.round((Date.now() - inicio) / 1000), mel: ($("mel") || {}).value || "" };
   try {
     if (CFG.API) {
       const r = await fetch(CFG.API + "/candidatura", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
