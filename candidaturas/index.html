@@ -407,13 +407,16 @@ async function enviar() {
     if (CFG.API) {
       const r = await fetch(CFG.API + "/candidatura", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
       let d = null; try { d = await r.json(); } catch (x) {}
-      if (!d || !d.ok) { const e = new Error((d && d.erro) || ""); e.servidor = !!(d && d.erro); e.repetida = r.status === 409; throw e; }
+      if (!d || !d.ok) { const e = new Error((d && d.erro) || ""); e.servidor = !!(d && d.erro); e.repetida = r.status === 409;
+        e.velho = r.status === 400 && d && Array.isArray(d.faltam) && d.faltam.some(id => !acharQ(id).id);   // servidor ainda com as perguntas antigas
+        throw e; }
     }
     try { localStorage.removeItem(LS); localStorage.setItem("ep_cand_enviada", "1"); } catch (e) {}
     obrigado();
   } catch (e) {
     if (e.repetida) { try { localStorage.removeItem(LS); } catch (x) {} alert(e.message); obrigado(); return; }
     aEnviar = false; b.disabled = false; b.textContent = "Enviar candidatura";
+    if (e.velho) { alert("Estamos a actualizar o formulário neste momento. As tuas respostas ficaram guardadas neste telemóvel — tenta enviar outra vez daqui a algumas horas."); return; }
     alert(e.servidor ? e.message : "Não foi possível enviar. Verifica a internet e tenta outra vez — as respostas continuam guardadas.");
   }
 }

@@ -13,7 +13,8 @@ async function servidorCand(amb, opc = {}) {
     let st = 200, r;
     if (u.pathname === "/candidatura" && q.method() === "POST") {
       const c = JSON.parse(q.postData()); s.recebidas.push(c);
-      if (opc.repetida) { st = 409; r = { erro: "Já recebemos uma candidatura deste número." }; } else r = { ok: true };
+      if (opc.repetida) { st = 409; r = { erro: "Já recebemos uma candidatura deste número." }; }
+      else if (opc.antigo) { st = 400; r = { erro: "Falta responder a algumas perguntas.", faltam: ["h0630", "expBarista"] }; } else r = { ok: true };
     } else if (u.searchParams.get("key") !== CHAVE) { st = 403; r = { erro: "Chave errada." }; }
     else if (u.pathname === "/candidaturas") r = { candidaturas: s.lista };
     else if (u.pathname === "/candidatura") r = { candidatura: { id: u.searchParams.get("id"), t: Date.now(), seg: 600, de: "instagram", r: { nome: "Teste" },
@@ -87,6 +88,19 @@ test("formulário: número repetido mostra a mensagem do servidor", async () => 
     await page.goto(amb.base + "/candidaturas/"); await page.waitForTimeout(300);
     await preencher(page);
     assert.deepEqual(dlg, ["Já recebemos uma candidatura deste número."]);
+  } finally { await amb.fechar(); }
+});
+
+test("formulário: servidor ainda antigo → aviso de actualização e respostas guardadas", async () => {
+  const amb = await abrir({ contexto: TEL });
+  try {
+    await servidorCand(amb, { antigo: true });
+    const page = await amb.context.newPage(); const dlg = []; page.on("dialog", d => { dlg.push(d.message()); d.dismiss(); });
+    await page.goto(amb.base + "/candidaturas/"); await page.waitForTimeout(300);
+    await preencher(page);
+    assert.equal(dlg.length, 1); assert.match(dlg[0], /a actualizar o formulário/);
+    assert.equal(await page.locator(".fim").count(), 0);
+    assert.notEqual(await page.evaluate(() => localStorage.getItem("ep_cand_rascunho_f1")), null, "as respostas ficam guardadas");
   } finally { await amb.fechar(); }
 });
 
