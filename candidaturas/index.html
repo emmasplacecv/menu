@@ -111,8 +111,7 @@ textarea.campo{min-height:110px;resize:vertical;line-height:1.45;}
 /* ===================== CONFIGURAÇÃO ===================== */
 const CFG = {
   API: "",                 // servidor das candidaturas (vazio = pré-visualização: não envia nada)
-  salario: "[por definir]", // o que aparece em «Salário» na capa
-  ate: "[data]"            // até quando se respondem às candidaturas
+  dias: 7                  // respondemos a quem passar à entrevista em até N dias (sem salário público: o candidato diz o que acha justo)
 };
 
 /* ===================== PERGUNTAS =====================
@@ -129,15 +128,17 @@ const ZONAS = ["Platô / Plateau","Santa Maria da Vitória","Achada Grande Frent
  "Achada de São Jorginho","Simão Ribeiro","Bom Coi","Chã de Limão"].sort((a,b)=>a.localeCompare(b,"pt"));
 const ANOS = [["0","Nenhuma"],["m6","Menos de 6 meses"],["a1","6 meses a 1 ano"],["a3","1 a 3 anos"],["a3m","Mais de 3 anos"]];
 
-/* 04-12-2026 (v3): as 34 perguntas da v1 + faixa etária (no lugar de «18 ou mais»), situação actual e salário
-   — 36 perguntas. Idade, situação e salário não dão pontos: aparecem na ficha e servem para filtrar na Gestão. */
+/* 04-12-2026 (v4): as 34 perguntas da v1 + faixa etária (no lugar de «18 ou mais»), situação actual, horário pretendido
+   e salário justo em horário completo e parcial — 38 perguntas. Idade, situação, horário e salário não dão pontos:
+   aparecem na ficha e servem para filtrar na Gestão. A carta não elimina (dá muitos pontos). */
 const PASSOS = [
  { id:"vaga", capa:true },
  { id:"req", t:"Primeiro, o essencial", s:"O que é mesmo preciso para esta vaga.", qs:[
    {id:"idade", tipo:"radio", t:"Que idade tens?", lado:true,
      op:[["m18","Menos de 18"],["18","18 a 21"],["22","22 a 25"],["26","26 a 30"],["31","31 a 40"],["40m","Mais de 40"]]},
    {id:"h0630", tipo:"radio", t:"Podes entrar às 06:30, de segunda a sábado?", op:[["sim","Sim, todos os dias"],["alguns","Só em alguns dias"],["nao","Não"]]},
-   {id:"carta", tipo:"radio", t:"Tens carta de condução?", op:[["nao","Não"],["b","Sim, de ligeiros"],["bc","Sim, de ligeiros e pesados"]]},
+   {id:"horario", tipo:"radio", t:"Que horário procuras?", op:[["completo","Completo (8 h por dia)"],["parcial","Parcial (5 h por dia)"],["qualquer","Qualquer um"]]},
+   {id:"carta", tipo:"radio", t:"Tens carta de condução?", h:"Não é obrigatória, mas é uma grande vantagem.", op:[["nao","Não"],["b","Sim, de ligeiros"],["bc","Sim, de ligeiros e pesados"]]},
    {id:"cartaAnos", tipo:"radio", t:"Há quanto tempo tens carta?", se:r=>r.carta&&r.carta!=="nao", lado:true,
      op:[["a1","Menos de 1 ano"],["a2","1 a 2 anos"],["a5","3 a 5 anos"],["a5m","Mais de 5 anos"]]},
    {id:"carrinha", tipo:"radio", t:"Já conduziste carrinha ou viatura de trabalho?", se:r=>r.carta&&r.carta!=="nao",
@@ -204,8 +205,11 @@ const PASSOS = [
    {id:"email", tipo:"texto", t:"Email", obrig:false, max:80, email:true, auto:"email"},
    {id:"porque", tipo:"area", t:"Porque queres trabalhar na Emma's Place?", max:300},
    {id:"dificil", tipo:"area", t:"Conta uma vez em que trataste bem um cliente difícil.", h:"Se nunca trabalhaste com público, conta uma situação com alguém difícil.", max:400},
-   {id:"salario", tipo:"radio", t:"Quanto achas justo ganhar por mês, a começar como barista na Praia?",
+   {id:"salCompleto", tipo:"radio", t:"Quanto achas justo ganhar por mês como barista na Praia, em horário completo (8 h por dia)?",
+     h:"Responde às duas, mesmo que prefiras um dos horários.",
      op:[["18","18 000 a 22 000 ECV"],["22","22 000 a 26 000 ECV"],["26m","Mais de 26 000 ECV"]]},
+   {id:"salParcial", tipo:"radio", t:"E em horário parcial (5 h por dia)?",
+     op:[["15","15 000 a 17 000 ECV"],["17","17 000 a 19 000 ECV"],["19m","Mais de 19 000 ECV"]]},
    {id:"video", tipo:"radio", t:"Gostavas de aparecer de vez em quando nos vídeos da marca (Instagram, TikTok)?", h:"Não conta para a selecção.", op:[["sim","Sim, gosto"],["talvez","Talvez"],["nao","Prefiro não"]]},
    {id:"origem", tipo:"radio", t:"Como soubeste desta vaga?", lado:true, op:[["ig","Instagram"],["tt","TikTok"],["amigo","Um amigo"],["carrinha","Na carrinha"],["outro","Outro"]]},
    {id:"aceito", tipo:"aceito"}
@@ -281,16 +285,17 @@ function capaHtml() {
    <div class="bloco"><b>O que vais fazer</b><ul>
     <li>Preparar bebidas: cafés, frappés, açaí, sumos e batidos</li>
     <li>Atender, registar as vendas no tablet e receber em dinheiro e POS</li>
-    <li>Montar e fechar a carrinha e conduzi-la até ao Plateau</li></ul></div>
+    <li>Montar e fechar a carrinha — e conduzi-la, se tiveres carta</li></ul></div>
    <div class="bloco"><b>O que pedimos</b><ul>
-    <li>18 anos ou mais e carta de condução de ligeiros</li>
+    <li>18 anos ou mais</li>
     <li>Entrada às 06:30, de segunda a sábado</li>
+    <li>Carta de condução de ligeiros: não é obrigatória, mas é uma grande vantagem</li>
     <li>Simpatia, rapidez e vontade de aprender — a formação é nossa</li></ul></div>
-   <div class="bloco"><b>Horário e salário</b><ul>
-    <li>8 horas por dia, até 44 horas por semana; domingo de folga</li>
-    <li>Salário: ${esc(CFG.salario)}</li></ul></div>
+   <div class="bloco"><b>Horário</b><ul>
+    <li>Completo (8 horas por dia) ou parcial (5 horas por dia)</li>
+    <li>De segunda a sábado; domingo de folga</li></ul></div>
    <p class="nota">Demora cerca de 10 minutos. Se tiveres de parar, as respostas ficam guardadas neste telemóvel.
-    Respondemos por WhatsApp a quem passar à entrevista até ${esc(CFG.ate)}.</p>`;
+    Respondemos por WhatsApp a quem passar à entrevista, em até ${CFG.dias} dias.</p>`;
 }
 function desenhar() {
   const p = PASSOS[passo];
@@ -367,7 +372,7 @@ async function enviar() {
 function obrigado() {
   $("prog").style.width = "100%"; $("topoTx").textContent = "Enviada";
   $("corpo").innerHTML = `<div class="fim"><div class="selo">✓</div><h2>Obrigado${R.nome ? ", " + esc(String(R.nome).split(" ")[0]) : ""}!</h2>
-    <p class="sub">Recebemos a tua candidatura. Se passares à entrevista, falamos contigo por WhatsApp até ${esc(CFG.ate)}.</p>
+    <p class="sub">Recebemos a tua candidatura. Se passares à entrevista, falamos contigo por WhatsApp em até ${CFG.dias} dias.</p>
     ${CFG.API ? "" : '<p class="nota">(Pré-visualização: nada foi enviado.)</p>'}</div>`;
   $("barra").innerHTML = `<a class="bt" href="/" style="display:grid;place-items:center;text-decoration:none">Ver o nosso menu</a>`;
 }
