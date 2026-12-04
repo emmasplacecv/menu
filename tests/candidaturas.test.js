@@ -1,0 +1,112 @@
+/* 04-12-2026: /candidaturas (formulário de barista) e separador «Candidaturas» da Gestão.
+   O servidor das candidaturas é um Worker à parte (não está no repositório): aqui é simulado. */
+"use strict";
+const test = require("node:test"), assert = require("node:assert/strict");
+const { abrir, CHAVE } = require("./lib/ambiente");
+const CAN = "https://emmasplace-candidaturas.joaomleal88.workers.dev";
+const TEL = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+
+async function servidorCand(amb, opc = {}) {
+  const s = { recebidas: [], lista: opc.lista || [], apagadas: [] };
+  await amb.context.route(CAN + "/**", async route => {
+    const q = route.request(), u = new URL(q.url());
+    let st = 200, r;
+    if (u.pathname === "/candidatura" && q.method() === "POST") {
+      const c = JSON.parse(q.postData()); s.recebidas.push(c);
+      if (opc.repetida) { st = 409; r = { erro: "Já recebemos uma candidatura deste número." }; } else r = { ok: true };
+    } else if (u.searchParams.get("key") !== CHAVE) { st = 403; r = { erro: "Chave errada." }; }
+    else if (u.pathname === "/candidaturas") r = { candidaturas: s.lista };
+    else if (u.pathname === "/candidatura") r = { candidatura: { id: u.searchParams.get("id"), t: Date.now(), seg: 600, de: "instagram", r: { nome: "Teste" },
+      pont: { total: 70, partes: { situacoes: 21 }, alertas: [] }, legivel: [["Situação actual", "Estudante universitário(a)"], ["Porque a Emma's Place", "Gosto de café"]] } };
+    else if (u.pathname === "/candidatura-del") { s.apagadas.push(u.searchParams.get("id")); r = { ok: true }; }
+    route.fulfill({ status: st, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(r) });
+  });
+  return s;
+}
+
+async function preencher(page) {
+  const t = async (q, v) => page.tap(`.op[data-q="${q}"][data-v="${v}"]`);
+  await page.tap("#seguir");
+  /* sem responder não avança */
+  await page.tap("#seguir");
+  assert.ok(await page.locator(".q.falta").count() >= 4);
+  await t("idade", "22"); await t("h0630", "sim"); await t("horario", "parcial"); await t("carta", "nao");
+  assert.equal(await page.locator('[data-q="cartaAnos"]').count(), 0, "anos de carta à vista sem carta");
+  await t("legal", "sim"); await t("inicio", "ja"); await page.tap("#seguir");
+  await page.selectOption('select[data-q="zona"]', "Palmarejo"); await t("transp", "pe"); await page.tap("#seguir");
+  await t("situacao", "estudante"); await t("expBarista", "0"); await t("expPublico", "m6"); await page.fill('input[data-q="ultimo"]', "primeiro emprego"); await page.tap("#seguir");
+  await t("fez", "caixa");
+  for (const [k, v] of [["kv", "3"], ["pt", "3"], ["en", "1"], ["fr", "0"]]) await page.tap(`[data-lq="linguas"][data-lk="${k}"][data-v="${v}"]`);
+  await page.tap("#seguir");
+  await page.fill('input[data-q="troco"]', "64a5"); assert.equal(await page.inputValue('input[data-q="troco"]'), "645");
+  await page.fill('input[data-q="desc"]', "380"); await t("espuma", "capp"); await page.tap("#seguir");
+  for (const q of ["s1", "s2", "s3", "s4"]) await t(q, "b"); await page.tap("#seguir");
+  for (const q of ["s5", "s6", "s7", "s8"]) await t(q, "b"); await page.tap("#seguir");
+  await page.fill('input[data-q="nome"]', "Ana Lopes"); await page.fill('input[data-q="tel"]', "981 23 45");
+  await page.fill('textarea[data-q="porque"]', "Quero aprender."); await page.fill('textarea[data-q="dificil"]', "Ouvi e resolvi.");
+  await t("salCompleto", "22"); await t("salParcial", "17"); await t("video", "nao"); await t("origem", "ig");
+  /* sem consentimento não envia */
+  await page.tap("#seguir"); assert.equal(await page.locator("#q-aceito.falta").count(), 1);
+  await page.check('[data-q="aceito"]');
+  await page.tap("#seguir"); await page.waitForTimeout(500);
+}
+
+test("formulário: 38 perguntas, validação, música no «Começar» e envio ao servidor", async () => {
+  const amb = await abrir({ contexto: TEL });
+  try {
+    const s = await servidorCand(amb);
+    const page = await amb.context.newPage(); const erros = []; page.on("pageerror", e => erros.push(String(e)));
+    await page.goto(amb.base + "/candidaturas/?de=instagram"); await page.waitForTimeout(300);
+    const n = await page.evaluate(() => PASSOS.reduce((a, p) => a + (p.qs || []).filter(q => q.tipo !== "aceito").length, 0));
+    assert.equal(n, 38);
+    assert.equal(await page.evaluate(() => document.getElementById("musica").paused), true);
+    await preencher(page);
+    assert.equal(await page.locator(".fim h2").textContent(), "Obrigado, Ana!");
+    assert.equal(s.recebidas.length, 1);
+    const c = s.recebidas[0];
+    assert.equal(c.de, "instagram"); assert.equal(c.r.tel, "981 23 45"); assert.equal(c.r.aceito, true);
+    assert.equal(c.r._ord, undefined); assert.equal(c.r.cartaAnos, undefined); assert.equal(c.r.salParcial, "17");
+    assert.equal(await page.evaluate(() => localStorage.getItem("ep_cand_rascunho")), null);
+    assert.deepEqual(erros, []);
+  } finally { await amb.fechar(); }
+});
+
+test("formulário: número repetido mostra a mensagem do servidor", async () => {
+  const amb = await abrir({ contexto: TEL });
+  try {
+    await servidorCand(amb, { repetida: true });
+    const page = await amb.context.newPage(); const dlg = []; page.on("dialog", d => { dlg.push(d.message()); d.dismiss(); });
+    await page.goto(amb.base + "/candidaturas/"); await page.waitForTimeout(300);
+    await preencher(page);
+    assert.deepEqual(dlg, ["Já recebemos uma candidatura deste número."]);
+  } finally { await amb.fechar(); }
+});
+
+test("Gestão: top 20, eliminadas à parte, filtros, ficha e apagar", async () => {
+  const amb = await abrir({ contexto: TEL });
+  try {
+    const lista = [];
+    for (let k = 0; k < 25; k++) lista.push({ id: String(9000000 + k), n: "Candidato " + k, p: 40 + k, s: 10, t: 1000 + k, i: "22", h: k % 2 ? "parcial" : "completo", st: "estudante", ca: k % 3 ? "b" : "nao", z: "Fazenda", sc: "22", sp: "17", a: 0, e: "" });
+    lista.push({ id: "9100000", n: "Eliminado", p: 99, s: 24, t: 1, i: "m18", h: "completo", st: "outra", ca: "b", e: "Menos de 18 anos", a: 0 });
+    const s = await servidorCand(amb, { lista });
+    await amb.context.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} }, ["ep_admin_key", CHAVE]);
+    const page = await amb.context.newPage(); const erros = []; page.on("pageerror", e => erros.push(String(e))); page.on("dialog", d => d.accept());
+    await page.goto(amb.base + "/admin/"); await page.waitForTimeout(2500);
+    await page.evaluate(() => verAba("can")); await page.waitForTimeout(500);
+    const nomes = () => page.evaluate(() => [...document.querySelectorAll("#canLista .can-n b")].map(b => b.textContent));
+    let l = await nomes();
+    assert.equal(l.length, 20); assert.equal(l[0], "Candidato 24"); assert.ok(!l.includes("Eliminado"));
+    assert.equal(await page.locator("#canElimT").textContent(), "Eliminadas (1)");
+    assert.equal(await page.locator("#nCan").textContent(), "25");
+    await page.click("#canMais"); assert.equal((await nomes()).length, 25);
+    await page.selectOption("#canH", "parcial"); l = await nomes(); assert.equal(l.length, 12);
+    await page.selectOption("#canH", ""); await page.selectOption("#canC", "nao"); l = await nomes(); assert.equal(l.length, 9);
+    await page.selectOption("#canC", "");
+    await page.evaluate(() => canAbrir("9000024")); await page.waitForTimeout(300);
+    assert.match(await page.locator("#cand-9000024").innerText(), /Estudante universitário/);
+    assert.match(await page.locator("#cand-9000024 .can-wa").getAttribute("href"), /^https:\/\/wa\.me\/2389000024\?text=/);
+    await page.evaluate(() => canApagar("9000024")); await page.waitForTimeout(300);
+    assert.deepEqual(s.apagadas, ["9000024"]); assert.equal((await nomes())[0], "Candidato 23");
+    assert.deepEqual(erros, []);
+  } finally { await amb.fechar(); }
+});

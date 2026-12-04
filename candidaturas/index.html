@@ -110,7 +110,7 @@ textarea.campo{min-height:110px;resize:vertical;line-height:1.45;}
 <script>
 /* ===================== CONFIGURAÇÃO ===================== */
 const CFG = {
-  API: "",                 // servidor das candidaturas (vazio = pré-visualização: não envia nada)
+  API: "https://emmasplace-candidaturas.joaomleal88.workers.dev",   // servidor das candidaturas (vazio = pré-visualização: não envia nada)
   dias: 7                  // respondemos a quem passar à entrevista em até N dias (sem salário público: o candidato diz o que acha justo)
 };
 
@@ -360,13 +360,15 @@ async function enviar() {
   try {
     if (CFG.API) {
       const r = await fetch(CFG.API + "/candidatura", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
-      const d = await r.json(); if (!d.ok) throw new Error(d.erro || "erro");
+      let d = null; try { d = await r.json(); } catch (x) {}
+      if (!d || !d.ok) { const e = new Error((d && d.erro) || ""); e.servidor = !!(d && d.erro); e.repetida = r.status === 409; throw e; }
     }
     try { localStorage.removeItem(LS); localStorage.setItem("ep_cand_enviada", "1"); } catch (e) {}
     obrigado();
   } catch (e) {
+    if (e.repetida) { try { localStorage.removeItem(LS); } catch (x) {} alert(e.message); obrigado(); return; }
     aEnviar = false; b.disabled = false; b.textContent = "Enviar candidatura";
-    alert("Não foi possível enviar. Verifica a internet e tenta outra vez — as respostas continuam guardadas.");
+    alert(e.servidor ? e.message : "Não foi possível enviar. Verifica a internet e tenta outra vez — as respostas continuam guardadas.");
   }
 }
 function obrigado() {
