@@ -193,25 +193,25 @@ const ZONAS = ["Platô / Plateau","Santa Maria da Vitória","Achada Grande Frent
 const ANOS = [["0","Nenhuma"],["m6","Menos de 6 meses"],["a1","6 meses a 1 ano"],["a3","1 a 3 anos"],["a3m","Mais de 3 anos"]];
 
 /* 04-12-2026 (1.ª fase): 18 perguntas no máximo (contando nome e telemóvel), em 4 passos, ~4 minutos.
+   22h34: «quando podes começar» entra na 1.ª fase; «atrasos nos últimos 3 meses» passa para a 2.ª.
    As outras (experiência em detalhe, contas, línguas, mais situações, respostas abertas…) ficam para a 2.ª fase,
    só para quem o Miguel escolher. Idade, situação, horário e salário não dão pontos. */
 const PASSOS = [
  { id:"vaga", capa:true },
- { id:"req", t:"Primeiro, o essencial", s:"Seis perguntas rápidas.", img:"/img/capa-1.webp", pos:"72% 70%", qs:[
+ { id:"req", t:"Primeiro, o essencial", s:"Sete perguntas rápidas.", img:"/img/capa-1.webp", pos:"72% 70%", qs:[
    {id:"idade", tipo:"radio", t:"Que idade tens?", lado:true,
      op:[["m18","Menos de 18"],["18","18 a 21"],["22","22 a 25"],["26","26 a 30"],["31","31 a 40"],["40m","Mais de 40"]]},
    {id:"disp", tipo:"radio", t:"Que disponibilidade tens?",
      op:[["total","Disponibilidade total (qualquer dia e horário, de segunda a sábado)"],["manha","Só de manhã"],["tarde","Só à tarde"],["dias","Só em alguns dias da semana"]]},
    {id:"cedo", tipo:"radio", t:"Podes entrar cedo, inclusive às 06:30?", op:[["sim","Sim, sem problema"],["vezes","Sim, mas não todos os dias"],["nao","Não"]]},
    {id:"horario", tipo:"radio", t:"Que horário procuras?", op:[["completo","Completo (8 h por dia)"],["parcial","Parcial (5 h por dia)"],["qualquer","Qualquer um"]]},
+   {id:"inicio", tipo:"radio", t:"Quando podes começar?", op:[["ja","Já"],["s2","Daqui a 2 semanas"],["m1","Daqui a 1 mês ou mais"]]},
    {id:"carta", tipo:"radio", t:"Tens carta de condução de ligeiros?", h:"Não é obrigatória, mas é uma grande vantagem.",
      op:[["nao","Não"],["a1","Sim, há menos de 2 anos"],["a2","Sim, há 2 anos ou mais"],["carrinha","Sim, e já conduzi carrinha ou viatura de trabalho"]]},
    {id:"legal", tipo:"sn", t:"Podes trabalhar legalmente em Cabo Verde?"}
  ]},
  { id:"pont", t:"Pontualidade", s:"Abrimos às 06:30 e os clientes não esperam. Responde com sinceridade.", img:"/img/capa-5.webp", pos:"70% 70%", qs:[
    {id:"zona", tipo:"zona", t:"Em que zona vives?"},
-   {id:"atrasos", tipo:"radio", t:"Nos últimos 3 meses, quantas vezes chegaste atrasado(a) a um compromisso (trabalho, aulas, consultas)?",
-     op:[["0","Nenhuma"],["2","1 a 2 vezes"],["5","3 a 5 vezes"],["5m","Mais de 5 vezes"]]},
    {id:"s9", tipo:"sit", t:"Às 06:10 percebes que vais chegar 15 minutos atrasado(a). O que fazes?", op:[
      ["a","Chego e peço desculpa."],["b","Aviso logo o responsável, digo a que horas chego e compenso o tempo."],
      ["c","Não digo nada — são só 15 minutos."],["d","Já que vou chegar tarde, não vou."]]},

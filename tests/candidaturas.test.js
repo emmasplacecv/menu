@@ -31,13 +31,14 @@ async function preencher(page) {
   /* sem responder não avança */
   await page.tap("#seguir");
   assert.ok(await page.locator(".q.falta").count() >= 4);
-  await t("idade", "22"); await t("disp", "total"); await t("cedo", "vezes"); await t("horario", "parcial"); await t("carta", "nao");
+  await t("idade", "22"); await t("disp", "total"); await t("cedo", "vezes"); await t("horario", "parcial"); await t("inicio", "s2"); await t("carta", "nao");
   await t("legal", "sim"); await page.tap("#seguir");
   /* pontualidade (com a rasteira) */
   assert.match(await page.locator(".cab h2").textContent(), /Pontualidade/);
   assert.match(await page.locator("#q-nunca .citacao").textContent(), /Nunca na vida cheguei atrasado/);
   await page.selectOption('select[data-q="zona"]', "Palmarejo");
-  await t("atrasos", "0"); await t("s9", "b"); await t("nunca", "parte"); await page.tap("#seguir");
+  assert.equal(await page.locator('[data-q="atrasos"]').count(), 0, "atrasos é da 2.ª fase");
+  await t("s9", "b"); await t("nunca", "parte"); await page.tap("#seguir");
   await t("situacao", "estudante"); await t("exp", "pub");
   for (const q of ["s3", "s5", "s8"]) await t(q, "b"); await page.tap("#seguir");
   /* salário só do horário escolhido (parcial) */
@@ -71,7 +72,7 @@ test("formulário: 18 perguntas (1.ª fase), letras do site, validação, músic
     const c = s.recebidas[0];
     assert.equal(c.de, "instagram"); assert.equal(c.r.tel, "981 23 45"); assert.equal(c.r.aceito, true);
     assert.equal(c.r._ord, undefined); assert.equal(c.r.salParcial, "17"); assert.equal(c.r.salCompleto, undefined);
-    assert.equal(c.r.disp, "total"); assert.equal(c.r.cedo, "vezes"); assert.equal(c.r.nunca, "parte"); assert.equal(c.r.s9, "b"); assert.equal(c.r.exp, "pub");
+    assert.equal(c.r.disp, "total"); assert.equal(c.r.cedo, "vezes"); assert.equal(c.r.nunca, "parte"); assert.equal(c.r.s9, "b"); assert.equal(c.r.exp, "pub"); assert.equal(c.r.inicio, "s2"); assert.equal(c.r.atrasos, undefined);
     assert.equal(Object.keys(c.r).filter(k => !["_ord", "aceito"].includes(k)).length, 18, "18 respostas enviadas");
     assert.equal(await page.evaluate(() => localStorage.getItem("ep_cand_rascunho_f1")), null);
     assert.deepEqual(erros, []);
@@ -94,7 +95,7 @@ test("Gestão: top 20, eliminadas à parte, filtros, ficha e apagar", async () =
   try {
     const lista = [];
     for (let k = 0; k < 25; k++) lista.push({ id: String(9000000 + k), n: "Candidato " + k, p: 40 + k, s: 10, t: 1000 + k, i: "22", h: k % 2 ? "parcial" : "completo", st: "estudante", ca: k % 3 ? "b" : "nao", z: "Fazenda", sc: "22", sp: "17", a: 0, e: "",
-      d: k % 4 ? "total" : "manha", cd: k % 5 ? "sim" : "nao", pu: 7 });
+      d: k % 4 ? "total" : "manha", cd: k % 5 ? "sim" : "nao", in: "ja", pu: 7, pm: 12 });
     lista.push({ id: "9100000", n: "Eliminado", p: 99, s: 24, t: 1, i: "m18", h: "completo", st: "outra", ca: "b", e: "Menos de 18 anos", a: 0 });
     const s = await servidorCand(amb, { lista });
     await amb.context.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} }, ["ep_admin_key", CHAVE]);
@@ -114,8 +115,8 @@ test("Gestão: top 20, eliminadas à parte, filtros, ficha e apagar", async () =
     await page.selectOption("#canD", "cedo"); assert.equal((await nomes()).length, 20);
     await page.selectOption("#canD", "ambas"); assert.equal((await nomes()).length, 15);
     await page.selectOption("#canD", ""); await page.click("#canMais");   // volta ao top 20
-    assert.match(await page.locator("#can-9000024 .can-n").innerText(), /Só de manhã · Entra às 06:30 · Pontualidade 7\/10/);
-    assert.match(await page.locator("#can-9000023 .can-n").innerText(), /Disp\. total · Entra às 06:30 · Pontualidade 7\/10/);
+    assert.match(await page.locator("#can-9000024 .can-n").innerText(), /Só de manhã · Entra às 06:30 · Começa já · Pontualidade 7\/12/);
+    assert.match(await page.locator("#can-9000023 .can-n").innerText(), /Disp\. total · Entra às 06:30 · Começa já · Pontualidade 7\/12/);
     assert.equal((await nomes()).length, 20);
     await page.evaluate(() => canAbrir("9000024")); await page.waitForTimeout(300);
     assert.match(await page.locator("#cand-9000024").innerText(), /Estudante universitário/);
@@ -136,7 +137,7 @@ test("Gestão: top 20, eliminadas à parte, filtros, ficha e apagar", async () =
     const [dl] = await Promise.all([page.waitForEvent("download"), page.evaluate(() => canExcel())]);
     const csv = require("fs").readFileSync(await dl.path(), "utf8");
     assert.match(dl.suggestedFilename(), /^candidaturas-barista-\d{4}-\d{2}-\d{2}\.csv$/);
-    assert.match(csv, /^\ufeffPosição;Nome;Telemóvel;Pontos/); assert.match(csv, /;Disponibilidade;Entrar às 06:30;Pontos de pontualidade;/); assert.match(csv, /Candidato 24;\+238 9000024;64;/); assert.match(csv, /Entrevista marcada;Sexta às 10h/);
+    assert.match(csv, /^\ufeffPosição;Nome;Telemóvel;Pontos/); assert.match(csv, /;Disponibilidade;Entrar às 06:30;Pode começar;Pontos de pontualidade;/); assert.match(csv, /Candidato 24;\+238 9000024;64;/); assert.match(csv, /Entrevista marcada;Sexta às 10h/);
     assert.equal(csv.trim().split("\r\n").length, 27);
     await page.evaluate(() => canApagar("9000024")); await page.waitForTimeout(300);
     assert.deepEqual(s.apagadas, ["9000024"]); assert.equal((await nomes())[0], "Candidato 22");
