@@ -43,7 +43,7 @@ async function preencher(page) {
   assert.equal(await page.locator('[data-q="atrasos"]').count(), 0, "atrasos é da 2.ª fase");
   await t("s9", "b"); await t("nunca", "parte"); await page.tap("#seguir");
   await t("situacao", "estudante");
-  assert.match(await page.locator("#q-exp .q-t").textContent(), /experiência profissional/); assert.equal(await page.locator('.op[data-q="exp"]').count(), 5);
+  assert.match(await page.locator("#q-exp .q-t").textContent(), /experiência profissional/); assert.equal(await page.locator('.op[data-q="exp"]').count(), 6); assert.match(await page.locator('.op[data-q="exp"][data-v="outra"]').textContent(), /sem atendimento ao público/);
   await t("exp", "rest");
   for (const q of ["s3", "s5", "s8"]) await t(q, "b"); await page.tap("#seguir");
   /* salário só do horário escolhido (parcial) */
