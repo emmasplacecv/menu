@@ -61,7 +61,10 @@ test("formulário: 18 perguntas (1.ª fase), letras do site, validação, músic
     const n = h => page.evaluate(h => PASSOS.reduce((a, p) => a + (p.qs || []).filter(q => q.tipo !== "aceito" && (!q.se || q.se({ horario: h }))).length, 0), h);
     assert.equal(await n("completo"), 18); assert.equal(await n("parcial"), 18);
     assert.equal(await page.evaluate(() => PASSOS.length - 1), 4);
-    assert.match(await page.locator("#corpo").innerText(), /1\.ª fase:.*18 perguntas/);
+    const capa = await page.locator("#corpo").innerText();
+    assert.match(capa, /1\.ª fase:.*18 perguntas/); assert.match(capa, /2\.ª fase:.*entrevista presencial/); assert.match(capa, /contrato de trabalho/);
+    assert.doesNotMatch(capa, /domingo de folga|segunda a sábado/i, "o horário não está definido e vai haver domingos");
+    assert.match(capa, /incluindo sábados e domingos/);
     /* letras guardadas no site (o ambiente de teste bloqueia tudo o que é de fora) */
     assert.equal(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('16px "Inter"') && document.fonts.check('30px "DM Serif Display"'); }), true);
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".heroi-t h1")).fontFamily.startsWith('"DM Serif Display"')), true);
