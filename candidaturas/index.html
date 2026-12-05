@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Candidatura · Barista — Emma's Place</title>
-<meta name="description" content="Candidata-te a barista na Emma's Place, no Plateau (Praia). Demora cerca de 4 minutos.">
+<meta name="description" content="Candidata-te a barista na Emma's Place, no Plateau (Praia). Demora cerca de 5 minutos.">
 <link rel="canonical" href="https://emmasplace.cv/candidaturas/">
 <link rel="icon" href="/img/logo.webp">
 <meta name="theme-color" content="#2F2119">
@@ -175,7 +175,7 @@ textarea.campo{min-height:110px;resize:vertical;line-height:1.45;}
 /* ===================== CONFIGURAÇÃO ===================== */
 const CFG = {
   API: "https://emmasplace-candidaturas.joaomleal88.workers.dev",   // servidor das candidaturas (vazio = pré-visualização: não envia nada)
-  dias: 7                  // respondemos a quem passar à entrevista em até N dias (sem salário público: o candidato diz o que acha justo)
+  dias: 7                  // convite para a entrevista a quem passar, em até N dias (não se promete resposta a todos) (sem salário público: o candidato diz o que acha justo)
 };
 
 /* ===================== PERGUNTAS =====================
@@ -192,7 +192,10 @@ const ZONAS = ["Platô / Plateau","Santa Maria da Vitória","Achada Grande Frent
  "Achada de São Jorginho","Simão Ribeiro","Bom Coi","Chã de Limão"].sort((a,b)=>a.localeCompare(b,"pt"));
 const ANOS = [["0","Nenhuma"],["m6","Menos de 6 meses"],["a1","6 meses a 1 ano"],["a3","1 a 3 anos"],["a3m","Mais de 3 anos"]];
 
-/* 04-12-2026 (1.ª fase): 18 perguntas no máximo (contando nome e telemóvel), em 4 passos, ~4 minutos.
+/* 05-12-2026 (1.ª fase): 20 perguntas (contando nome e telemóvel), em 4 passos, ~5 minutos.
+   05-12: + local de trabalho (Plateau hoje; Palmarejo ou Quebra Canela no futuro) e como chega às 06:30; experiência profissional
+   com opções à medida; salário com 5 intervalos. Nada de prometer resposta a todos: só convite a quem passar.
+   (antes) 04-12: 18 perguntas no máximo, em 4 passos, ~4 minutos.
    22h34: «quando podes começar» entra na 1.ª fase; «atrasos nos últimos 3 meses» passa para a 2.ª.
    As outras (experiência em detalhe, contas, línguas, mais situações, respostas abertas…) ficam para a 2.ª fase,
    só para quem o Miguel escolher. Idade, situação, horário e salário não dão pontos. */
@@ -210,8 +213,12 @@ const PASSOS = [
      op:[["nao","Não"],["a1","Sim, há menos de 2 anos"],["a2","Sim, há 2 anos ou mais"],["carrinha","Sim, e já conduzi carrinha ou viatura de trabalho"]]},
    {id:"legal", tipo:"sn", t:"Podes trabalhar legalmente em Cabo Verde?"}
  ]},
- { id:"pont", t:"Pontualidade", s:"Abrimos às 06:30 e os clientes não esperam. Responde com sinceridade.", img:"/img/capa-5.webp", pos:"70% 70%", qs:[
+ { id:"pont", t:"Local e pontualidade", s:"Abrimos às 06:30 e os clientes não esperam. Responde com sinceridade.", img:"/img/capa-5.webp", pos:"70% 70%", qs:[
    {id:"zona", tipo:"zona", t:"Em que zona vives?"},
+   {id:"local", tipo:"radio", t:"O local de trabalho é actualmente no Plateau, mas no futuro poderá ser em Palmarejo ou em Quebra Canela. Tens algum impedimento?",
+     op:[["qualquer","Não, posso trabalhar em qualquer um destes locais"],["prefiro","Prefiro o Plateau, mas posso ir aos outros"],["so","Só posso trabalhar no Plateau"],["outro","Tenho outro impedimento (explico na entrevista)"]]},
+   {id:"transp", tipo:"radio", t:"Se tiveres de estar no local de trabalho às 06:30, todos os dias, como planeias ir?",
+     op:[["pe","A pé"],["taxi","Táxi"],["hiace","Hiace"],["boleia","Boleia de alguém"],["viatura","Viatura própria"],["mota","Bicicleta ou mota"],["naosei","Ainda não sei"]]},
    {id:"s9", tipo:"sit", t:"Às 06:10 percebes que vais chegar 15 minutos atrasado(a). O que fazes?", op:[
      ["a","Chego e peço desculpa."],["b","Aviso logo o responsável, digo a que horas chego e compenso o tempo."],
      ["c","Não digo nada — são só 15 minutos."],["d","Já que vou chegar tarde, não vou."]]},
@@ -221,8 +228,11 @@ const PASSOS = [
  { id:"exp", t:"Experiência e atitude", s:"Não é preciso ter sido barista — damos formação. Nas situações, escolhe o que farias mesmo.", img:"/img/capa-2.webp", pos:"40% 70%", qs:[
    {id:"situacao", tipo:"radio", t:"Qual é a tua situação neste momento?",
      op:[["estudante","Estudante universitário(a)"],["desempregado","Desempregado(a)"],["empregado","Empregado(a) noutra empresa"],["outra","Outra"]]},
-   {id:"exp", tipo:"radio", t:"Que experiência tens?", op:[["0","Nenhuma"],["pub","A atender público (loja, restaurante, mercado…), menos de 1 ano"],
-     ["pub1","A atender público, 1 ano ou mais"],["bar","Já trabalhei como barista ou em cafetaria"]]},
+   {id:"exp", tipo:"radio", t:"Que experiência profissional tens?", h:"Se tiveres várias, escolhe a mais próxima do trabalho de barista.",
+     op:[["0","Nenhuma experiência profissional"],["outra","Trabalhei noutra área, sem atendimento ao público (escritório, obras, limpeza, fábrica…)"],
+     ["out","Atendimento ao público noutra área (loja, supermercado, mercado, call center…)"],
+     ["rest","Atendimento em bar, cafetaria, restaurante ou hotel — menos de 1 ano"],["rest1","Atendimento em bar, cafetaria, restaurante ou hotel — 1 ano ou mais"],
+     ["bar","Barista: já preparei cafés e bebidas num bar ou cafetaria"]]},
    {id:"s3", tipo:"sit", t:"No fecho, a caixa tem menos 500 ECV do que as vendas registadas.", op:[
      ["a","Ponho os 500 do meu bolso e não digo nada."],["b","Volto a contar, revejo as vendas do dia e aviso logo o responsável."],
      ["c","Deixo para amanhã — pode ter sido engano."],["d","Apago uma venda para a conta bater certo."]]},
@@ -233,11 +243,11 @@ const PASSOS = [
      ["a","Respondo no mesmo tom para ele perceber."],["b","Mantenho a calma, peço desculpa pela espera e digo-lhe, com verdade, quanto tempo falta."],
      ["c","Finjo que não ouvi e continuo."],["d","Passo-o à frente dos outros para ele se calar."]]}
  ]},
- { id:"eu", t:"Sobre ti", s:"Último passo. É por aqui que te contactamos.", img:"/img/p/latte-espanhol.webp", pos:"50% 55%", qs:[
+ { id:"eu", t:"Sobre ti", s:"Último passo. Se passares à 2.ª fase, é por aqui que te enviamos o convite.", img:"/img/p/latte-espanhol.webp", pos:"50% 55%", qs:[
    {id:"salCompleto", tipo:"radio", t:"Quanto achas justo ganhar por mês como barista na Praia, em horário completo (8 h por dia)?", se:r=>r.horario!=="parcial",
-     op:[["18","18 000 a 22 000 ECV"],["22","22 000 a 26 000 ECV"],["26m","Mais de 26 000 ECV"]]},
+     op:[["m18","Menos de 18 000 ECV"],["18","18 000 a 22 000 ECV"],["22","22 000 a 26 000 ECV"],["26","26 000 a 30 000 ECV"],["30m","Mais de 30 000 ECV"]]},
    {id:"salParcial", tipo:"radio", t:"Quanto achas justo ganhar por mês como barista na Praia, em horário parcial (5 h por dia)?", se:r=>r.horario==="parcial",
-     op:[["15","15 000 a 17 000 ECV"],["17","17 000 a 19 000 ECV"],["19m","Mais de 19 000 ECV"]]},
+     op:[["m15","Menos de 15 000 ECV"],["15","15 000 a 17 000 ECV"],["17","17 000 a 19 000 ECV"],["19","19 000 a 21 000 ECV"],["21m","Mais de 21 000 ECV"]]},
    {id:"nome", tipo:"texto", t:"Nome completo", max:60, auto:"name"},
    {id:"tel", tipo:"texto", t:"Telemóvel (WhatsApp)", h:"7 algarismos, ex.: 991 23 45", max:16, tel:true, auto:"tel"},
    {id:"aceito", tipo:"aceito"}
@@ -314,6 +324,7 @@ function qHtml(q, i) {
      <div class="mel" aria-hidden="true"><label>Não preencher <input id="mel" tabindex="-1" autocomplete="off"></label></div>`;
   return `<div class="q" id="q-${q.id}" style="--i:${i}"><div class="q-t">${esc(q.t)}${obrig(q) ? "" : " <em>(opcional)</em>"}</div>${q.cit ? `<div class="citacao">${esc(q.cit)}</div>` : ""}${q.h ? `<div class="q-h">${esc(q.h)}</div>` : ""}${c}<div class="q-e">Responde a esta pergunta.</div></div>`;
 }
+function nPerguntas() { return PASSOS.reduce((a, p) => a + (p.qs || []).filter(q => q.tipo !== "aceito" && (!q.se || q.se({}))).length, 0); }
 function capaHtml() {
   return `<section class="heroi"><img src="/img/cafe-capa.jpg" alt=""><div class="heroi-t">
      <span class="tag"><i></i>Vaga aberta · Plateau, Praia</span>
@@ -322,7 +333,8 @@ function capaHtml() {
    <div class="bloco" style="--i:1"><span class="ic">${IC.cafe}</span><div><b>O que vais fazer</b><ul>
     <li>Preparar bebidas: cafés, frappés, açaí, sumos e batidos</li>
     <li>Atender, registar as vendas no tablet e receber em dinheiro e POS</li>
-    <li>Montar e fechar a carrinha — e conduzi-la, se tiveres carta</li></ul></div></div>
+    <li>Montar e fechar a carrinha — e conduzi-la, se tiveres carta</li>
+    <li>Local de trabalho: actualmente no Plateau; no futuro poderá ser em Palmarejo ou Quebra Canela</li></ul></div></div>
    <div class="fotos" style="--i:2"><img src="/img/p/frappe-de-caramelo.webp" alt=""><img src="/img/p/acai.webp" alt=""><img src="/img/p/iced-matcha-latte.webp" alt=""></div>
    <div class="bloco" style="--i:3"><span class="ic">${IC.ok}</span><div><b>O que pedimos</b><ul>
     <li>18 anos ou mais</li>
@@ -334,8 +346,8 @@ function capaHtml() {
     <li>Dias e turnos a definir, incluindo sábados e domingos</li>
     <li>Folga semanal a combinar</li></ul></div></div>
    <div class="bloco" style="--i:5"><span class="ic">${IC.fases}</span><div><b>Como funciona</b><ul>
-    <li><strong>1.ª fase:</strong> este formulário — 18 perguntas, cerca de 4 minutos</li>
-    <li><strong>2.ª fase:</strong> entrevista presencial — quem passar recebe o convite por WhatsApp, em até ${CFG.dias} dias</li>
+    <li><strong>1.ª fase:</strong> este formulário — ${nPerguntas()} perguntas, cerca de 5 minutos</li>
+    <li><strong>2.ª fase:</strong> entrevista presencial — quem passar recebe um convite por WhatsApp, em até ${CFG.dias} dias</li>
     <li><strong>Seleccionados:</strong> contrato de trabalho e formação</li></ul></div></div>
    <p class="nota">Se tiveres de parar, as respostas ficam guardadas neste telemóvel.</p>`;
 }
@@ -410,7 +422,7 @@ async function enviar() {
       const r = await fetch(CFG.API + "/candidatura", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
       let d = null; try { d = await r.json(); } catch (x) {}
       if (!d || !d.ok) { const e = new Error((d && d.erro) || ""); e.servidor = !!(d && d.erro); e.repetida = r.status === 409;
-        e.velho = r.status === 400 && d && Array.isArray(d.faltam) && d.faltam.some(id => !acharQ(id).id);   // servidor ainda com as perguntas antigas
+        e.velho = r.status === 400 && d && Array.isArray(d.faltam) && d.faltam.some(id => !acharQ(id).id || (R[id] != null && R[id] !== ""));   // servidor ainda com as perguntas/opções antigas
         throw e; }
     }
     try { localStorage.removeItem(LS); localStorage.setItem("ep_cand_enviada", "1"); } catch (e) {}
@@ -436,7 +448,7 @@ function obrigado() {
   $("corpo").innerHTML = `<div class="fim"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#4A2545" stroke="#C9A0BF" stroke-width="4"/>
     <path d="M30 52 l13 13 l27 -29" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <h2>Obrigado${R.nome ? ", " + esc(String(R.nome).split(" ")[0]) : ""}!</h2>
-    <p class="sub">Recebemos a tua candidatura. Se passares à 2.ª fase (entrevista presencial), falamos contigo por WhatsApp em até ${CFG.dias} dias.</p>
+    <p class="sub">Recebemos a tua candidatura. Se passares à 2.ª fase, recebes um convite por WhatsApp para a entrevista presencial, em até ${CFG.dias} dias.</p>
     ${CFG.API ? "" : '<p class="nota">(Pré-visualização: nada foi enviado.)</p>'}</div>`;
   $("barra").innerHTML = `<a class="bt" href="/" style="display:grid;place-items:center;text-decoration:none">Ver o nosso menu</a>`;
   confetes();

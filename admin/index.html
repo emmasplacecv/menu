@@ -1505,12 +1505,16 @@ const CAN_API="https://emmasplace-candidaturas.joaomleal88.workers.dev";
 const CAN_IDADE={m18:"menos de 18","18":"18–21","22":"22–25","26":"26–30","31":"31–40","40m":"mais de 40"};
 const CAN_SIT={estudante:"Estudante universitário(a)",desempregado:"Desempregado(a)",empregado:"Empregado(a) noutra empresa",outra:"Outra situação"};
 const CAN_HOR={completo:"Horário completo",parcial:"Horário parcial",qualquer:"Qualquer horário"};
-const CAN_SC={"18":"18–22 mil","22":"22–26 mil","26m":"+26 mil"}, CAN_SP={"15":"15–17 mil","17":"17–19 mil","19m":"+19 mil"};
+const CAN_SC={m18:"−18 mil","18":"18–22 mil","22":"22–26 mil","26":"26–30 mil","30m":"+30 mil","26m":"+26 mil"},
+      CAN_SP={m15:"−15 mil","15":"15–17 mil","17":"17–19 mil","19":"19–21 mil","21m":"+21 mil","19m":"+19 mil"};
 const CAN_DISP={total:"Disp. total",manha:"Só de manhã",tarde:"Só à tarde",dias:"Só alguns dias"};
 const CAN_CEDO={sim:"Entra às 06:30",vezes:"06:30 nem sempre",nao:"Não entra às 06:30"};
 /* 04-12-2026 (1.ª fase, 18 perguntas): 100 pontos. As fichas dos formulários anteriores mostram-se com os máximos de então. */
-const CAN_PARTES={disponibilidade:["Disponibilidade",24],pontualidade:["Pontualidade",12],conducao:["Condução",20],experiencia:["Experiência",20],situacoes:["Situações",24]};
+const CAN_PARTES={disponibilidade:["Disponibilidade",20],pontualidade:["Pontualidade",12],transporte:["Transporte",6],conducao:["Condução",18],experiencia:["Experiência",20],situacoes:["Situações",24]};
+const CAN_PARTES_F1={disponibilidade:["Disponibilidade",24],pontualidade:["Pontualidade",12],conducao:["Condução",20],experiencia:["Experiência",20],situacoes:["Situações",24]};
 const CAN_INI={ja:"Começa já",s2:"Começa em 2 semanas",m1:"Começa daqui a 1 mês+"};
+const CAN_TR={pe:"Vai a pé",taxi:"Vai de táxi",hiace:"Vai de hiace",boleia:"Vai de boleia",viatura:"Viatura própria",mota:"Bicicleta/mota",naosei:"Transporte: não sabe"};
+const CAN_LO={qualquer:"Qualquer local",prefiro:"Prefere o Plateau",so:"Só no Plateau",outro:"Impedimento de local"};
 const CAN_PARTES_V5={disponibilidade:["Disponibilidade",12],pontualidade:["Pontualidade",10],transporte:["Transporte",4],conducao:["Condução",16],experiencia:["Experiência",14],
  saberFazer:["Saber fazer",8],linguas:["Línguas",3],contas:["Contas",9],situacoes:["Situações",24]};
 const CAN_PARTES_ANT={disponibilidade:["Disponibilidade",12],transporte:["Transporte",5],conducao:["Condução",20],experiencia:["Experiência",18],
@@ -1535,7 +1539,7 @@ function canFiltro(c){
 }
 function canCartao(c,pos){
  const extra=[CAN_IDADE[c.i],CAN_SIT[c.st],CAN_HOR[c.h],(c.ca&&c.ca!=="nao")?"Com carta":"Sem carta",c.z].filter(Boolean).map(hEsc).join(" · ");
- const disp=[CAN_DISP[c.d],CAN_CEDO[c.cd],CAN_INI[c.in],c.pu!=null?"Pontualidade "+c.pu+"/"+(c.pm||10):""].filter(Boolean).map(hEsc).join(" · ");
+ const disp=[CAN_DISP[c.d],CAN_CEDO[c.cd],CAN_INI[c.in],CAN_TR[c.tr],c.lo&&c.lo!=="qualquer"?CAN_LO[c.lo]:"",c.pu!=null?"Pontualidade "+c.pu+"/"+(c.pm||10):""].filter(Boolean).map(hEsc).join(" · ");
  const sal=(c.sc||c.sp)?`Salário justo: ${hEsc(CAN_SC[c.sc]||"—")} (completo) · ${hEsc(CAN_SP[c.sp]||"—")} (parcial)`:"";
  const dt=new Date(c.t||0).toLocaleDateString("pt-PT",{day:"2-digit",month:"2-digit"});
  return `<div class="can${c.e?" elim":""}" id="can-${hEsc(c.id)}">
@@ -1572,7 +1576,7 @@ async function canAbrir(id,manter){
  try{
   const r=await fetch(CAN_API+"/candidatura?key="+encodeURIComponent(KEY)+"&id="+encodeURIComponent(id),{cache:"no-store"});
   const d=await r.json(); if(d.erro){ box.innerHTML=`<div class="vaz">${hEsc(d.erro)}</div>`; return; }
-  const c=d.candidatura, p=c.pont||{}, partes=p.partes||{}, PT=partes.pontualidade==null?CAN_PARTES_ANT:partes.saberFazer!=null?CAN_PARTES_V5:CAN_PARTES;
+  const c=d.candidatura, p=c.pont||{}, partes=p.partes||{}, PT=partes.pontualidade==null?CAN_PARTES_ANT:partes.saberFazer!=null?CAN_PARTES_V5:partes.transporte==null?CAN_PARTES_F1:CAN_PARTES;
   const nome=String(c.r.nome||"").split(" ")[0];
   const msg=encodeURIComponent(`Olá ${nome}! Aqui é da Emma's Place. Recebemos a tua candidatura a barista e gostávamos de falar contigo. Quando podes passar pela carrinha no Plateau?`);
   box.innerHTML=`<div class="can-pts">${Object.keys(PT).map(k=>`<span>${PT[k][0]} <b>${partes[k]||0}</b>/${PT[k][1]}</span>`).join("")}</div>
@@ -1606,9 +1610,9 @@ async function canEstado(id,bt){
 function canExcel(){
  if(!canDados.length){ alert("Ainda não há candidaturas."); return; }
  const q=v=>{ const t=String(v==null?"":v); return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t; };
- const cab=["Posição","Nome","Telemóvel","Pontos","Pontos das situações","Eliminada","Alertas","Estado","Nota","Idade","Disponibilidade","Entrar às 06:30","Pode começar","Pontos de pontualidade","Situação","Horário","Carta","Zona","Salário justo (completo)","Salário justo (parcial)","Enviada em"];
+ const cab=["Posição","Nome","Telemóvel","Pontos","Pontos das situações","Eliminada","Alertas","Estado","Nota","Idade","Disponibilidade","Entrar às 06:30","Pode começar","Como chega às 06:30","Local (Plateau/Palmarejo/Quebra Canela)","Pontos de pontualidade","Situação","Horário","Carta","Zona","Salário justo (completo)","Salário justo (parcial)","Enviada em"];
  let pos=0;
- const linhas=canDados.map(c=>[c.e?"—":++pos,c.n,"+238 "+c.id,c.p,c.s,c.e||"",c.a||0,CAN_EST[c.es||"nova"],c.no||"",CAN_IDADE[c.i]||"",CAN_DISP[c.d]||"",CAN_CEDO[c.cd]||"",CAN_INI[c.in]||"",c.pu!=null?c.pu:"",CAN_SIT[c.st]||"",CAN_HOR[c.h]||"",
+ const linhas=canDados.map(c=>[c.e?"—":++pos,c.n,"+238 "+c.id,c.p,c.s,c.e||"",c.a||0,CAN_EST[c.es||"nova"],c.no||"",CAN_IDADE[c.i]||"",CAN_DISP[c.d]||"",CAN_CEDO[c.cd]||"",CAN_INI[c.in]||"",CAN_TR[c.tr]||"",CAN_LO[c.lo]||"",c.pu!=null?c.pu:"",CAN_SIT[c.st]||"",CAN_HOR[c.h]||"",
   (c.ca&&c.ca!=="nao")?"Sim":"Não",c.z||"",CAN_SC[c.sc]||"",CAN_SP[c.sp]||"",new Date(c.t||0).toLocaleString("pt-PT")]);
  const csv="\ufeff"+[cab].concat(linhas).map(l=>l.map(q).join(";")).join("\r\n");
  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
@@ -1637,7 +1641,7 @@ async function canCopiar(){
  }
  const texto=`Sou dono da Emma's Place, uma cafetaria móvel (carrinha) no Plateau, na Praia. Estou a contratar um(a) barista para atendimento e vendas, com entrada às 06:30.
 Abaixo estão os ${top.length} melhores candidatos segundo a pontuação automática do formulário (0 a 100).
-O formulário é a 1.ª fase (18 perguntas curtas, sem respostas abertas); quem eu escolher passa à 2.ª fase (entrevista com mais perguntas).
+O formulário é a 1.ª fase (20 perguntas curtas, sem respostas abertas); quem eu escolher passa à 2.ª fase (entrevista com mais perguntas).
 Olha para a disponibilidade, a pontualidade, as situações e os alertas, e diz-me:
 1) quais devo passar à 2.ª fase e porquê (no máximo 10);
 2) o que confirmar na entrevista com cada um;
