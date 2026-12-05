@@ -202,7 +202,7 @@ const PASSOS = [
    {id:"idade", tipo:"radio", t:"Que idade tens?", lado:true,
      op:[["m18","Menos de 18"],["18","18 a 21"],["22","22 a 25"],["26","26 a 30"],["31","31 a 40"],["40m","Mais de 40"]]},
    {id:"disp", tipo:"radio", t:"Que disponibilidade tens?",
-     op:[["total","Disponibilidade total (qualquer dia e horário, de segunda a sábado)"],["manha","Só de manhã"],["tarde","Só à tarde"],["dias","Só em alguns dias da semana"]]},
+     op:[["total","Disponibilidade total (qualquer dia e horário, incluindo fins de semana)"],["manha","Só de manhã"],["tarde","Só à tarde"],["dias","Só em alguns dias da semana"]]},
    {id:"cedo", tipo:"radio", t:"Podes entrar cedo, inclusive às 06:30?", op:[["sim","Sim, sem problema"],["vezes","Sim, mas não todos os dias"],["nao","Não"]]},
    {id:"horario", tipo:"radio", t:"Que horário procuras?", op:[["completo","Completo (8 h por dia)"],["parcial","Parcial (5 h por dia)"],["qualquer","Qualquer um"]]},
    {id:"inicio", tipo:"radio", t:"Quando podes começar?", op:[["ja","Já"],["s2","Daqui a 2 semanas"],["m1","Daqui a 1 mês ou mais"]]},
@@ -331,10 +331,12 @@ function capaHtml() {
     <li>Pontualidade, simpatia e vontade de aprender — a formação é nossa</li></ul></div></div>
    <div class="bloco" style="--i:4"><span class="ic">${IC.rel}</span><div><b>Horário</b><ul>
     <li>Completo (8 horas por dia) ou parcial (5 horas por dia)</li>
-    <li>De segunda a sábado; domingo de folga</li></ul></div></div>
+    <li>Dias e turnos a definir, incluindo sábados e domingos</li>
+    <li>Folga semanal a combinar</li></ul></div></div>
    <div class="bloco" style="--i:5"><span class="ic">${IC.fases}</span><div><b>Como funciona</b><ul>
     <li><strong>1.ª fase:</strong> este formulário — 18 perguntas, cerca de 4 minutos</li>
-    <li><strong>2.ª fase:</strong> quem passar recebe uma mensagem nossa por WhatsApp, em até ${CFG.dias} dias</li></ul></div></div>
+    <li><strong>2.ª fase:</strong> entrevista presencial — quem passar recebe o convite por WhatsApp, em até ${CFG.dias} dias</li>
+    <li><strong>Seleccionados:</strong> contrato de trabalho e formação</li></ul></div></div>
    <p class="nota">Se tiveres de parar, as respostas ficam guardadas neste telemóvel.</p>`;
 }
 function desenhar(anim) {
@@ -434,7 +436,7 @@ function obrigado() {
   $("corpo").innerHTML = `<div class="fim"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#4A2545" stroke="#C9A0BF" stroke-width="4"/>
     <path d="M30 52 l13 13 l27 -29" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <h2>Obrigado${R.nome ? ", " + esc(String(R.nome).split(" ")[0]) : ""}!</h2>
-    <p class="sub">Recebemos a tua candidatura. Se passares à 2.ª fase, falamos contigo por WhatsApp em até ${CFG.dias} dias.</p>
+    <p class="sub">Recebemos a tua candidatura. Se passares à 2.ª fase (entrevista presencial), falamos contigo por WhatsApp em até ${CFG.dias} dias.</p>
     ${CFG.API ? "" : '<p class="nota">(Pré-visualização: nada foi enviado.)</p>'}</div>`;
   $("barra").innerHTML = `<a class="bt" href="/" style="display:grid;place-items:center;text-decoration:none">Ver o nosso menu</a>`;
   confetes();
