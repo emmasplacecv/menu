@@ -2181,11 +2181,14 @@ let LANG="pt";
      pausa    qui 26-11 17h00 -> sáb 12-12 00h00  -> loja fechada no site, capa só com «Estamos em pausa»
      regresso sáb 12-12 00h00 -> seg 14-12 07h00  -> continua fechada; a capa diz «Voltamos segunda-feira, 14 de Dezembro»
    A partir de seg 14-12 às 07h00 tudo volta ao normal sozinho. Para desligar já: PAUSA=null.
-   O interruptor «Fechar agora» do /admin continua a funcionar como sempre (e fecha também no servidor). */
+   O interruptor «Fechar agora» do /admin continua a funcionar como sempre (e fecha também no servidor).
+   06-12-2026: PAUSA TERMINADA MAIS CEDO a pedido do Miguel («Coloque opções de compra de novo»): encomendas de volta.
+   As datas ficam guardadas para referência; para voltar a ligar esta pausa: PAUSA_DESLIGADA=false. */
+const PAUSA_DESLIGADA=true;
 const PAUSA={fecha:Date.UTC(2026,10,26,18,0), regresso:Date.UTC(2026,11,12,1,0), abre:Date.UTC(2026,11,14,8,0),
  diaFecha:"2026-11-26", diaAbre:"2026-12-14"};
 function pausaFase(){
- if(!PAUSA) return "";
+ if(!PAUSA || PAUSA_DESLIGADA) return "";
  const n=Date.now();
  if(n>=PAUSA.abre) return "";
  return n<PAUSA.fecha ? "antes" : (n<PAUSA.regresso ? "pausa" : "regresso");
@@ -2195,8 +2198,8 @@ function pausaFechada(){ const f=pausaFase(); return f==="pausa"||f==="regresso"
 function montra(){ return pausaFechada(); }
 function aplicarMontra(){ document.documentElement.classList.toggle("montra", montra()); }
 aplicarMontra();
-function diaNaPausa(iso){ return !!PAUSA && iso>PAUSA.diaFecha && iso<PAUSA.diaAbre; }   // "AAAA-MM-DD"
-function pausaHoje(){ return new Date(Date.now()-36e5).toISOString().slice(0,10)===(PAUSA&&PAUSA.diaFecha); }
+function diaNaPausa(iso){ return !!PAUSA && !PAUSA_DESLIGADA && iso>PAUSA.diaFecha && iso<PAUSA.diaAbre; }   // "AAAA-MM-DD"
+function pausaHoje(){ return !PAUSA_DESLIGADA && new Date(Date.now()-36e5).toISOString().slice(0,10)===(PAUSA&&PAUSA.diaFecha); }
 const PAUSA_TX={
  pt:{cta:"Encomendar antes da pausa", estP:"Em pausa", estR:"Volta segunda às 8h",
      curto:"Em pausa.", av:"Estamos a recarregar energias e as encomendas estão suspensas. Já voltamos, em Dezembro 🙂",

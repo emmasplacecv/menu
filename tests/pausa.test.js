@@ -168,3 +168,17 @@ test("pausa = montra: produtos a cores, com preço, sem «+» e sem «Em pausa.�
     assert.ok(await page.locator(".best-price").first().isVisible());
   } finally { await amb2.fechar(); }
 });
+
+test("06-12: pausa desligada mais cedo — em plena pausa (domingo 06-12) o site deixa encomendar e mostra o «+»", async () => {
+  const amb = await abrir({ contexto: TEL, pausa: "real" });
+  try {
+    const { page, erros } = await pagina(amb, "2026-12-06T17:00:00-01:00");
+    const c = await capa(page);
+    assert.ok(!c.lista.includes("pausa"), "sem aviso da pausa na capa");
+    assert.equal(c.fechada, false); assert.equal(c.banner, "");
+    assert.equal(await page.evaluate(() => document.documentElement.classList.contains("montra")), false, "sem montra");
+    assert.equal(await page.evaluate(() => pausaFase() + "|" + diaNaPausa("2026-12-07") + "|" + diaNaPausa("2026-12-10")), "|false|false");
+    assert.ok(await page.locator("button.add:visible").count() > 5, "botões «+» visíveis");
+    assert.deepEqual(erros, []);
+  } finally { await amb.fechar(); }
+});
