@@ -31,8 +31,10 @@ function servirFicheiros(opc) {
         f = path.join(f, "index.html");
       }
       if (!fs.existsSync(f)) { res.writeHead(404); return res.end("404"); }
-      if (!opc.pausa && f === path.join(RAIZ, "index.html")) {
-        const html = fs.readFileSync(f, "utf8").replace("const PAUSA={", "const PAUSA=null&&{");
+      if (f === path.join(RAIZ, "index.html") && opc.pausa !== "real") {
+        /* 06-12-2026: a pausa foi desligada (PAUSA_DESLIGADA=true); os testes da pausa voltam a ligá-la para a testar */
+        const html = opc.pausa ? fs.readFileSync(f, "utf8").replace("const PAUSA_DESLIGADA=true;", "const PAUSA_DESLIGADA=false;")
+                               : fs.readFileSync(f, "utf8").replace("const PAUSA={", "const PAUSA=null&&{");
         res.writeHead(200, { "Content-Type": TIPOS[".html"], "Cache-Control": "no-cache" });
         return res.end(html);
       }
@@ -135,7 +137,7 @@ function novoServidorFalso(opc) {
 
 async function abrir(opc) {
   opc = opc || {};
-  const { srv, base } = await servirFicheiros({ pausa: !!opc.pausa });
+  const { srv, base } = await servirFicheiros({ pausa: opc.pausa === "real" ? "real" : !!opc.pausa });
   const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
   const context = await browser.newContext(Object.assign({ locale: "pt-PT", timezoneId: "Atlantic/Cape_Verde",
     serviceWorkers: opc.serviceWorkers || "block" }, opc.contexto || {}));
