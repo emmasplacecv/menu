@@ -380,7 +380,7 @@ function modoTag(p,mini){ const e=ehEntrega(p);
 /* 07-11-2026: a ÁGUA DE COCO saiu do menu. A categoria continua a chamar-se "AÇAÍ & ÁGUA DE COCO" por
    dentro — é a chave das edições guardadas no servidor (ordem das categorias, produtos acrescentados na
    Gestão) — mas MOSTRA-SE "AÇAÍ" em todo o lado. Mudar o nome interno faria o açaí perder o lugar no menu. */
-const CAT_ROTULO={"AÇAÍ & ÁGUA DE COCO":"AÇAÍ","SMOOTHIES/ MILKSHAKE/ BATIDOS":"MILKSHAKES"};   // 12-11: só o nome que se vê; o nome guardado na Gestão não muda
+const CAT_ROTULO={"BEBIDAS FRIAS":"BEBIDAS GELADAS","AÇAÍ & ÁGUA DE COCO":"AÇAÍ","SMOOTHIES/ MILKSHAKE/ BATIDOS":"MILKSHAKES"};   // 12-11: só o nome que se vê; o nome guardado na Gestão não muda
 function rotCat(n){ const k=String(n==null?"":n).replace(/&amp;/g,"&").trim().toUpperCase(); return CAT_ROTULO[k]||n; }
 const DIAS_FUT=[1,2], FUT_CADA_S=10;
 let _fut={}, _futT=0;                         // dia ISO -> pedidos desse dia
@@ -511,6 +511,7 @@ function artigo(txt){
   const lt = /(^|,\s*)leite\s(?!em p|condensado)/i.test(opts||"");
   const normal = !lt && levaLeite(nome);
   let o = opts ? (/^açaí$/i.test(nome.trim()) ? optAcai(opts) : detalhes(opts)) : "";
+  if(nome.trim()==="Latte Espanhol") o = '<span class="dt gr">COPO 22 OZ</span>' + o;
   if(normal) o += '<span class="dt ltn">leite normal</span>';
   return `<div class="art${lt?" com-leite":""}"><span class="qt">${q}x</span><span class="nome">${esc(nome)}</span></div>`
        + (o ? `<div class="opt">${o}</div>` : "");

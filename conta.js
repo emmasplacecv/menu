@@ -23,7 +23,7 @@
       e_nome: "Escreva o seu nome.", e_tel: "Número de telemóvel inválido.", e_senha: "A password precisa de pelo menos 8 caracteres (e de ser diferente da anterior).", e_existe: "Já existe uma conta com este número. Entre com a sua password.",
       e_dados: "Número ou password errados.", e_bloqueada: "Demasiadas tentativas. Tente daqui a 15 minutos.", e_rede: "Sem ligação. Tente outra vez.", e_sessao: "A sessão terminou. Entre outra vez.",
       e_travado: "Demasiados pedidos seguidos. Tente daqui a uns minutos.", e_nav: "Este navegador não permite criar conta em segurança. Actualize-o ou use outro.",
-      ola: "Olá, {n}", cartao: "CARTÃO DE BEBIDAS", q: "Bebidas quentes", f: "Bebidas frias", m: "Matcha & coco", s: "Sumos naturais", k: "Milkshakes", q1: "bebida quente", f1: "bebida fria", m1: "bebida de matcha & coco", s1: "sumo natural", k1: "milkshake",
+      ola: "Olá, {n}", cartao: "CARTÃO DE BEBIDAS", q: "Bebidas quentes", f: "Bebidas Geladas", m: "Matcha & coco", s: "Sumos naturais", k: "Milkshakes", q1: "bebida quente", f1: "bebida gelada", m1: "bebida de matcha & coco", s1: "sumo natural", k1: "milkshake",
       regra: "A cada 9 bebidas pagas da mesma categoria, a 10.ª dessa categoria é grátis. Cada categoria tem o seu cartão (não se misturam) e cada bebida conta durante 30 dias.",
       regra2: "Conta quando confirmamos o pagamento de um pedido feito com a conta aberta. Açaí, comida e combos não contam.",
       de9: "{n} de 9", sai: "A mais antiga deixa de contar a {d}.", vazio: "Ainda sem bebidas neste cartão.",

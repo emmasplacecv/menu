@@ -1053,7 +1053,7 @@ function marcar(){ sujo=true; $("btnGravar").textContent="Guardar alterações �
 /* 07-11-2026: a ÁGUA DE COCO saiu do menu. A categoria continua a chamar-se "AÇAÍ & ÁGUA DE COCO" por
    dentro — é a chave das edições guardadas no servidor (ordem das categorias, produtos acrescentados na
    Gestão) — mas MOSTRA-SE "AÇAÍ" em todo o lado. Mudar o nome interno faria o açaí perder o lugar no menu. */
-const CAT_ROTULO={"AÇAÍ & ÁGUA DE COCO":"AÇAÍ","SMOOTHIES/ MILKSHAKE/ BATIDOS":"MILKSHAKES"};   // 12-11: só o nome que se vê; o nome guardado na Gestão não muda
+const CAT_ROTULO={"BEBIDAS FRIAS":"BEBIDAS GELADAS","AÇAÍ & ÁGUA DE COCO":"AÇAÍ","SMOOTHIES/ MILKSHAKE/ BATIDOS":"MILKSHAKES"};   // 12-11: só o nome que se vê; o nome guardado na Gestão não muda
 function rotCat(n){ const k=String(n==null?"":n).replace(/&amp;/g,"&").trim().toUpperCase(); return CAT_ROTULO[k]||n; }
 const normc=s=>String(s||"").replace(/&amp;/g,"&").trim().toUpperCase();
 
@@ -1106,14 +1106,14 @@ function tglCat(n){
  const off=catLista(CAT_OFF);
  if(catOff(n)) catSet(CAT_OFF, off.filter(x=>normc(x)!==normc(n)));
  else{
-  if(!confirm("Retirar a categoria «"+n+"» do site, de /vendas e da cozinha?\n\nNão se perde nada: os produtos ficam guardados e a categoria volta com outro toque no ✕.")) return;
+  if(!confirm("Retirar a categoria «"+rotCat(n)+"» do site, de /vendas e da cozinha?\n\nNão se perde nada: os produtos ficam guardados e a categoria volta com outro toque no ✕.")) return;
   catSet(CAT_OFF, off.concat([normc(n)]));
  }
  marcar(); desenharMenu();
 }
 function apagarCat(n){
  const prods=edit.add.filter(a=>normc(a.c)===normc(n));
- if(!confirm("Apagar a categoria «"+n+"»?"+(prods.length?"\n\nTem "+prods.length+" produto(s) acrescentado(s) — também são apagados.":""))) return;
+ if(!confirm("Apagar a categoria «"+rotCat(n)+"»?"+(prods.length?"\n\nTem "+prods.length+" produto(s) acrescentado(s) — também são apagados.":""))) return;
  edit.add=edit.add.filter(a=>normc(a.c)!==normc(n));
  catSet(CAT_ADD, catLista(CAT_ADD).filter(x=>normc(x)!==normc(n)));
  catSet(CAT_ORD, catLista(CAT_ORD).filter(x=>normc(x)!==normc(n)));
@@ -1126,7 +1126,7 @@ function criarCat(){
  if(!n){ alert("Escreva o nome da categoria."); return; }
  if(n.indexOf("__")===0 || n==="COMBOS"){ alert("Esse nome está reservado. Escolha outro."); return; }
  const l=catsOrdenadas();
- if(l.some(x=>normc(x)===normc(n))){ alert("Já existe uma categoria com esse nome."); return; }
+ if(l.some(x=>normc(x)===normc(n)||normc(rotCat(x))===normc(n))){ alert("Já existe uma categoria com esse nome."); return; }
  if(l.length>=25){ alert("Já tem 25 categorias. Apague uma antes de criar outra."); return; }
  catSet(CAT_ADD, catLista(CAT_ADD).concat([n]));
  catSet(CAT_ORD, l.concat([n]).map(normc));          // entra no fim
@@ -1149,7 +1149,7 @@ function htmlLeite(){
  const l=catsLeite(), q=s=>JSON.stringify(s).replace(/"/g,"&quot;");
  return `<div class="cat">LEITE À ESCOLHA <small style="font-weight:500;letter-spacing:0">· normal incluído · aveia, coco, soja, amêndoa, sem lactose +100 ECV</small></div>
   <div class="leite-cats">${catsOrdenadas().filter(n=>!/AÇAÍ|SUMOS|DONUTS|MERENDA|TOSTAS|ALMOÇO/i.test(n)||l.includes(normc(n))).map(n=>
-   `<label class="lc${l.includes(normc(n))?" on":""}"><input type="checkbox" ${l.includes(normc(n))?"checked":""} onchange="setLeite(${q(n)})"> ${hEsc(n)}</label>`).join("")}</div>
+   `<label class="lc${l.includes(normc(n))?" on":""}"><input type="checkbox" ${l.includes(normc(n))?"checked":""} onchange="setLeite(${q(n)})"> ${hEsc(rotCat(n))}</label>`).join("")}</div>
   <div class="vaz" style="margin-top:6px">Na cozinha o leite escolhido aparece numa etiqueta roxa grande; nas bebidas com leite normal aparece «leite normal».</div>`;
 }
 function htmlCats(){
@@ -1365,7 +1365,7 @@ function desenharMenu(){
      <button onclick="mover(${ci},${i},-1)" ${i===0?"disabled":""} aria-label="Subir">▲</button>
      <button onclick="mover(${ci},${i},1)" ${i===l.length-1?"disabled":""} aria-label="Descer">▼</button>
     </div>
-    <div class="n">${it.n}${it.d?`<small>${it.d}</small>`:""}</div>
+    <div class="n">${it.n}${it.n==="Latte Espanhol"?" · 22 oz":""}${it.d?`<small>${it.d}</small>`:""}</div>
     ${it.novo
       ? `<input value="${it.m}" inputmode="numeric" onchange="setNovo(${it.k},'m',this.value)" aria-label="Preço de ${it.n}">
          ${ehShake(it.n)?'<span class="un">único</span>':`<input value="${it.g||""}" placeholder="G" inputmode="numeric" onchange="setNovo(${it.k},'g',this.value)">`}
@@ -2381,7 +2381,7 @@ async function ctPedir(acao,corpo){
  try{ const r=await fetch(PROMO_API+"/"+acao+"?key="+encodeURIComponent(KEY),{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(corpo)}); return await r.json(); }
  catch(e){ return {erro:"Sem ligação. Tente outra vez."}; }
 }
-const CT_NOMES={q:"Quentes",f:"Frias",m:"Matcha & coco",s:"Sumos",k:"Milkshakes"};
+const CT_NOMES={q:"Quentes",f:"Geladas",m:"Matcha & coco",s:"Sumos",k:"Milkshakes"};
 async function ctVer(){
  const tel=ctTelLimpo(document.getElementById("ctTel").value), m=document.getElementById("ctMsg");
  if(!tel){ m.textContent="Escreva o telemóvel do cliente."; return; }

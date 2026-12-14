@@ -181,7 +181,7 @@ window.gerarMenuPDF=async function(opc){
      (mesmo ? "+"+alt[0][1]+": "+alt.map(l=>nb(D(l[0]))).join(", ") : alt.map(l=>nb(D(l[0])+" +"+l[1])).join(", ")));
   }
   if(c.extras&&c.extras.length) notas.push(px("extras")+": "+c.extras.map(e=>D(e[0])+" +"+e[1]).join(" · "));
-  const rows=[linhaTitulo(frase(limpa(rotuloCat(c))),temG,notas)];
+  const rows=[linhaTitulo(limpa(rotuloCat(c)),temG,notas)];
   c.items.forEach(i=>{
    const extra=[];
    if(i.top){                                                   // açaí: o outro preço e os toppings pagos

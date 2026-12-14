@@ -802,7 +802,7 @@ function novoBalcao(){ return {nome:"",itens:[],pago:false,met:null,recebido:nul
 /* 07-11-2026: a ÁGUA DE COCO saiu do menu. A categoria continua a chamar-se "AÇAÍ & ÁGUA DE COCO" por
    dentro — é a chave das edições guardadas no servidor (ordem das categorias, produtos acrescentados na
    Gestão) — mas MOSTRA-SE "AÇAÍ" em todo o lado. Mudar o nome interno faria o açaí perder o lugar no menu. */
-const CAT_ROTULO={"AÇAÍ & ÁGUA DE COCO":"AÇAÍ","SMOOTHIES/ MILKSHAKE/ BATIDOS":"MILKSHAKES"};   // 12-11: só o nome que se vê; o nome guardado na Gestão não muda
+const CAT_ROTULO={"BEBIDAS FRIAS":"BEBIDAS GELADAS","AÇAÍ & ÁGUA DE COCO":"AÇAÍ","SMOOTHIES/ MILKSHAKE/ BATIDOS":"MILKSHAKES"};   // 12-11: só o nome que se vê; o nome guardado na Gestão não muda
 function rotCat(n){ const k=String(n==null?"":n).replace(/&amp;/g,"&").trim().toUpperCase(); return CAT_ROTULO[k]||n; }
 let esgotados=[], stock={};
 /* ============================================================
@@ -908,7 +908,7 @@ async function aplicarEdicao(){
  });
  { const sc=MENU.find(c=>/MILKSHAKE|SMOOTHIE|BATIDO/i.test(c[0]));
    if(sc) SHAKES_NOVOS.forEach(a=>{ if(sc[1].some(i=>i.n===a.n)) return; const o=ed.p&&ed.p[a.n]; sc[1].push({n:a.n,d:a.d,m:(o&&o.m>0)?o.m:a.m}); }); }
- MENU.forEach(c=>c[1].forEach(i=>{ if(ehShake(i.n) && i.g) delete i.g; }));   // milkshakes 473 ml: um só preço, o do /admin
+ MENU.forEach(c=>c[1].forEach(i=>{ if((ehShake(i.n) || i.n==="Latte Espanhol") && i.g) delete i.g; }));   // Tamanho único para os milkshakes e o Latte Espanhol. Preço definido no /admin.
  { const L=ed.ord&&ed.ord["__cat:leite"]; if(Array.isArray(L)) CAT_LEITE=L.map(x=>normCat(x)); }   // leite à escolha (Gestão)
  const off=ed.off||[];
  if(off.length) MENU.forEach(c=>{ c[1]=c[1].filter(i=>!off.includes(i.n)); });
@@ -1336,7 +1336,7 @@ function desenharRapidos(){
    const k=ultimoAcaiLinha(), x=k>=0?it[k]:null;
    const det=x?(/\(([^)]*)\)\s*$/.exec(x.nome)||[,""])[1]:"";
    return `<div class="rp acai c-acai${fora?" fora":""}" data-k="acai">${q?`<span class="rq">${q}</span>`:""}
-     <button type="button" class="rpb" onclick="rapido(${jsArg(i.n)})" ${fora?"disabled":""}><b>${esc(i.n)}</b><span class="rpp">${i.m} ECV</span>${fora?'<span class="rpdica rst zero">esgotado</span>':`<span class="rpdica">escolher${r?" · "+r.replace(" ","\u00a0"):""}\u00a0›</span>`}</button>
+     <button type="button" class="rpb" onclick="rapido(${jsArg(i.n)})" ${fora?"disabled":""}><b>${esc(nomeComCopo(i.n))}</b><span class="rpp">${i.m} ECV</span>${fora?'<span class="rpdica rst zero">esgotado</span>':`<span class="rpdica">escolher${r?" · "+r.replace(" ","\u00a0"):""}\u00a0›</span>`}</button>
      ${x&&!fora?`<button type="button" class="rp1" id="rapAcai1" onclick="maisUmAcai()" title="${escA(x.nome)}">＋1 igual<small>${esc(det||"o mesmo")}</small></button>`:""}
     </div>`;
   }
@@ -1377,7 +1377,7 @@ function cartaoProduto(ci,ii,i,catNome){
  const tira=q>0?`<button type="button" class="tira" onclick="tirarUm(${ci},${ii})" aria-label="Retirar ${esc(i.n)} do pedido">${IC_X}</button>`:"";
  const sx=(siglas().get(i.n)||""), sgl=sx?`<span class="sig${busca&&ehSigla(busca)&&sx.startsWith(busca)?" hit":""}" aria-hidden="true">${esc(sx.toUpperCase())}</span>`:"";
  return `<div class="pw"><button class="prod${fora?" fora":""}${q>0?" sel":""}" onclick="add(${ci},${ii})">
-  ${badge}${cat}<b>${esc(i.n)}</b>${i.cb&&i.d?`<span class="cbd">${esc(i.d)}</span>`:""}<span class="preco">${preco} ECV</span>${stk}${sgl}</button>${tira}</div>`;
+  ${badge}${cat}<b>${esc(nomeComCopo(i.n))}</b>${i.cb&&i.d?`<span class="cbd">${esc(i.d)}</span>`:""}<span class="preco">${preco} ECV</span>${stk}${sgl}</button>${tira}</div>`;
 }
 /* X do cartão: tira uma unidade (a última linha desse produto — tamanho ou açaí escolhido por último).
    Quando chega a zero, o cartão deixa de estar seleccionado. */
@@ -1436,7 +1436,7 @@ function abrirTamanho(ci,ii){
  const i=MENU[ci][1][ii];
  opc={ci,ii,i,leite:"Normal",ex:[],esc:[],com:[],baun:!exOff("sem","Xarope de baunilha"),molho:null};
  if(i.cb && i.cb.partes) opc.esc=i.cb.partes.map(p=>opcoesParte(p).find(disponivel)||null);
- $("tNome").textContent=i.n;
+ $("tNome").textContent=nomeComCopo(i.n);
  desenharOpcoesProd();
  $("tamBg").classList.add("on");
 }
@@ -1541,7 +1541,9 @@ function escolherTamanho(sz){
 }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && opc) fecharTamanho(); });
 /* no pedido, o médio diz "Médio" por baixo do nome */
+function nomeComCopo(n){ return n==="Latte Espanhol" ? n+" · 22 oz" : n; }
 function tamanhoTxt(x){
+ if(x.base==="Latte Espanhol") return "22 oz · ";
  const i=itemPorNome(x.base||x.nome);
  if(!i || !i.g || i.top) return "";
  return /\((?:[^)]*,\s*)?Grande\b/.test(x.nome) ? "" : "Médio · ";
