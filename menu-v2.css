@@ -1,0 +1,149 @@
+/* Emma’s Place · menu e pedido no telemóvel */
+:root{--ep-v2:1}
+body.v2{--paper:#fcf8f1;--pl:#41213b;--edge:#e7daca;--dust:#735f50;--latte:#f2e9db;--sky:#f4eaf1;--leaf:#27624d;--pale:#e4f1e9;--ink:#302117;--cream:var(--paper);--card:white;--roxo:var(--pl);background:var(--paper);font-family:'Jost',sans-serif;color:var(--ink);padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.v2 .wrap{padding:0 16px 18px;max-width:720px}
+.v2 button{cursor:pointer}
+.v2 button:focus-visible,.v2 a:focus-visible{outline:3px solid #bd8353;outline-offset:1px}
+.v2 .sitebar{display:flex;align-items:center;gap:2px;padding:8px 13px;margin:0 -16px;background:var(--paper);border:0;box-shadow:none;min-height:66px;border-radius:0;top:0}
+.v2 .sitebar .brand-lockup{margin-right:auto;gap:9px;min-width:0}
+.v2 .brand-lockup img{width:40px;height:40px;border:0;box-shadow:none}
+.v2 .brand-lockup strong{font:700 clamp(16px,5vw,21px)/1.25 'Playfair Display',serif;letter-spacing:-.4px;text-transform:none;white-space:nowrap}
+.v2 .brand-lockup small,.v2 .sitebar :is(.topcart,.desktop-nav,.site-meta),.v2 #langs,.v2 .msearch{display:none}
+.v2 .sitebar :is(.vlang,.vfind,.conta-btn){display:grid;place-items:center;color:var(--ink);background:none;margin:0;font:600 13px Jost,sans-serif;width:40px;height:42px;border:0;padding:0}
+.v2 .sitebar .conta-btn{border-radius:50%;border:1.3px solid;width:33px;height:33px;margin-left:5px}
+.v2 .sitebar .conta-btn.dentro{background:var(--pl);color:white}
+.v2 .sitebar :is(#langs,.msearch){position:absolute;top:100%;left:0;width:100%;max-width:none;background:var(--paper);padding:8px 14px 14px;box-shadow:0 8px 12px #39251c15;border-radius:0 0 18px 18px;margin:0;max-height:72dvh;overflow:auto}
+.v2.vl-open #langs{display:flex;justify-content:center}
+.v2.vs-open .msearch{display:block}
+.v2 .msearch-res{position:static}
+.v2 #como-encomendar{padding:0;margin:0;background:none;border:0}
+.v2 #como-encomendar .modebox{border:0;padding:0;margin:0;box-shadow:none;background:none;display:block}
+.v2 .vlocation:not([hidden]){display:flex;background:var(--latte);align-items:center;gap:10px;padding:8px 13px;min-height:55px;border-radius:14px;text-align:left}
+.v2 .vlocation svg{width:19px;color:var(--pl);flex:none}
+.v2 .vlocation b,.v2 .vlocation small{display:block;line-height:1.4;font-size:14px;font-weight:600}
+.v2 .vlocation small{color:var(--dust);font-size:12.5px;font-weight:400}
+.v2 .vlocation a{margin-left:auto;font-weight:600;color:var(--pl);font-size:14px;text-decoration:none;white-space:nowrap;padding:7px 0}
+.v2 #topChips{margin:8px 0;justify-content:center}
+.v2 #againBox,.v2.v-only :is(#avisoEntregas,#topChips,#modeNote),.v2 #como-encomendar:has(.vlocation:not([hidden])) #modeNote{display:none!important}
+.v2 #menu{display:flex;flex-direction:column;padding:0;margin:0;position:relative;overflow:visible;scroll-margin-top:70px}
+.v2 .vtitle{margin:21px 0 3px;font:700 25px/1.25 'Playfair Display',serif;letter-spacing:-.5px;text-align:left}
+.v2 .vtabs{position:sticky;top:65px;z-index:55;background:var(--paper);margin:0 -16px 14px;padding:10px 16px;order:1}
+.v2 .vrow{display:flex;gap:6px}
+.v2 .vrow button{font:600 13px Jost,sans-serif;flex:1 1 auto;border-radius:23px;border:1px solid var(--edge);padding:0 6px;min-height:36px;background:white;color:var(--dust);white-space:nowrap}
+.v2 .vrow button.active,.v2 .vrow .vmore[aria-expanded=true]{background:var(--pl);color:white;border-color:var(--pl)}
+.v2 .vtabs #catNav,.v2 .vtabs #musicBtn{display:none}
+.v2 .vall #catNav{display:flex;position:absolute;inset:100% 10px auto;max-height:53dvh;overflow:auto;flex-wrap:wrap;border-radius:17px;box-shadow:0 12px 30px #30211725;background:white;border:1px solid var(--edge);padding:12px 10px 55px;gap:4px;margin:0}
+.v2 .vall #catNav button{padding:10px 8px;font-size:13px;text-transform:none;letter-spacing:0}
+.v2 .vall #musicBtn{display:grid;position:absolute;z-index:57;top:calc(100% + 6px);right:21px;width:37px;height:37px}
+.v2 .vall #catNav{padding:50px 12px 12px}
+.v2 #menuCards{display:contents}
+.v2 #menu :is(.cat2,#novidades,#mais-pedidos,#emBreveBox,#cat-combos,.fotos-nota){order:8;scroll-margin-top:133px}
+.v2 #menu .fotos-nota{order:12}
+.v2 #menu .cat2{margin:0 0 26px}
+.v2 #menu .cat2-h{display:block;margin:0 0 10px}
+.v2 .cat2-ico{display:none}
+.v2 .cat2-t h3{font-size:21px;letter-spacing:-.4px;display:flex;align-items:center;justify-content:space-between}
+.v2 .cat2-t h3 .cat2-n{font:500 13px Jost,sans-serif;color:var(--dust);letter-spacing:0;background:none;padding:0}
+.v2 .shelf{gap:12px}
+.v2 .pc{min-width:0;position:relative;background:white;padding:5px 5px 11px;border-radius:17px;border:1px solid var(--edge);box-shadow:none}
+.v2 .pc .pc-foto{aspect-ratio:1.21;border-radius:13px}
+.v2 .pc-foto img{object-fit:cover;width:100%;height:100%}
+.v2 .pc .pc-txt{padding:10px 5px 0;min-height:85px}
+.v2 .pc-n{font-size:14px;display:block;overflow-wrap:anywhere}
+.v2 .pc-d{font-size:12.5px;color:var(--dust);font-weight:400}
+.v2 .pc .pc-pr{display:grid;align-content:center;min-height:46px;padding:7px 42px 0 0;grid-template-columns:minmax(0,1fr);gap:2px;color:var(--pl)}
+.v2 .pc .pc-add{position:absolute;right:9px;top:auto;bottom:11px;width:37px;height:37px;box-shadow:none;border-radius:50%;font:400 24px/1 Jost,sans-serif}
+.v2 .pc button.pc-add{background:var(--pl);color:white}
+.v2 .vprice{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:400;color:var(--dust);gap:0 2px}
+.v2 .vprice b{font-size:13px;font-weight:600;color:var(--pl);white-space:nowrap}
+.v2 .vone{font-size:15px}
+.v2 .bar{background:linear-gradient(transparent,var(--paper) 23%);border:0;padding:13px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:none}
+.v2 .bar:not(.has):not(.v-reorder),.v2 .vrepeat,.v2 .bar.v-reorder #cartBtn{display:none}
+.v2 .bar #cartBtn,.v2 .bar.v-reorder .vrepeat,.v2 .sheet:not(.acai) .go{background:var(--pl);color:#fff;border-radius:19px;box-shadow:none;min-height:56px;font:600 16px Jost,sans-serif;border:none;padding:12px 19px}
+.v2 .bar #cartBtn,.v2 .bar.v-reorder .vrepeat,.v2 :is(#optSheet:not(.acai) #optAdd,#toCheckout){display:flex;align-items:center;gap:9px;width:100%;text-align:left;justify-content:flex-start}
+.v2 .bar #cartBtn .ctot,.v2 .vrepeat>b,.v2 :is(#optSheet:not(.acai) #optAdd,#toCheckout)>b{margin-left:auto;white-space:nowrap}
+.v2 .bar #cartBtn .cnt{background:#ffe5c3;color:var(--pl)}
+.v2 .vrepeat span{min-width:0}
+.v2 .vrepeat:before{content:'↻';font-size:23px}
+.v2 .vrepeat small{display:block;font-size:12px;font-weight:400;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.v2 .bar button:after,.v2 :is(#optSheet:not(.acai) #optAdd,#toCheckout):after{content:'›';font-size:22px;line-height:1}
+.v2 :is(#optSheet:not(.acai),#cartSheet,#chkSheet,#doneSheet){box-sizing:border-box;inset:0;margin:auto;background:var(--paper);border-radius:0;width:100%;max-width:720px;height:100%;height:100dvh;max-height:100dvh;transform:none;overscroll-behavior:contain}
+.v2 :is(#optSheet:not(.acai),#cartSheet,#chkSheet){padding:0 16px calc(14px + env(safe-area-inset-bottom))}
+.v2 :is(#optSheet:not(.acai),#cartSheet,#chkSheet)>.grab,.v2 #optSheet.acai :is(.vhead,.vqty,.vphoto),.v2 #optSheet:not(.acai) .optfoot>.gs,.v2 #cartSheet>.sd{display:none}
+.v2 .vhead{display:flex;align-items:center;justify-content:space-between;min-height:67px;background:var(--paper);padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:8;text-align:center}
+.v2 .vhead img{width:39px;border-radius:50%}
+.v2 .vback{color:var(--ink);width:41px;height:41px;border-radius:50%;display:grid;place-items:center;background:white;border:1px solid var(--edge)}
+.v2 .vphoto{position:relative}
+.v2 .vphoto img{display:block;aspect-ratio:1.47;object-fit:cover;width:100%;max-height:30dvh;border-radius:22px}
+.v2 .vphoto b{position:absolute;top:12px;left:12px;background:#fff;padding:6px 17px;border-radius:20px;font-size:14px;color:var(--pl)}
+.v2 :is(#optSheet:not(.acai),#cartSheet,#chkSheet) h3{font:700 25px/1.3 'Playfair Display',serif;color:var(--ink);text-transform:none;letter-spacing:-.4px;margin:12px 0 7px}
+.v2 #optSheet:not(.acai) #optDesc{font-size:14px;font-weight:400;color:var(--dust)}
+.v2 :is(#optSheet:not(.acai),#chkSheet) .lbl,.v2 .vqty{font:600 16px Jost,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);margin:17px 1px 8px}
+.v2 .vqty{display:flex;align-items:center;justify-content:space-between;margin:16px 1px 6px}
+.v2 .qty{gap:2px;width:105px;justify-content:space-between;border-radius:18px;border:1px solid var(--edge);background:white}
+.v2 .qty button{background:transparent;color:var(--ink);height:37px;width:37px;border:0;box-shadow:none;font-size:19px}
+.v2 .qty button:disabled{opacity:.4}
+.v2 #optSheet:not(.acai) .optfoot,.v2 #cartSheet #toCheckout{position:sticky;bottom:0;z-index:3;box-shadow:0 12px 0 var(--paper)}
+.v2 #optSheet:not(.acai) .optfoot{background:var(--paper);padding:8px 0}
+.v2 #optSheet:not(.acai) #optAdd{margin:0}
+.v2 #mkC{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.v2 #mkC .chip{padding:8px 1px;font-weight:600;font-size:14px;min-height:56px;line-height:1.25;overflow-wrap:anywhere}
+.v2 #mkC small{display:block;font-size:12px;font-weight:400;margin-top:3px}
+.v2 :is(#optSheet:not(.acai),#chkSheet) .chip{border:1px solid var(--edge);background:white;color:var(--ink);border-radius:14px}
+.v2 :is(#optSheet:not(.acai),#chkSheet) .chip.sel{border-color:var(--pl);background:var(--sky);color:var(--pl)}
+.v2 #optSheet:not(.acai) button.vswitch{width:100%;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.v2 .vswitch:after{content:'';border-radius:20px;width:45px;height:27px;background:radial-gradient(circle at 14px 50%,white 10px,transparent 11px) #988d83}
+.v2 .vswitch.sel:after{background:radial-gradient(circle at 31px 50%,white 10px,transparent 11px) var(--leaf)}
+.v2 .chips:has(.vswitch)+.semnota{display:none}
+.v2 #cartSheet>.gs{border:0;background:var(--latte);border-radius:14px;font-weight:600}
+.v2 .crow{display:grid;grid-template-columns:minmax(0,24%) 1fr auto;gap:8px;padding:12px 10px;border:1px solid var(--edge);background:white;border-radius:18px;margin:12px 0}
+.v2 .vthumb{grid-column:1;grid-row:1 / 3;object-fit:cover;border-radius:12px;width:100%;aspect-ratio:.88}
+.v2 .crow .cinfo{grid-row:1;grid-column:2 / 4;font-weight:600;overflow-wrap:anywhere}
+.v2 .crow .cinfo small{font-size:13px;font-weight:400}
+.v2 .crow .qty{grid-column:3;grid-row:2;justify-self:end}
+.v2 .crow .cp2{grid-column:2;grid-row:2;text-align:left;font-size:14px;color:var(--pl)}
+.v2 .cp2:after{content:' ECV'}
+.v2 .vedit{grid-column:1;grid-row:3;color:var(--pl);border:0;background:none;font:600 14px Jost,sans-serif;min-height:29px}
+.v2 .vextra{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.v2 .vextra h4{grid-column:1/-1;font:700 20px 'Playfair Display',serif}
+.v2 .vextra button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;background:white;border:1px solid var(--edge);color:var(--ink);border-radius:17px;padding:6px;text-align:left;font:500 14px Jost,sans-serif}
+.v2 .vextra img,.v2 .vextra b{width:100%;grid-column:1/-1}
+.v2 .vextra b,.v2 .vextra span{padding:0 5px}
+.v2 .vextra img{aspect-ratio:1.65;object-fit:cover;border-radius:12px}
+.v2 .vextra i{display:grid;place-items:center;background:var(--pl);color:white;font:400 22px Jost,sans-serif;width:36px;height:36px;border-radius:50%}
+.v2 .warn.vsaving{background:var(--pale);border:none;color:var(--leaf);font-size:15px;font-weight:600;padding:14px;border-radius:16px}
+.v2 .vsaving small{display:block;font-size:13px;font-weight:400}
+.v2 .tot.grand{font:600 19px Jost,sans-serif;color:var(--pl)}
+.v2 .vsteps,.v2 .vpicks{display:flex;gap:6px;margin:5px 0 12px}
+.v2 .vsteps span{font-size:12px;flex:1;text-align:center;border-top:4px solid var(--edge);padding-top:5px;color:var(--dust)}
+.v2 .vsteps .filled{border-color:var(--pl)}
+.v2 .vsteps [aria-current]{font-weight:600;color:var(--pl)}
+.v2 .vpicks button{flex:1;padding:10px 4px;border-radius:13px;background:white;color:var(--ink);font:600 14px Jost,sans-serif;border:1px solid var(--edge)}
+.v2 .vpicks button[aria-pressed=true]{background:var(--pl);color:white}
+.v2 #chkSheet .fld{background:white;border-width:1px;border-color:var(--edge);padding:11px 12px}
+.v2 #chkSheet #timeChips .chip{width:100%;text-align:left;padding:14px}
+.v2 #timeChips .chip:before{content:'';display:inline-block;vertical-align:-2px;width:15px;height:15px;border-radius:50%;border:1px solid var(--dust);margin-right:10px}
+.v2 #timeChips .chip.sel:before{background:radial-gradient(circle,var(--pl) 4.5px,transparent 5px)}
+.v2 #chkSheet .go[data-amount]:after{content:' · ' attr(data-amount);white-space:nowrap}
+.v2 #doneSheet{padding-top:env(safe-area-inset-top)}
+.v2 #doneSheet .vsteps{flex:none;margin:12px 16px}
+.v2 #doneSheet .pg-topo{background:var(--pl);border-radius:18px;margin:0 16px;padding:15px}
+.v2 #doneSheet.est-feito .pg-topo{background:var(--pale);color:var(--leaf)}
+.v2 #doneSheet .pgdados{background:white;border:1px solid var(--edge);border-radius:18px;color:var(--ink)}
+.v2 .pg-pe .okwa-btn,.v2 .pg-pe .okfile{border-radius:17px}
+.v2 .pg-pe{max-height:44dvh;overflow:auto}
+.v2 .vticket:empty,.v2 #doneSheet.est-feito:has(.vticket:not(:empty)) :is(#okPay,#okCode,#okSubRef){display:none}
+.v2 .vticket{border-radius:18px;background:white;border:1px solid var(--edge);overflow:hidden}
+.v2 .vticket p,.v2 .vticket strong,.v2 .vline{display:block;padding:13px 16px;margin:0;overflow-wrap:anywhere}
+.v2 .vticket strong{color:var(--pl);font-size:20px}
+.v2 .vline{border-bottom:1px solid var(--edge)}
+.v2 .vref{background:var(--pl);color:white;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-size:19px}
+.v2 .vref button{border:0;background:#ffffff26;font:600 13px Jost,sans-serif;border-radius:13px;color:white;padding:9px}
+@media(max-width:374px){
+.v2 .wrap{padding-inline:11px}.v2 .sitebar,.v2 .vtabs{margin-inline:-11px;padding-inline:10px}
+.v2 .vrow{gap:4px}.v2 .vrow button{padding:0 3px;font-size:12px}
+.v2 .brand-lockup img{width:33px;height:33px}.v2 .brand-lockup strong{font-size:15px}
+.v2 .vprice{font-size:11px}.v2 .vprice b{font-size:11.5px}.v2 .pc .pc-pr{padding-right:36px}
+.v2 .shelf{gap:8px}.v2 .pc .pc-add{right:6px;width:34px;height:34px}
+.v2 .crow{grid-template-columns:55px 1fr auto;gap:5px}
+}
