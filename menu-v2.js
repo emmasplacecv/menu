@@ -16,7 +16,7 @@ function init(){
  const icon=(s)=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+s+'</svg>';
  const tr=(...a)=>a[['pt','en','fr','de','nl'].indexOf(LANG)]||a[0];
  const label=(k)=>({
-   more:tr('Mais','More','Plus','Mehr','Meer'),map:tr('Mapa','Map','Carte','Karte','Kaart'),
+   map:tr('Mapa','Map','Carte','Karte','Kaart'),
    qty:tr('Quantidade','Quantity','Quantité','Menge','Aantal'),free:tr('Incluído','Included','Inclus','Inklusive','Inbegrepen'),
    back:tr('Voltar','Back','Retour','Zurück','Terug'),edit:tr('Editar','Edit','Modifier','Bearbeiten','Wijzigen'),
    save:tr('Guardar','Save','Enregistrer','Speichern','Opslaan'),
@@ -62,22 +62,48 @@ function init(){
  locationBox.innerHTML=icon('<path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="2.7"/>');
  const place=make('div','',locationBox), area=make('b','',place), detail=make('small','',place);
  const map=make('a','',locationBox);map.href=q('.mapbtn').href;map.target='_blank';map.rel='noopener';
- const h=make('h2','vtitle'),tabs=make('div','vtabs'),row=make('div','vrow',tabs);
+ const h=make('h2','vtitle'),tabs=make('div','vtabs');
  menu.prepend(h,tabs);tabs.append(nav);
- const more=btn(null,'vmore','',()=>{const open=tabs.classList.toggle('vall');more.setAttribute('aria-expanded',String(open))});
- more.setAttribute('aria-controls','catNav');
+ const motion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+ const dock=make('nav','vdock',B);
+ function shortcut(path,action){
+  const b=btn(dock,'','',action);b.innerHTML=icon(path);
+  return make('span','',b);
+ }
+ const startText=shortcut('<path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/>',()=>home.click());
+ const menuText=shortcut('<path d="M7 4h10l-1 16H8zM5 8h14"/>',()=>{
+  _navFixo='';clearTimeout(_navT);
+  menu.scrollIntoView({block:'start',behavior:motion()});
+ });
+ const bagText=shortcut('<path d="M5 8h14l1 12H4zM9 8V6a3 3 0 0 1 6 0v2"/>',()=>openCart());
+ const badge=make('b','vd-count',bagText.parentNode);
+ const sum=make('small','',bagText.parentNode);
+ sum.setAttribute('aria-live','polite');
+ let lastMenu;
+ function dockActive(inMenu){
+  if(inMenu===lastMenu)return;
+  lastMenu=inMenu;
+  for(const [link,active] of [[startText,!inMenu],[menuText,inMenu]]){
+   if(active)link.parentNode.setAttribute('aria-current','location');
+   else link.parentNode.removeAttribute('aria-current');
+  }
+ }
  const cats=['c_frias','c_quentes','c_acai','c_matcha'];
  const bar=q('.bar'),again=id('againBox'),repeat=btn(bar,'vrepeat','',()=>{if(!cart.length&&!lojaFechada)repetirUltimo()});
  const rt=make('span','',repeat),rb=make('b','',rt),rs=make('small','',rt),rv=make('b','',repeat);
- const music=id('musicBtn');nav.after(music);
- function dismiss(){tabs.classList.remove('vall');more.setAttribute('aria-expanded','false')}
+ const music=id('musicBtn');
  D.addEventListener('click',e=>{
-  if(!e.target.closest('.vmore,#catNav,#musicBtn')||e.target.closest('#catNav button'))dismiss();
   if(!e.target.closest('.vlang'))B.classList.remove('vl-open');
   if(!e.target.closest('.vfind,.msearch')||e.target.closest('.msearch .add'))B.classList.remove('vs-open');
  });
- D.addEventListener('keydown',e=>{if(e.key==='Escape'){dismiss();B.classList.remove('vs-open','vl-open')}});
+ D.addEventListener('keydown',e=>{if(e.key==='Escape'){B.classList.remove('vs-open','vl-open')}});
  function bottom(){
+  startText.textContent=tr('Início','Home','Accueil','Start','Home');
+  menuText.textContent=tr('Menu','Menu','Menu','Menü','Menu');
+  bagText.textContent=tr('O meu pedido','My order','Ma commande','Bestellung','Bestelling');
+  badge.textContent=id('cnt').textContent;
+  badge.hidden=sum.hidden=!cart.length;
+  sum.textContent=cart.length?id('ctot').textContent:'';
   const d=lerUltimo();const eligible=!cart.length&&d&&!lojaFechada;
   B.classList.toggle('v-again',!!eligible);
   bar.classList.toggle('v-reorder',!!eligible);
@@ -97,17 +123,27 @@ function init(){
  function grid(){
   locationUI();bottom();
   lang.textContent=LANG.toUpperCase()+' ⌄';find.setAttribute('aria-label',id('mBusca').placeholder||'Pesquisar');
-  h.textContent=tr('O que vais pedir?','What would you like?','Que veux-tu commander ?','Was möchtest du?','Waar heb je zin in?');
-  const nodes=[];
-  row.replaceChildren();
-  for(const [index,key] of cats.entries()){
-    const ci=MENU.findIndex(c=>c.tk===key),sec=ci<0?null:alvoCat(ci);
-    if(!sec||sec.style.display==='none')continue;
-    sec.style.order=String(2+index);
-    const b=btn(row,'',key==='c_acai'?'Açaí':key==='c_matcha'?'Matcha':rotuloNav(key),()=>irPara(sec.id));
-    b.classList.toggle('active',!row.querySelector('.active'));b.dataset.target=sec.id;
+  h.replaceChildren(tr('O que vais pedir?','What would you like?','Que veux-tu commander ?','Was möchtest du?','Waar heb je zin in?'),music);
+  // Usa os destinos e traduções do menu original, na ordem visual das secções.
+  dock.setAttribute('aria-label',tr('Atalhos','Shortcuts','Raccourcis','Schnellzugriff','Snelkoppelingen'));
+  const links=all('button[data-alvo]',nav);
+  const byTarget=new Map(links.map(b=>[b.dataset.alvo,b]));
+  const ordered=[];
+  for(const key of cats){
+   const ci=MENU.findIndex(c=>c.tk===key),sec=ci<0?null:alvoCat(ci);
+   const b=sec&&byTarget.get(sec.id);
+   if(!b||sec.style.display==='none')continue;
+   sec.style.order=String(2+ordered.length);
+   if(key==='c_acai')b.textContent='Açaí';
+   if(key==='c_matcha')b.textContent='Matcha';
+   ordered.push(b);
   }
-  more.textContent=label('more');row.append(more);dismiss();
+  for(const sec of all('#menuCards .cat2,#mais-pedidos,#cat-embreve,#cat-combos',menu)){
+   const b=byTarget.get(sec.id);if(b&&!ordered.includes(b))ordered.push(b);
+  }
+  for(const b of links)if(!ordered.includes(b))ordered.push(b);
+  if(ordered.some((b,i)=>b!==links[i]))nav.replaceChildren(...ordered);
+  selected=null;espiarNav(true);
   all('#menuCards .cat2').forEach(sec=>{
    const ci=Number(sec.id.replace('cat-','')),cat=MENU[ci];if(!cat)return;
    const cold=cat.tk==='c_frias';
@@ -132,23 +168,12 @@ function init(){
     }
    }
   });
-  mark();
  }
- function mark(){
-   const current=nav.querySelector('button.on')?.dataset.alvo;
-   let found=false;
-   for(const b of all('[data-target]',row)){
-    const hit=b.dataset.target===current;b.classList.toggle('active',hit);if(hit)found=true;
-   }
-   if(window.scrollY<12&&row.firstChild&&row.firstChild!==more){
-    for(const b of row.children)b.classList.toggle('active',b===row.firstChild);
-   }else more.classList.toggle('active',!found);
- }
- new MutationObserver(mark).observe(nav,{attributes:true,subtree:true,attributeFilter:['class']});
- // A barra antiga continua a tratar dos atalhos e da seleção por deslocação.
+ let selected=null;
  const oldSpy=window.espiarNav;
  window.espiarNav=function(){
   if(!B.classList.contains('v2'))return oldSpy.apply(this,arguments);
+  dockActive(menu.getBoundingClientRect().top<=header.getBoundingClientRect().bottom+24);
   let current,top=-Infinity;
   const edge=tabs.getBoundingClientRect().bottom+25;
   for(const b of all('button[data-alvo]',nav)){
@@ -157,10 +182,16 @@ function init(){
    if(y<edge&&y>top){top=y;current=b}
   }
   if(_navFixo)current=all('button',nav).find(b=>b.dataset.alvo===_navFixo)||current;
-  if(!current)current=all('button',nav).find(b=>b.dataset.alvo===row.firstChild?.dataset.target);
+  if(!current)current=nav.firstElementChild;
+  if(current===selected)return;
+  selected=current;
   if(!current)return;
   for(const b of all('button',nav)){b.classList.toggle('on',b===current);if(b===current)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')}
-  mark();
+  // Só deslocar ao mudar de categoria para não contrariar o gesto horizontal.
+  const view=nav.getBoundingClientRect(),box=current.getBoundingClientRect();
+  if(box.left<view.left+4||box.right>view.right-4){
+   nav.scrollTo({left:nav.scrollLeft+box.left-view.left-(view.width-box.width)/2,behavior:motion()});
+  }
  };
  after('build',grid);after('setLang',grid);after('acertarPainelModo',locationUI);
  after('refresh',bottom);after('mostrarRepetir',bottom);after('esquecerUltimo',bottom);
@@ -210,7 +241,23 @@ function init(){
    fromCart=false;units=1;editing=null;opt.scrollTop=0;
    optT().textContent=rotuloCat(cur.cat);picture.replaceChildren();
    if(i.top)return;
-   const src=fotoProd(i.n);if(src){const im=make('img','',picture);im.alt='';im.src=src}
+   const src=fotoProd(i.n);
+   if(src){
+    // Reservar as imagens maiores para o produto aberto. Não ampliar uma miniatura até à largura do ecrã.
+    const details={
+     'img/p/frappe-de-caramelo.webp':'img/capa-1.webp',
+     'img/p/frappe-de-chocolate.webp':'img/prod-frappe-de-chocolate.webp',
+     'img/p/iced-matcha-latte.webp':'img/prod-iced-matcha-latte.webp',
+     'img/p/merenda-mista.webp':'img/prod-merenda-mista.webp'
+    };
+    const im=make('img','',picture);im.alt=td(i.n);
+    im.onload=()=>{
+     im.classList.toggle('vcompact',im.naturalWidth<=480);
+     im.classList.toggle('vwide',im.naturalWidth>2*im.naturalHeight);
+    };
+    im.onerror=()=>{im.onerror=null;im.src=src};
+    im.src=details[src]||src;
+   }
    if(i.n==='Latte Espanhol'){
     make('b','',picture,'22 oz');id('optName').textContent=td(i.n).replace(' · 22 oz','');
     id('optDesc').textContent=td(i.d)+' · '+td('Tamanho único')+' 22 oz';
@@ -239,7 +286,8 @@ function init(){
  function bagView(){
    bagT().textContent=tr('Carrinho','Cart','Panier','Warenkorb','Winkelmand');
    q('h3',bag).textContent=label('review');
-   const body=id('cartBody');if(!cart.length)return;
+   const body=id('cartBody');id('toCheckout').hidden=!cart.length;
+   if(!cart.length)return;
    all('.crow',body).forEach((line,j)=>{
     const x=cart[j], f=findMenuItem(x.name),src=fotoProd(x.name);
     if(src){const im=make('img','vthumb',line);im.alt='';im.src=src}
@@ -318,8 +366,7 @@ function init(){
  }
  after('desenharTopoPg',state);
  B.classList.add('v2');
- // Mantém a campanha e a história acessíveis depois da lista de produtos.
- menu.after(id('inicio'));
+ // A capa original conserva a posição antes do menu.
  id('menuCards').after(id('mais-pedidos'),id('emBreveBox'));
  grid();times();espiarNav(true);
 }

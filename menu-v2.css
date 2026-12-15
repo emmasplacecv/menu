@@ -28,16 +28,15 @@ body.v2{--paper:#fcf8f1;--pl:#41213b;--edge:#e7daca;--dust:#735f50;--latte:#f2e9
 .v2 #menu{display:flex;flex-direction:column;padding:0;margin:0;position:relative;overflow:visible;scroll-margin-top:70px}
 .v2 .vtitle{margin:21px 0 3px;font:700 25px/1.25 'Playfair Display',serif;letter-spacing:-.5px;text-align:left}
 .v2 .vtabs{position:sticky;top:65px;z-index:55;background:var(--paper);margin:0 -16px 14px;padding:10px 16px;order:1}
-.v2 .vrow{display:flex;gap:6px}
-.v2 .vrow button{font:600 13px Jost,sans-serif;flex:1 1 auto;border-radius:23px;border:1px solid var(--edge);padding:0 6px;min-height:36px;background:white;color:var(--dust);white-space:nowrap}
-.v2 .vrow button.active,.v2 .vrow .vmore[aria-expanded=true]{background:var(--pl);color:white;border-color:var(--pl)}
-.v2 .vtabs #catNav,.v2 .vtabs #musicBtn{display:none}
-.v2 .vall #catNav{display:flex;position:absolute;inset:100% 10px auto;max-height:53dvh;overflow:auto;flex-wrap:wrap;border-radius:17px;box-shadow:0 12px 30px #30211725;background:white;border:1px solid var(--edge);padding:12px 10px 55px;gap:4px;margin:0}
-.v2 .vall #catNav button{padding:10px 8px;font-size:13px;text-transform:none;letter-spacing:0}
-.v2 .vall #musicBtn{display:grid;position:absolute;z-index:57;top:calc(100% + 6px);right:21px;width:37px;height:37px}
-.v2 .vall #catNav{padding:50px 12px 12px}
+.v2 .vtitle{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.v2 #musicBtn{position:static;flex:none;width:38px;height:38px;box-shadow:none;border:1px solid var(--edge)}
+.v2 .vtabs #catNav{position:static;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:100%;gap:7px;margin:0;padding:2px 1px;background:transparent;box-shadow:none;border:0;border-radius:0;backdrop-filter:none;scroll-snap-type:x proximity;scroll-padding-inline:2px}
+.v2 #catNav button{flex:none;font:600 14px/1.1 Jost,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;scroll-snap-align:start;min-height:42px;padding:0 17px;border-radius:24px;background:white;color:var(--dust);border:1px solid var(--edge);margin:0}
+.v2 #catNav button.on{background:var(--pl);border-color:var(--pl);color:white}
+.v2 #catNav button:focus-visible{outline-offset:-3px}
+.v2 #menu #cat-embreve{scroll-margin-top:140px}
 .v2 #menuCards{display:contents}
-.v2 #menu :is(.cat2,#novidades,#mais-pedidos,#emBreveBox,#cat-combos,.fotos-nota){order:8;scroll-margin-top:133px}
+.v2 #menu :is(.cat2,#novidades,#mais-pedidos,#emBreveBox,#cat-combos,.fotos-nota){order:8;scroll-margin-top:140px}
 .v2 #menu .fotos-nota{order:12}
 .v2 #menu .cat2{margin:0 0 26px}
 .v2 #menu .cat2-h{display:block;margin:0 0 10px}
@@ -58,11 +57,10 @@ body.v2{--paper:#fcf8f1;--pl:#41213b;--edge:#e7daca;--dust:#735f50;--latte:#f2e9
 .v2 .vprice b{font-size:13px;font-weight:600;color:var(--pl);white-space:nowrap}
 .v2 .vone{font-size:15px}
 .v2 .bar{background:linear-gradient(transparent,var(--paper) 23%);border:0;padding:13px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:none}
-.v2 .bar:not(.has):not(.v-reorder),.v2 .vrepeat,.v2 .bar.v-reorder #cartBtn{display:none}
-.v2 .bar #cartBtn,.v2 .bar.v-reorder .vrepeat,.v2 .sheet:not(.acai) .go{background:var(--pl);color:#fff;border-radius:19px;box-shadow:none;min-height:56px;font:600 16px Jost,sans-serif;border:none;padding:12px 19px}
-.v2 .bar #cartBtn,.v2 .bar.v-reorder .vrepeat,.v2 :is(#optSheet:not(.acai) #optAdd,#toCheckout){display:flex;align-items:center;gap:9px;width:100%;text-align:left;justify-content:flex-start}
-.v2 .bar #cartBtn .ctot,.v2 .vrepeat>b,.v2 :is(#optSheet:not(.acai) #optAdd,#toCheckout)>b{margin-left:auto;white-space:nowrap}
-.v2 .bar #cartBtn .cnt{background:#ffe5c3;color:var(--pl)}
+.v2 .bar:not(.v-reorder),.v2 .vrepeat,.v2 .bar #cartBtn{display:none}
+.v2 .bar.v-reorder .vrepeat,.v2 .sheet:not(.acai) .go{background:var(--pl);color:#fff;border-radius:19px;box-shadow:none;min-height:56px;font:600 16px Jost,sans-serif;border:none;padding:12px 19px}
+.v2 .bar.v-reorder .vrepeat,.v2 :is(#optSheet:not(.acai) #optAdd,#toCheckout){display:flex;align-items:center;gap:9px;width:100%;text-align:left;justify-content:flex-start}
+.v2 .vrepeat>b,.v2 :is(#optSheet:not(.acai) #optAdd,#toCheckout)>b{margin-left:auto;white-space:nowrap}
 .v2 .vrepeat span{min-width:0}
 .v2 .vrepeat:before{content:'↻';font-size:23px}
 .v2 .vrepeat small{display:block;font-size:12px;font-weight:400;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
@@ -73,8 +71,11 @@ body.v2{--paper:#fcf8f1;--pl:#41213b;--edge:#e7daca;--dust:#735f50;--latte:#f2e9
 .v2 .vhead{display:flex;align-items:center;justify-content:space-between;min-height:67px;background:var(--paper);padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:8;text-align:center}
 .v2 .vhead img{width:39px;border-radius:50%}
 .v2 .vback{color:var(--ink);width:41px;height:41px;border-radius:50%;display:grid;place-items:center;background:white;border:1px solid var(--edge)}
-.v2 .vphoto{position:relative}
-.v2 .vphoto img{display:block;aspect-ratio:1.47;object-fit:cover;width:100%;max-height:30dvh;border-radius:22px}
+.v2 .vphoto{position:relative;overflow:hidden;border-radius:20px;background:var(--latte)}
+.v2 .vphoto img{display:block;width:100%;height:auto;max-height:36dvh;object-fit:contain;margin:auto}
+.v2 .vphoto img.vcompact{width:min(100%,224px,32dvh);aspect-ratio:1;border-radius:16px}
+.v2 .vphoto:has(img.vcompact){background:transparent}
+.v2 .vphoto img.vwide{height:min(34dvh,300px);object-fit:cover;object-position:88% center}
 .v2 .vphoto b{position:absolute;top:12px;left:12px;background:#fff;padding:6px 17px;border-radius:20px;font-size:14px;color:var(--pl)}
 .v2 :is(#optSheet:not(.acai),#cartSheet,#chkSheet) h3{font:700 25px/1.3 'Playfair Display',serif;color:var(--ink);text-transform:none;letter-spacing:-.4px;margin:12px 0 7px}
 .v2 #optSheet:not(.acai) #optDesc{font-size:14px;font-weight:400;color:var(--dust)}
@@ -141,15 +142,24 @@ body.v2{--paper:#fcf8f1;--pl:#41213b;--edge:#e7daca;--dust:#735f50;--latte:#f2e9
 .v2 .vref button{border:0;background:#ffffff26;font:600 13px Jost,sans-serif;border-radius:13px;color:white;padding:9px}
 @media(max-width:374px){
 .v2 .wrap{padding-inline:11px}.v2 .sitebar,.v2 .vtabs{margin-inline:-11px;padding-inline:10px}
-.v2 .vrow{gap:4px}.v2 .vrow button{padding:0 3px;font-size:12px}
 .v2 .brand-lockup img{width:33px;height:33px}.v2 .brand-lockup strong{font-size:15px}
 .v2 .vprice{font-size:11px}.v2 .vprice b{font-size:11.5px}.v2 .pc .pc-pr{padding-right:36px}
 .v2 .shelf{gap:8px}.v2 .pc .pc-add{right:6px;width:34px;height:34px}
 .v2 .crow{grid-template-columns:55px 1fr auto;gap:5px}
 }
-body.v2:not(.v-filled):not(.v-again){padding-bottom:env(safe-area-inset-bottom)}
-.v2 .bar.v-reorder{display:flex}
-.v2 .bar #cartBtn,.v2 .bar .vrepeat,.v2 #cartSheet #toCheckout{min-width:0;max-width:none;gap:6px;padding-inline:12px}
+.v2 .bar.v-reorder{display:flex;bottom:calc(70px + env(safe-area-inset-bottom));padding-bottom:6px}
+body.v2.v-again{padding-bottom:calc(164px + env(safe-area-inset-bottom))}
+.v2 #cartSheet #toCheckout[hidden]{display:none}
+.v2 .vdock{position:fixed;bottom:0;left:0;right:0;z-index:68;display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:4px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--edge);box-shadow:0 -4px 20px #41213b0c}
+.v2 .vdock button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:58px;padding:4px 2px;border:none;border-radius:16px;background:none;color:var(--dust);font:600 13px/1.12 Jost,sans-serif}
+.v2 .vdock button[aria-current]{background:var(--latte);color:var(--pl)}
+.v2.v-filled .vdock button:last-child{background:var(--pl);color:white}
+.v2.v-filled .vdock button:last-child svg{display:none}
+.v2 .vdock small{font-size:13px;color:#ffe5c3}
+.v2 .vd-count{position:absolute;top:-5px;right:2px;min-width:22px;padding:4px;background:#ffe5c3;color:var(--pl);border-radius:20px;font-size:12px}
+@media(max-width:360px){.v2 .vdock button{font-size:12px}.v2 .vtitle{font-size:22px}.v2 #catNav button{padding-inline:13px}}
+
+.v2 .bar .vrepeat,.v2 #cartSheet #toCheckout{min-width:0;max-width:none;gap:6px;padding-inline:12px}
 .v2 #cartSheet #cartBody{min-width:0}
 .v2 #cartSheet .crow{grid-template-columns:minmax(0,22%) minmax(0,1fr) auto}
 .v2 #cartSheet .cp2{min-width:0;white-space:normal}
