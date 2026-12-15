@@ -78,6 +78,9 @@ function mostrarSugestoesEP(){
   return /^img\/p\/(iced-latte|iced-latte-de-caramelo|frappe-classico|cafe-instantaneo-gelado)\.webp$/.test(url)?url.replace(".webp","-hd.webp"):url;
  };
  window.nomeComCopo=(n,texto=n)=>n==="Latte Espanhol"?texto+" · 650 ml":texto;
+ for(const el of document.querySelectorAll('[aria-label*="22 oz"],[alt*="22 oz"]')){
+  for(const attr of ["aria-label","alt"])if(el.hasAttribute(attr))el.setAttribute(attr,el.getAttribute(attr).replace("22 oz","650 ml"));
+ }
  for(const card of document.querySelectorAll(".pc[data-k]")){
   const src=fotoProd(card.dataset.k),im=card.querySelector(".pc-foto img");
   if(im&&src.endsWith("-hd.webp"))im.src=src;
