@@ -260,12 +260,13 @@ function init(){
    }
    if(i.n==='Latte Espanhol'){
     make('b','',picture,'650 ml');id('optName').textContent=td(i.n).replace(' · 650 ml','');
-    id('optDesc').textContent=td(i.d)+' · '+td('Tamanho único')+' 650 ml';
+    if(LANG!=='pt')id('optDesc').textContent=td(i.d)+' · '+td('Tamanho único')+' 650 ml';
    }
    qtyName.textContent=label('qty');minus.setAttribute('aria-label','−1');plus.setAttribute('aria-label','+1');
    all('#mkC .chip').forEach((b,k)=>{
+     k=Number(b.dataset.epIndice??k);
      if(b.disabled||!LEITES[k])return;
-     const [name,cost]=LEITES[k];b.textContent=td(name);
+     const [name,cost]=LEITES[k];b.textContent=LANG==='pt'&&name==='Normal'?'Leite tradicional':td(name);
      make('small','',b,cost?'+'+cost+' ECV':label('free'));
    });
    const can=q('#optBody button[onclick^="tglCom"]');
@@ -278,9 +279,9 @@ function init(){
    pick(f.ci,f.ii);editing=x;units=x.q;fromCart=true;
    const m=x.meta||{};
    if(m.size==='G')all('#szC button')[1]?.click();
-   if(m.milk)all('#mkC button')[LEITES.findIndex(a=>a[0]===m.milk)]?.click();
+   if(m.milk)all('#mkC button').find((b,j)=>!b.disabled&&LEITES[b.dataset.epIndice??j]?.[0]===m.milk)?.click();
    all('#optBody button[onclick^="tglCom"]').forEach((b,j)=>{if(m.com?.includes(f.item.com[j]))b.click()});
-   all('#optBody button[onclick^="tglEx"]').forEach((b,j)=>{if(m.extras?.includes(f.cat.extras[j][0]))b.click()});
+   all('#optBody button[onclick^="tglEx"]').forEach((b,j)=>{if(m.extras?.includes(f.cat.extras[b.dataset.epIndice??j][0]))b.click()});
    updateOpt();
  }
  function bagView(){
@@ -292,7 +293,7 @@ function init(){
     const x=cart[j], f=findMenuItem(x.name),src=fotoProd(x.name);
     if(src){const im=make('img','vthumb',line);im.alt='';im.src=src}
     if(!f)return;
-    if(x.meta?.milk==='Normal')make('small','',q('.cinfo',line),t('leite')+' '+td('Normal'));
+    if(x.meta?.milk==='Normal')make('small','',q('.cinfo',line),LANG==='pt'?'Leite tradicional':t('leite')+' '+td('Normal'));
     if(!f.item.top&&!temMolho(f.item)&&!f.item.sem&&!x.meta?.combo&&(f.item.g||f.cat.milk||f.item.com||f.cat.extras))
      btn(line,'vedit',label('edit'),()=>editLine(x,f));
    });

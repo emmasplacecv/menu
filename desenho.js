@@ -12,7 +12,7 @@ window.EP_DESENHO="novo";
  css.rel="stylesheet";css.href="menu-v2.css?v=4";
  document.head.append(css);
  const js=document.createElement("script");
- js.src="menu-v2.js?v=5"; js.async=false;
+ js.src="menu-v2.js?v=6"; js.async=false;
  document.head.append(js);
 })();
 /* Complementos do menu, também disponíveis no computador. */
@@ -93,10 +93,77 @@ function mostrarSugestoesEP(){
   const h=card.querySelector(".pc-n");
   if(h&&card.dataset.k==="Latte Espanhol")h.textContent=td(card.dataset.k);
  }
+ // Mover os próprios controlos mantém as ações, a seleção e a ordem de leitura.
+ function disponiveisPrimeiro(grupo,indisponivel){
+  if(!grupo)return;
+  const itens=Array.from(grupo.children);
+  const fim=itens.filter(indisponivel);
+  if(fim.some((el,j)=>el!==itens[itens.length-fim.length+j]))grupo.append(...fim);
+ }
+ function ordenarProdutos(){
+  document.querySelectorAll('#menuCards .cat2 .shelf').forEach(grupo=>{
+   disponiveisPrimeiro(grupo,el=>el.classList.contains('blk'));
+  });
+  disponiveisPrimeiro(document.getElementById('bestGrid'),el=>el.classList.contains('blocked'));
+  disponiveisPrimeiro(document.getElementById('combos'),el=>el.classList.contains('off'));
+ }
+ const construir=window.build;
+ if(typeof construir==='function'){
+  window.build=function(){const r=construir.apply(this,arguments);ordenarProdutos();return r};
+  ordenarProdutos();
+ }
+ const descricoesPT={
+  'Latte Espanhol':'Espresso, leite e a doçura do leite condensado, com gelo.',
+  'Iced Latte':'Espresso e leite sobre gelo. Suave e refrescante.',
+  'Iced Latte de Caramelo':'Espresso e leite sobre gelo, com um toque de caramelo.',
+  'Café Instantâneo Gelado':'Café instantâneo servido bem frio, com gelo.',
+  'Frappé de Caramelo':'Café gelado e cremoso, com um toque de caramelo.',
+  'Frappé de Chocolate':'Café e chocolate num frappé cremoso e gelado.',
+  'Frappé Clássico':'Café batido com gelo até ficar cremoso.',
+  'Iced Mocha':'Café, leite e chocolate numa bebida bem gelada.',
+  'Iced Matcha Latte':'O sabor delicado do matcha com leite e gelo.',
+  'Matcha Crème Frappuccino':'Matcha batido com gelo, de textura cremosa.',
+  'Matcha de Maracujá Gasoso':'Matcha e maracujá fresco com gás e gelo. Sem leite.',
+  'Latte Clássico':'Uma meia de leite suave, com café e leite quente.',
+  'Latte de Caramelo':'Café e leite quente com um toque de caramelo.',
+  'Cappuccino':'Espresso e leite quente com uma camada de espuma.',
+  'Mocha':'Café, leite quente e a doçura do chocolate.',
+  'Espresso':'Um café curto e intenso.',
+  'Espresso Duplo':'Duas doses de espresso numa só chávena.',
+  'Americano':'Espresso com água quente, para um café mais longo.',
+  'Merenda Mista':'Merenda recheada com fiambre e queijo.',
+  'Merenda de Chouriço':'O sabor do chouriço combinado com queijo.',
+  'Pão Recheado de Frango':'Frango com rúcula, queijo e tomate.',
+  'Pão Recheado de Atum':'Atum com queijo e tomate.',
+  'Pão Recheado Caprese':'Queijo, tomate e um toque de pesto.',
+  'Salada Fria de Frango':'Frango com massa espiral, legumes e molho leve.',
+  'Salada Fria de Atum':'Atum com massa espiral, legumes e molho leve.',
+  'Sopa do Dia':'Pergunta-nos qual é a sopa de hoje.'
+ };
+ function prepararOpcoes(item){
+  const leite=document.getElementById('mkC');
+  if(LANG==='pt'&&leite){
+   leite.previousElementSibling.textContent='Escolhe o teu leite';
+   const normal=leite.querySelector('button');
+   if(normal)normal.firstChild.textContent='Leite tradicional';
+  }
+  document.querySelectorAll('#optBody .chips,#optBody .optsem,#optBody .opttop').forEach(grupo=>{
+   Array.from(grupo.children).forEach((b,j)=>{b.dataset.epIndice=String(j)});
+   disponiveisPrimeiro(grupo,b=>b.disabled||b.classList.contains('esg'));
+  });
+  if(LANG!=='pt'||!item)return;
+  const d=document.getElementById('optDesc');
+  if(item.n==='Açaí'){
+   d.textContent='Açaí cremoso com fruta e toppings à tua escolha. '+t('acaiSub');
+  }else if(descricoesPT[item.n]){
+   d.textContent=descricoesPT[item.n]+(item.n==='Latte Espanhol'?' · Tamanho único 650 ml':'');
+  }
+ }
  const escolher=window.pick,adicionar=window.addToCart,mostrar=window.renderCart;
  window.pick=function(ci,ii){
   const r=escolher.apply(this,arguments);
   const grupo=document.getElementById("szC"),cat=MENU[ci],item=cat?.items[ii];
+  prepararOpcoes(item);
   if(grupo && item?.g>0 && item.p>0){
    const volumes=["c_frias","c_matcha"].includes(cat.tk)?[473,650]:null;
    const vantagem=volumes && item.g*volumes[0]<item.p*volumes[1];
