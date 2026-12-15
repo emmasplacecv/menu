@@ -32,16 +32,17 @@ async function preencher(page) {
   /* sem responder não avança */
   await page.tap("#seguir");
   assert.ok(await page.locator(".q.falta").count() >= 4);
-  await t("idade", "22"); await t("disp", "total"); await t("cedo", "vezes"); await t("horario", "parcial"); await t("inicio", "s2"); await t("carta", "nao");
+  await page.fill('input[data-q="nome"]', "  Ana  Lopes ");
+  await t("idade", "22"); await t("dias","seg"); await t("dias","sab"); await t("periodos","ab"); await t("periodos","ta"); await t("cedo", "vezes"); await t("horario", "parcial"); await t("inicio", "s2");
   await t("legal", "sim"); await page.tap("#seguir");
-  /* pontualidade (com a rasteira) */
+  assert.match(await page.locator(".sub").textContent(), /Olá, Ana!/);
   assert.match(await page.locator(".cab h2").textContent(), /Local e pontualidade/);
-  assert.match(await page.locator("#q-nunca .citacao").textContent(), /Nunca na vida cheguei atrasado/);
+  assert.equal(await page.locator("#q-nunca").count(),0);
   await page.selectOption('select[data-q="zona"]', "Palmarejo");
   assert.match(await page.locator("#q-local .q-t").textContent(), /Plateau.*Palmarejo.*Quebra Canela/);
   await t("local", "prefiro"); await t("transp", "taxi");
   assert.equal(await page.locator('[data-q="atrasos"]').count(), 0, "atrasos é da 2.ª fase");
-  await t("s9", "b"); await t("nunca", "parte"); await page.tap("#seguir");
+  await t("s9", "b"); await t("carta", "nao"); await page.tap("#seguir");
   await t("situacao", "estudante");
   assert.match(await page.locator("#q-exp .q-t").textContent(), /experiência profissional/); assert.equal(await page.locator('.op[data-q="exp"]').count(), 6); assert.match(await page.locator('.op[data-q="exp"][data-v="outra"]').textContent(), /sem atendimento ao público/);
   await t("exp", "rest");
@@ -49,7 +50,7 @@ async function preencher(page) {
   /* salário só do horário escolhido (parcial) */
   assert.equal(await page.locator('[data-q="salCompleto"]').count(), 0); assert.equal(await page.locator('.op[data-q="salParcial"]').count(), 5, "5 intervalos");
   assert.doesNotMatch(await page.locator("#corpo").innerText(), /contactamos|falamos contigo/, "não se promete resposta a todos");
-  await page.fill('input[data-q="nome"]', "Ana Lopes"); await page.fill('input[data-q="tel"]', "981 23 45");
+  assert.match(await page.locator(".resumoNome").textContent(), /Ana Lopes/); await page.fill('input[data-q="tel"]', "981 23 45");
   await t("salParcial", "17");
   /* sem consentimento não envia */
   await page.tap("#seguir"); assert.equal(await page.locator("#q-aceito.falta").count(), 1);
@@ -57,19 +58,16 @@ async function preencher(page) {
   await page.tap("#seguir"); await page.waitForTimeout(500);
 }
 
-test("formulário: 20 perguntas (1.ª fase), letras do site, validação, música no «Começar» e envio ao servidor", async () => {
+test("formulário: disponibilidade múltipla, letras do site, validação, som opcional e envio ao servidor", async () => {
   const amb = await abrir({ contexto: TEL });
   try {
     const s = await servidorCand(amb);
     const page = await amb.context.newPage(); const erros = []; page.on("pageerror", e => erros.push(String(e)));
     await page.goto(amb.base + "/candidaturas/?de=instagram"); await page.waitForTimeout(300);
-    const n = h => page.evaluate(h => PASSOS.reduce((a, p) => a + (p.qs || []).filter(q => q.tipo !== "aceito" && (!q.se || q.se({ horario: h }))).length, 0), h);
-    assert.equal(await n("completo"), 20); assert.equal(await n("parcial"), 20);
     assert.equal(await page.evaluate(() => PASSOS.length - 1), 4);
     const capa = await page.locator("#corpo").innerText();
-    assert.match(capa, /1\.ª fase:.*20 perguntas/); assert.match(capa, /actualmente no Plateau; no futuro poderá ser em Palmarejo ou Quebra Canela/); assert.match(capa, /recebe um convite por WhatsApp/); assert.match(capa, /2\.ª fase:.*entrevista presencial/); assert.match(capa, /contrato de trabalho/);
-    assert.doesNotMatch(capa, /domingo de folga|segunda a sábado/i, "o horário não está definido e vai haver domingos");
-    assert.match(capa, /incluindo sábados e domingos/);
+    assert.match(capa, /Salário acima da média do mercado/); assert.match(capa,/Tempo inteiro ou parcial/);
+    assert.match(capa,/contrato de trabalho/i); assert.match(capa,/entrevista presencial/); assert.doesNotMatch(capa,/Disponibilidade total/);
     /* letras guardadas no site (o ambiente de teste bloqueia tudo o que é de fora) */
     assert.equal(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('16px "Inter"') && document.fonts.check('30px "DM Serif Display"'); }), true);
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".heroi-t h1")).fontFamily.startsWith('"DM Serif Display"')), true);
@@ -81,8 +79,8 @@ test("formulário: 20 perguntas (1.ª fase), letras do site, validação, músic
     const c = s.recebidas[0];
     assert.equal(c.de, "instagram"); assert.equal(c.r.tel, "981 23 45"); assert.equal(c.r.aceito, true);
     assert.equal(c.r._ord, undefined); assert.equal(c.r.salParcial, "17"); assert.equal(c.r.salCompleto, undefined);
-    assert.equal(c.r.disp, "total"); assert.equal(c.r.cedo, "vezes"); assert.equal(c.r.nunca, "parte"); assert.equal(c.r.s9, "b"); assert.equal(c.r.exp, "rest"); assert.equal(c.r.local, "prefiro"); assert.equal(c.r.transp, "taxi"); assert.equal(c.r.inicio, "s2"); assert.equal(c.r.atrasos, undefined);
-    assert.equal(Object.keys(c.r).filter(k => !["_ord", "aceito"].includes(k)).length, 20, "20 respostas enviadas");
+    assert.deepEqual(c.r.dias,["seg","sab"]); assert.deepEqual(c.r.periodos,["ab","ta"]); assert.equal(c.r.nome,"Ana Lopes"); assert.equal(c.r.cedo, "vezes"); assert.equal(c.r.nunca, undefined); assert.equal(c.r.s9, "b"); assert.equal(c.r.exp, "rest"); assert.equal(c.r.local, "prefiro"); assert.equal(c.r.transp, "taxi"); assert.equal(c.r.inicio, "s2"); assert.equal(c.r.atrasos, undefined);
+    assert.equal(await page.evaluate(()=>document.querySelector("#musica").paused),true);
     assert.equal(await page.evaluate(() => localStorage.getItem("ep_cand_rascunho_f1")), null);
     assert.deepEqual(erros, []);
   } finally { await amb.fechar(); }
@@ -116,7 +114,7 @@ test("Gestão: top 20, eliminadas à parte, filtros, ficha e apagar", async () =
   const amb = await abrir({ contexto: TEL });
   try {
     const lista = [];
-    for (let k = 0; k < 25; k++) lista.push({ id: String(9000000 + k), n: "Candidato " + k, p: 40 + k, s: 10, t: 1000 + k, i: "22", h: k % 2 ? "parcial" : "completo", st: "estudante", ca: k % 3 ? "b" : "nao", z: "Fazenda", sc: "22", sp: "17", a: 0, e: "",
+    for (let k = 0; k < 25; k++) lista.push({ id: String(9000000 + k), n: "Candidato " + k, dias:k===24?["seg"]:undefined, per:k===24?["ab"]:undefined, p: 40 + k, s: 10, t: 1000 + k, i: "22", h: k % 2 ? "parcial" : "completo", st: "estudante", ca: k % 3 ? "b" : "nao", z: "Fazenda", sc: "22", sp: "17", a: 0, e: "",
       d: k % 4 ? "total" : "manha", cd: k % 5 ? "sim" : "nao", in: "ja", pu: 7, pm: 12 });
     lista.push({ id: "9100000", n: "Eliminado", p: 99, s: 24, t: 1, i: "m18", h: "completo", st: "outra", ca: "b", e: "Menos de 18 anos", a: 0 });
     const s = await servidorCand(amb, { lista });
@@ -131,6 +129,8 @@ test("Gestão: top 20, eliminadas à parte, filtros, ficha e apagar", async () =
     assert.equal(await page.locator("#canElimT").textContent(), "Eliminadas (1)");
     assert.equal(await page.locator("#nCan").textContent(), "25");
     await page.click("#canMais"); assert.equal((await nomes()).length, 25);
+    await page.selectOption("#canDia","seg"); await page.selectOption("#canPer","ab"); assert.deepEqual(await nomes(),["Candidato 24"]);
+    await page.selectOption("#canDia",""); await page.selectOption("#canPer","");
     await page.selectOption("#canH", "parcial"); l = await nomes(); assert.equal(l.length, 12);
     await page.selectOption("#canH", ""); await page.selectOption("#canC", "nao"); l = await nomes(); assert.equal(l.length, 9);
     await page.selectOption("#canC", ""); await page.selectOption("#canD", "total"); assert.equal((await nomes()).length, 18);
@@ -159,7 +159,7 @@ test("Gestão: top 20, eliminadas à parte, filtros, ficha e apagar", async () =
     const [dl] = await Promise.all([page.waitForEvent("download"), page.evaluate(() => canExcel())]);
     const csv = require("fs").readFileSync(await dl.path(), "utf8");
     assert.match(dl.suggestedFilename(), /^candidaturas-barista-\d{4}-\d{2}-\d{2}\.csv$/);
-    assert.match(csv, /^\ufeffPosição;Nome;Telemóvel;Pontos/); assert.match(csv, /;Disponibilidade;Entrar às 06:30;Pode começar;Como chega às 06:30;Local \(Plateau\/Palmarejo\/Quebra Canela\);Pontos de pontualidade;/); assert.match(csv, /Candidato 24;\+238 9000024;64;/); assert.match(csv, /Entrevista marcada;Sexta às 10h/);
+    assert.match(csv, /^\ufeffPosição;Nome;Telemóvel;Pontos/); assert.match(csv, /;Disponibilidade;Dias;Períodos;Entrar às 06:30;Pode começar;Transporte;Local \(Plateau\/Palmarejo\/Quebra Canela\);Pontos de pontualidade;/); assert.match(csv, /Candidato 24;\+238 9000024;64;/); assert.match(csv, /Entrevista marcada;Sexta às 10h/);
     assert.equal(csv.trim().split("\r\n").length, 27);
     await page.evaluate(() => canApagar("9000024")); await page.waitForTimeout(300);
     assert.deepEqual(s.apagadas, ["9000024"]); assert.equal((await nomes())[0], "Candidato 22");
