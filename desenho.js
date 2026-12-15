@@ -105,3 +105,11 @@ function mostrarSugestoesEP(){
   return r;
  };
 },{once:true});
+// Imagem de açaí atualizada em Mais pedidos, incluindo clientes com a versão anterior em cache.
+document.addEventListener("DOMContentLoaded",function(){
+ if(typeof BESTSELLERS==="undefined")return;
+ const acai=BESTSELLERS.find(p=>p.img==="img/prod-acai.webp");
+ if(!acai)return;
+ acai.img="img/prod-acai.webp?v=edf89b1";
+ for(const foto of document.querySelectorAll('#mais-pedidos img[src="img/prod-acai.webp"]'))foto.src=acai.img;
+},{once:true});
