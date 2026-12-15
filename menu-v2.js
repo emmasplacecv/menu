@@ -138,7 +138,7 @@ function init(){
    if(key==='c_matcha')b.textContent='Matcha';
    ordered.push(b);
   }
-  for(const sec of all('#menuCards .cat2,#mais-pedidos,#cat-embreve,#cat-combos',menu)){
+  for(const sec of all('#menuCards .cat2,#cat-embreve,#cat-combos',menu)){
    const b=byTarget.get(sec.id);if(b&&!ordered.includes(b))ordered.push(b);
   }
   for(const b of links)if(!ordered.includes(b))ordered.push(b);
@@ -366,8 +366,10 @@ function init(){
  }
  after('desenharTopoPg',state);
  B.classList.add('v2');
- // A capa original conserva a posição antes do menu.
- id('menuCards').after(id('mais-pedidos'),id('emBreveBox'));
+ // O destaque fica fora das categorias, diretamente abaixo da capa.
+ id('inicio').after(id('mais-pedidos'));
+ id('menuCards').after(id('emBreveBox'));
+ desenharNav();
  grid();times();espiarNav(true);
 }
 if(document.readyState==='complete')init();

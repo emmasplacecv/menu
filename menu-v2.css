@@ -36,7 +36,7 @@ body.v2{--paper:#fcf8f1;--pl:#41213b;--edge:#e7daca;--dust:#735f50;--latte:#f2e9
 .v2 #catNav button:focus-visible{outline-offset:-3px}
 .v2 #menu #cat-embreve{scroll-margin-top:140px}
 .v2 #menuCards{display:contents}
-.v2 #menu :is(.cat2,#novidades,#mais-pedidos,#emBreveBox,#cat-combos,.fotos-nota){order:8;scroll-margin-top:140px}
+.v2 #menu :is(.cat2,#novidades,#emBreveBox,#cat-combos,.fotos-nota){order:8;scroll-margin-top:140px}
 .v2 #menu .fotos-nota{order:12}
 .v2 #menu .cat2{margin:0 0 26px}
 .v2 #menu .cat2-h{display:block;margin:0 0 10px}
@@ -165,3 +165,16 @@ body.v2.v-again{padding-bottom:calc(164px + env(safe-area-inset-bottom))}
 .v2 #cartSheet .cp2{min-width:0;white-space:normal}
 .v2 #cartSheet .vextra{grid-template-columns:repeat(2,minmax(0,1fr))}
 .v2 #cartSheet .vextra button{min-width:0;overflow-wrap:anywhere}
+
+.v2 #mais-pedidos{margin:16px 0 8px;scroll-margin-top:76px}
+.v2 #mais-pedidos .section-heading{margin:0 0 9px;text-align:left;max-width:none}
+.v2 #mais-pedidos .section-heading h2{margin:0;font:700 22px/1.25 'Playfair Display',serif;letter-spacing:-.4px}
+.v2 #mais-pedidos .section-heading h2:after,.v2 #mais-pedidos .section-heading p,.v2 #mais-pedidos .best-logo{display:none}
+.v2 #bestGrid{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:clamp(146px,41vw,202px);gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;padding:3px 1px 10px}
+.v2 #bestGrid::-webkit-scrollbar{display:none}
+.v2 #bestGrid .best-card{display:flex;flex-direction:column;scroll-snap-align:start;margin:0;border:1px solid var(--edge);border-radius:17px;box-shadow:none;background:white;overflow:hidden}
+.v2 #bestGrid .best-info{margin-top:auto;grid-template-columns:minmax(0,1fr) 36px;gap:4px;padding:9px}
+.v2 #bestGrid .best-name{font-size:13px;min-height:32px;overflow-wrap:anywhere}
+.v2 #bestGrid .best-price{font-size:13px;color:var(--pl);margin-top:3px}
+.v2 #bestGrid .best-add{width:36px;height:36px;font-size:21px}
+.v2 #bestGrid .best-add:enabled{background:var(--pl)}
