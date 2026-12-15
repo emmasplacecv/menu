@@ -464,9 +464,9 @@ body{padding-bottom:76px;}
 
   <div id="abaStk" style="display:none">
     <div class="aviso">
-      Quantidades que tem <b>hoje</b> de cada produto (comidas, açaí, água de coco). Cada venda dá baixa sozinha.
+      Quantidades <b>disponíveis</b> de cada produto (comidas, açaí, água de coco). Cada venda dá baixa sozinha.
       Quando chega a <b>0</b>, o produto aparece esgotado no site automaticamente.
-      <br><br>Deixe em branco o que não quer controlar. Amanhã recomeça do zero.
+      <br><br>Deixe em branco o que não quer controlar. <span id="notaStockEP"></span>
     </div>
     <div id="stockEdit"></div>
   </div>
@@ -538,7 +538,7 @@ body{padding-bottom:76px;}
     <div id="lista"></div>
     <div class="exsep">Extras — toppings, fruta, leites, xaropes</div>
     <div class="exnota">Em <b>ACABOU</b>, o extra fica bloqueado no site e nas Vendas e ninguém o pode escolher.
-      Volta sozinho ao <b>TEM</b> à meia-noite, como os produtos. A cozinha marca os mesmos extras no separador Stock.</div>
+      Volta sozinho ao <b>TEM</b> à meia-noite. A cozinha marca os mesmos extras no separador Stock.</div>
     <div id="listaEx"></div>
   </div>
 </div>
@@ -766,6 +766,7 @@ async function carregarStock(){
   try{
     const r = await fetch(PROMO_API+"/stock-dia");
     const d = await r.json();
+    $("notaStockEP").textContent=d.continuo?"As quantidades mantêm-se até serem alteradas.":"Stock diário.";
     stock = chavesAtuais(d.itens || {});
   }catch(e){ stock = {}; }
   stockSujo = false; stockMudados.clear();
@@ -831,7 +832,7 @@ async function gravarStock(){
     }
     if(erro){ alert(erro); return; }
     await carregarStock();
-    alert("Stock do dia guardado.");
+    alert("Stock guardado.");
   }catch(e){ alert("Não foi possível guardar."); }
 }
 

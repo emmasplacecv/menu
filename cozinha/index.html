@@ -271,7 +271,7 @@ h1{font-family:'Playfair Display',serif;font-size:24px;letter-spacing:-.2px;}
 
   <div id="secStk" style="display:none">
     <div class="avisoStk">
-      Escreva a <b>quantidade de hoje</b> no quadrado de cada produto e toque em <b>OK</b>.
+      Escreva a <b>quantidade disponível</b> no quadrado de cada produto e toque em <b>OK</b>.
       Cada venda — site, telemóvel e tablet — desconta sozinha. Em <b>0</b>, o produto fica
       <b>indisponível em todo o lado</b> (site, Vendas e aqui).
     </div>
@@ -280,12 +280,16 @@ h1{font-family:'Playfair Display',serif;font-size:24px;letter-spacing:-.2px;}
       <input class="fld" id="fBuscaStk" placeholder="Pesquisar produto…" oninput="pesquisarStk(this.value)">
       <button onclick="limparBuscaStk()" aria-label="Limpar pesquisa">×</button>
     </div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0">
+      <span id="estadoContinuo" role="status" style="flex:1;min-width:165px;font-size:14px"></span>
+      <button id="stockZero" type="button" disabled onclick="zerarStockEP()" style="padding:12px 16px;border-radius:12px;border:1px solid #a82d33;color:#96272d;background:#fff;font-weight:600;cursor:pointer">Pôr stock a zero</button>
+    </div>
     <div id="stockLista"></div>
     <div class="exsep">Extras — só TEM / ACABOU</div>
     <div class="avisoStk">
       Toppings, fruta, leites, xaropes e extras dos sumos. Em <b>ACABOU</b>, o extra fica
       <b>bloqueado no site e nas Vendas</b> e ninguém o pode escolher. Volta sozinho ao
-      <b>TEM</b> à meia-noite, como os produtos.
+      <b>TEM</b> à meia-noite. As quantidades são independentes.
     </div>
     <div id="extrasLista"></div>
   </div>
@@ -824,15 +828,42 @@ function verSeccao(q){
   if(!p) carregarStock();
 }
 
+let aZerarEP=false, leituraEP=0;
+async function zerarStockEP(){
+ const btn=document.getElementById("stockZero");
+ if(btn.disabled||aZerarEP||!KEY)return;
+ if(_aEditar){alert("Guarde a quantidade antes de continuar.");return}
+ aZerarEP=true;btn.disabled=true;leituraEP++;
+ try{
+  const r=await fetch(PROMO_API+"/stock-dia",{cache:"no-store"});
+  const d=await r.json();
+  if(!r.ok||!d.continuo||!d.itens)throw Error("Não foi possível confirmar o stock.");
+  const ativos=Object.values(d.itens).filter(q=>q>0);
+  if(!ativos.length){alert("Não há quantidades positivas.");return}
+  if(!confirm("Pôr a zero "+ativos.reduce((a,b)=>a+b,0)+" unidades em "+ativos.length+" produtos?\n\nTodos os produtos com quantidade definida ficarão indisponíveis até repor stock. Os produtos sem quantidade definida mantêm-se. A pesquisa não limita esta ação."))return;
+  const res=await fetch(PROMO_API+"/stock-zero",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:KEY,confirmar:"ZERAR_CONTROLADOS",itens:d.itens})});
+  const dados=await res.json();
+  if(!res.ok||!dados.ok||!dados.continuo||!dados.itens||Object.values(dados.itens).some(q=>q!==0))throw Error(dados.erro||"Operação não confirmada.");
+  stock=chavesAtuais(dados.itens);desenharStock();
+  document.getElementById("estadoContinuo").textContent="Stock a zero. Introduza as novas quantidades quando disponíveis.";
+ }catch(e){alert(e.message||"Verifique a ligação e o stock antes de tentar novamente.")}
+ finally{aZerarEP=false;btn.disabled=false}
+}
 async function carregarStock(){
+  if(aZerarEP)return;
+  const seq=++leituraEP;
   await aplicarMenuStk();
   if(_aEditar) return;
   try{
     const [r1, r2] = await Promise.all([
-      fetch(PROMO_API + "/stock-dia").then(r => r.json()).catch(() => ({})),
+      fetch(PROMO_API + "/stock-dia",{cache:"no-store"}).then(r => r.json()).catch(() => ({})),
       fetch(PROMO_API + "/soldout").then(r => r.json()).catch(() => ({}))
     ]);
-    stock = chavesAtuais(r1.itens || {});
+    if(seq!==leituraEP||aZerarEP||_aEditar)return;
+    document.getElementById("stockZero").disabled=!r1.continuo||!r1.itens;
+    document.getElementById("estadoContinuo").textContent=!r1.itens?"Sem ligação ao stock.":r1.continuo?"As quantidades passam para o dia seguinte.":"Stock diário. A reposição manual aguarda atualização do servidor.";
+    if(!r1.itens)return;
+    stock = chavesAtuais(r1.itens);
     fora  = (r2.itens || []).map(nomeAtual);
   }catch(e){}
   desenharStock();
@@ -967,6 +998,7 @@ async function alternarExtra(tipo, nome){
    faz a diferença com uma correcção (stock-baixa); para começar/deixar de controlar, avisa. */
 let _aEditar = false;
 async function definirQtd(ci, ii, v){
+  if(aZerarEP)return;
   const nome = MENU_STK[ci][1][ii].n;
   const s = String(v).trim();
   if(s !== "" && !/^\d{1,3}$/.test(s)){ alert("Escreva um número (0, 1, 2 …) ou deixe vazio para não controlar."); desenharStock(); return; }
@@ -1041,6 +1073,7 @@ setInterval(() => {
 
 /* Vendeu um: baixa imediata no ecrã, confirmação no servidor a seguir */
 async function baixar(ci, ii){
+  if(aZerarEP)return;
   const nome = MENU_STK[ci][1][ii].n;
   if(stock[nome] === undefined || stock[nome] <= 0) return;
   stock[nome] = stock[nome] - 1;      // resposta imediata para quem está a servir

@@ -163,8 +163,8 @@ function init(){
     }
     if(cold&&item.n==='Latte Espanhol'){
       if(!card.classList.contains('blk'))card.style.order='-1';
-      q('.pc-n',card).textContent=td(item.n).replace(' · 22 oz','');
-      q('.pc-d',card).textContent='22 oz · '+td('Canela')+' '+t('gratis');
+      q('.pc-n',card).textContent=td(item.n).replace(' · 650 ml','');
+      q('.pc-d',card).textContent='650 ml · '+td('Canela')+' '+t('gratis');
     }
    }
   });
@@ -259,8 +259,8 @@ function init(){
     im.src=details[src]||src;
    }
    if(i.n==='Latte Espanhol'){
-    make('b','',picture,'22 oz');id('optName').textContent=td(i.n).replace(' · 22 oz','');
-    id('optDesc').textContent=td(i.d)+' · '+td('Tamanho único')+' 22 oz';
+    make('b','',picture,'650 ml');id('optName').textContent=td(i.n).replace(' · 650 ml','');
+    id('optDesc').textContent=td(i.d)+' · '+td('Tamanho único')+' 650 ml';
    }
    qtyName.textContent=label('qty');minus.setAttribute('aria-label','−1');plus.setAttribute('aria-label','+1');
    all('#mkC .chip').forEach((b,k)=>{
@@ -296,17 +296,6 @@ function init(){
     if(!f.item.top&&!temMolho(f.item)&&!f.item.sem&&!x.meta?.combo&&(f.item.g||f.cat.milk||f.item.com||f.cat.extras))
      btn(line,'vedit',label('edit'),()=>editLine(x,f));
    });
-   const extras=['Donut de Chocolate','Muffin de Laranja','Donut de Doce de Leite','Muffin de Chocolate'].map(findMenuItem)
-    .filter(f=>f&&!lojaFechada&&!esgotados.includes(f.item.n)&&!(mode==='entrega'&&f.item.nd)&&!cart.some(x=>x.name===f.item.n)).slice(0,2);
-   if(extras.length&&cart.some(x=>findMenuItem(x.name)?.cat?.tk?.match(/^c_(frias|quentes|matcha|sumos|shakes)$/))){
-    const aside=make('section','vextra');q('.tot',body)?.before(aside);
-    make('h4','',aside,label('extra'));
-    for(const {item} of extras){
-     const b=btn(aside,'','',()=>{abrirProduto(item.n);fromCart=true});
-     const im=make('img','',b);im.src=fotoProd(item.n);im.alt='';
-     make('b','',b,td(item.n));make('span','',b,item.p+' ECV');make('i','',b,'+');
-    }
-   }
    const go=id('toCheckout');go.textContent=mode==='recolha'?tr('Escolher recolha','Choose pickup','Choisir le retrait','Abholung wählen','Afhalen kiezen'):t('continuar');
    make('b','',go,total()+' ECV');
    if(LANG==='pt'&&mode==='recolha'&&!descOnline()&&!descPromoBruto()&&!temAcai()&&!descCamp()){
@@ -316,6 +305,7 @@ function init(){
    }
  }
  after('renderCart',bagView);
+ id('cartBody').addEventListener('click',e=>{if(e.target.closest('.ep-fila button'))fromCart=true});
  const continueBtn=q('button.gs',bag);id('cartBody').before(continueBtn);
  // O seletor original conserva a data e todos os horários. Atalhos apenas para horas válidas.
  const slots=id('fSlot'),picks=make('div','vpicks');slots.before(picks);
