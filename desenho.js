@@ -27,7 +27,13 @@ document.addEventListener("DOMContentLoaded",function(){
 .ep-fila b,.ep-fila span{padding:0 4px}
 .ep-fila span{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:13px;font-weight:600;color:#41213b}
 .ep-fila span:after{content:'+';display:grid;place-items:center;border-radius:50%;background:#41213b;color:white;width:31px;height:31px;font-size:20px}
-#szC .chip small{display:block;font:500 13px/1.3 Jost,sans-serif;margin-top:3px}`;
+#optSheet #szC.ep-sizes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%}
+#optSheet #szC.ep-value{padding-top:8px}
+#optSheet #szC.ep-sizes .chip{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 4px 9px;border-radius:14px;min-width:0;line-height:1.2;font-size:16px;font-weight:600}
+#optSheet #szC.ep-sizes .chip.sel{background:#f5eaf2;border-color:#41213b;color:#41213b}
+#optSheet #szC.ep-sizes small{font:400 14px/1.2 Jost,sans-serif;color:#725b50}
+#optSheet #szC.ep-sizes strong{font-size:17px;font-weight:700;color:#41213b;margin-top:2px}
+#optSheet #szC.ep-sizes em{position:absolute;top:-10px;background:#f9e7c7;color:#583411;padding:3px 10px;border-radius:20px;font:600 12px/1.2 Jost,sans-serif;white-space:nowrap}`;
  document.head.append(estilo);
 let ultimoProdutoEP='';
 function sugestoesEP(){
@@ -90,11 +96,28 @@ function mostrarSugestoesEP(){
  const escolher=window.pick,adicionar=window.addToCart,mostrar=window.renderCart;
  window.pick=function(ci,ii){
   const r=escolher.apply(this,arguments);
-  if(["c_frias","c_matcha"].includes(MENU[ci]?.tk)){
-   document.querySelectorAll("#szC button").forEach((b,j)=>{
-    if(j>1||b.querySelector("small"))return;
-    const m=document.createElement("small");m.textContent=j?"650 ml":"473 ml";b.append(m);
+  const grupo=document.getElementById("szC"),cat=MENU[ci],item=cat?.items[ii];
+  if(grupo && item?.g>0 && item.p>0){
+   const volumes=["c_frias","c_matcha"].includes(cat.tk)?[473,650]:null;
+   const vantagem=volumes && item.g*volumes[0]<item.p*volumes[1];
+   grupo.classList.add("ep-sizes");
+   if(vantagem)grupo.classList.add("ep-value");
+   const botoes=grupo.querySelectorAll("button");
+   const marcar=()=>botoes.forEach(b=>b.setAttribute("aria-pressed",String(b.classList.contains("sel"))));
+   botoes.forEach((b,j)=>{
+    b.textContent=t(j?"grande":"medio");
+    if(volumes){
+     const m=document.createElement("small");m.textContent=volumes[j]+" ml";b.append(m);
+    }
+    const preco=document.createElement("strong");preco.textContent=(j?item.g:item.p)+" ECV";b.append(preco);
+    if(j===1&&vantagem){
+     const e=document.createElement("em");
+     e.textContent=({pt:"Melhor valor",en:"Best value",fr:"Meilleur prix/ml",de:"Preisvorteil",nl:"Voordeligst"})[LANG]||"Melhor valor";
+     b.append(e);
+    }
+    b.addEventListener("click",marcar);
    });
+   marcar();
   }
   return r;
  };
