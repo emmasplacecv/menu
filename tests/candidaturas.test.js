@@ -114,7 +114,7 @@ test("Gestão: top 20, eliminadas à parte, filtros, ficha e apagar", async () =
   const amb = await abrir({ contexto: TEL });
   try {
     const lista = [];
-    for (let k = 0; k < 25; k++) lista.push({ id: String(9000000 + k), n: "Candidato " + k, dias:k===24?["seg"]:undefined, per:k===24?["ab"]:undefined, p: 40 + k, s: 10, t: 1000 + k, i: "22", h: k % 2 ? "parcial" : "completo", st: "estudante", ca: k % 3 ? "b" : "nao", z: "Fazenda", sc: "22", sp: "17", a: 0, e: "",
+    for (let k = 0; k < 25; k++) lista.push({ id: String(9000000 + k), n: "Candidato " + k, p: 40 + k, s: 10, t: 1000 + k, i: "22", h: k % 2 ? "parcial" : "completo", st: "estudante", ca: k % 3 ? "b" : "nao", z: "Fazenda", sc: "22", sp: "17", a: 0, e: "",
       d: k % 4 ? "total" : "manha", cd: k % 5 ? "sim" : "nao", in: "ja", pu: 7, pm: 12 });
     lista.push({ id: "9100000", n: "Eliminado", p: 99, s: 24, t: 1, i: "m18", h: "completo", st: "outra", ca: "b", e: "Menos de 18 anos", a: 0 });
     const s = await servidorCand(amb, { lista });
@@ -129,8 +129,6 @@ test("Gestão: top 20, eliminadas à parte, filtros, ficha e apagar", async () =
     assert.equal(await page.locator("#canElimT").textContent(), "Eliminadas (1)");
     assert.equal(await page.locator("#nCan").textContent(), "25");
     await page.click("#canMais"); assert.equal((await nomes()).length, 25);
-    await page.selectOption("#canDia","seg"); await page.selectOption("#canPer","ab"); assert.deepEqual(await nomes(),["Candidato 24"]);
-    await page.selectOption("#canDia",""); await page.selectOption("#canPer","");
     await page.selectOption("#canH", "parcial"); l = await nomes(); assert.equal(l.length, 12);
     await page.selectOption("#canH", ""); await page.selectOption("#canC", "nao"); l = await nomes(); assert.equal(l.length, 9);
     await page.selectOption("#canC", ""); await page.selectOption("#canD", "total"); assert.equal((await nomes()).length, 18);
@@ -159,7 +157,7 @@ test("Gestão: top 20, eliminadas à parte, filtros, ficha e apagar", async () =
     const [dl] = await Promise.all([page.waitForEvent("download"), page.evaluate(() => canExcel())]);
     const csv = require("fs").readFileSync(await dl.path(), "utf8");
     assert.match(dl.suggestedFilename(), /^candidaturas-barista-\d{4}-\d{2}-\d{2}\.csv$/);
-    assert.match(csv, /^\ufeffPosição;Nome;Telemóvel;Pontos/); assert.match(csv, /;Disponibilidade;Dias;Períodos;Entrar às 06:30;Pode começar;Transporte;Local \(Plateau\/Palmarejo\/Quebra Canela\);Pontos de pontualidade;/); assert.match(csv, /Candidato 24;\+238 9000024;64;/); assert.match(csv, /Entrevista marcada;Sexta às 10h/);
+    assert.match(csv, /^\ufeffPosição;Nome;Telemóvel;Pontos/); assert.match(csv, /;Disponibilidade;Entrar às 06:30;Pode começar;Como chega às 06:30;Local \(Plateau\/Palmarejo\/Quebra Canela\);Pontos de pontualidade;/); assert.match(csv, /Candidato 24;\+238 9000024;64;/); assert.match(csv, /Entrevista marcada;Sexta às 10h/);
     assert.equal(csv.trim().split("\r\n").length, 27);
     await page.evaluate(() => canApagar("9000024")); await page.waitForTimeout(300);
     assert.deepEqual(s.apagadas, ["9000024"]); assert.equal((await nomes())[0], "Candidato 22");

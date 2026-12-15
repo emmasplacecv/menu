@@ -105,8 +105,8 @@ textarea.campo{min-height:110px;resize:vertical;line-height:1.45;}
 .bloco ul{margin:0;padding-left:18px;}
 .bloco li{margin:3px 0;}
 .nota{font-size:14.5px;color:var(--ink2);margin:14px 2px 0;}
-.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px;}
-.fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:var(--sombra);}
+.fotos{margin:0 0 12px;}
+.fotos img{display:block;width:100%;height:auto;aspect-ratio:1869/842;object-fit:cover;border-radius:14px;box-shadow:var(--sombra);}
 
 /* barra de baixo */
 .barra{position:fixed;left:0;right:0;bottom:0;background:rgba(247,241,228,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);
@@ -343,7 +343,7 @@ function capaHtml() {
    <div class="bloco" style="--i:2"><span class="ic">${IC.rel}</span><div><b>Tempo inteiro ou parcial?</b><ul>
     <li>Estamos a avaliar os dois regimes. Indica os dias e horários em que podes trabalhar.</li>
     <li>Alguns turnos podem começar às 06:30 ou incluir sábados e domingos. A folga semanal é a combinar.</li></ul></div></div>
-   <div class="fotos" style="--i:3"><img src="/img/p/frappe-de-caramelo.webp" alt="Frappé de caramelo"><img src="/img/p/acai.webp" alt="Açaí"><img src="/img/p/iced-matcha-latte.webp" alt="Matcha gelado"></div>
+   <div class="fotos" style="--i:3"><img src="/candidaturas/carrinha.webp" width="1869" height="842" loading="lazy" alt="A carrinha da Emma’s Place"></div>
    <div class="bloco" style="--i:4"><span class="ic">${IC.cafe}</span><div><b>O teu dia na carrinha</b><ul>
     <li>Preparar cafés, frappés, açaí, sumos e batidos.</li>
     <li>Atender clientes, registar vendas no tablet e receber pagamentos em dinheiro ou por POS.</li>
