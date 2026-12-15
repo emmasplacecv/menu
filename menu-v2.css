@@ -147,3 +147,11 @@ body.v2{--paper:#fcf8f1;--pl:#41213b;--edge:#e7daca;--dust:#735f50;--latte:#f2e9
 .v2 .shelf{gap:8px}.v2 .pc .pc-add{right:6px;width:34px;height:34px}
 .v2 .crow{grid-template-columns:55px 1fr auto;gap:5px}
 }
+body.v2:not(.v-filled):not(.v-again){padding-bottom:env(safe-area-inset-bottom)}
+.v2 .bar.v-reorder{display:flex}
+.v2 .bar #cartBtn,.v2 .bar .vrepeat,.v2 #cartSheet #toCheckout{min-width:0;max-width:none;gap:6px;padding-inline:12px}
+.v2 #cartSheet #cartBody{min-width:0}
+.v2 #cartSheet .crow{grid-template-columns:minmax(0,22%) minmax(0,1fr) auto}
+.v2 #cartSheet .cp2{min-width:0;white-space:normal}
+.v2 #cartSheet .vextra{grid-template-columns:repeat(2,minmax(0,1fr))}
+.v2 #cartSheet .vextra button{min-width:0;overflow-wrap:anywhere}

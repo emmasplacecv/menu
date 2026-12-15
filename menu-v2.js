@@ -49,6 +49,13 @@ function init(){
  });
  find.innerHTML=icon('<circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/>');
  const title=q('.brand-lockup strong');title.textContent="Emma’s Place";
+ const home=q('.brand-lockup',header);
+ home.href='#';
+ home.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();_navFixo='';clearTimeout(_navT);
+  window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ });
  header.append(id('langs'),search);
  const locationBox=make('div','vlocation');
  q('.modebox').prepend(locationBox);
@@ -72,6 +79,7 @@ function init(){
  D.addEventListener('keydown',e=>{if(e.key==='Escape'){dismiss();B.classList.remove('vs-open','vl-open')}});
  function bottom(){
   const d=lerUltimo();const eligible=!cart.length&&d&&!lojaFechada;
+  B.classList.toggle('v-again',!!eligible);
   bar.classList.toggle('v-reorder',!!eligible);
   B.classList.toggle('v-filled',!!cart.length);
   if(!eligible)return;
