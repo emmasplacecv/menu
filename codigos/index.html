@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fbf8f2">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://wispy-cherry-ee2e.joaomleal88.workers.dev; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Códigos promocionais · Emma’s Place</title>
+<link rel="icon" href="/img/logo.webp">
+<style>
+@font-face{font-family:DM;src:url('/fonts/dm-serif-display-latin-400-normal.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Inter;src:url('/fonts/inter-latin-400-normal.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Inter;src:url('/fonts/inter-latin-600-normal.woff2') format('woff2');font-weight:600 800;font-display:swap}
+*{box-sizing:border-box}
+:root{--plum:#44213d;--ink:#322319;--line:#e7dbcd;--muted:#766457}
+body{margin:0;background:#fbf8f2;color:var(--ink);font:15px/1.5 Inter,Arial,sans-serif}
+main{width:min(100% - 32px,680px);margin:auto;padding-bottom:64px}
+[hidden]{display:none!important}
+header,.brand,.row,.actions{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid var(--line)}
+.brand{font:23px DM,Georgia,serif}.brand img{width:44px;height:44px;border-radius:50%}
+h1,h2{font:clamp(30px,6vw,40px)/1.1 DM,Georgia,serif;margin:6px 0 20px;letter-spacing:-.02em}
+h2{font-size:25px;margin:0}
+p{margin:6px 0 15px;color:var(--muted)}
+.tag{color:#855833;font-size:11px;letter-spacing:.16em;font-weight:700;margin:30px 0 0}
+.panel{background:white;border:1px solid var(--line);border-radius:22px;padding:clamp(17px,4vw,28px);box-shadow:0 8px 28px #4d2c1806;margin-bottom:16px}
+label,legend{font-weight:600;font-size:14px}
+input,button,select{font:inherit;color:inherit;min-width:0;border:1px solid #d9cabb;border-radius:12px;background:white;padding:12px;min-height:46px}
+input,select{width:100%;font-size:16px;display:block;margin-top:7px}
+button{font-size:14px;font-weight:600;color:var(--plum);cursor:pointer}
+button:disabled{opacity:.6;cursor:progress}
+button:hover{border-color:var(--plum)}
+.primary{background:var(--plum);color:white;width:100%;border:0;margin-top:22px;font-size:16px;min-height:52px}
+.minor{border:none;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+fieldset{margin:21px 0 0;padding:0;border:0;min-width:0}
+legend{padding:0;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.durations{display:grid;grid-template-columns:repeat(4,1fr) 1.65fr;gap:6px}
+.durations label{position:relative}
+.durations input{position:absolute;opacity:0;width:100%;margin:0;cursor:pointer}
+.durations span{display:block;text-align:center;border:1px solid var(--line);border-radius:12px;padding:13px 0;font-size:clamp(12px,3.3vw,14px)}
+.durations input:checked+span{color:var(--plum);background:#f4ebf2;box-shadow:inset 0 0 0 1.5px var(--plum);border-color:transparent}
+:focus-visible,.durations input:focus-visible+span{outline:3px solid #ad714a;outline-offset:3px}
+small{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+#result{background:var(--plum);color:white;border:0}
+#result p,#result small{color:#f2e4d7}
+#code{display:block;font:600 clamp(16px,4.8vw,26px) monospace;color:#ffe1ad;margin:12px 0;user-select:all;overflow-wrap:anywhere}
+.actions{flex-wrap:wrap;margin:16px 0 10px}.actions button{flex:1;white-space:nowrap}
+#err:not(:empty){position:sticky;top:6px;z-index:2;background:#ffece8;color:#912c18;border-radius:12px;padding:12px;margin:0 0 12px}
+.entry{border-top:1px solid var(--line);padding:16px 0 8px;margin-top:12px}
+.entry small{margin-top:4px}.state{font-size:12px;padding:5px 10px;border-radius:25px;background:#f3eee9;color:#715d50}
+.active{background:#e5f1e8;color:#275b3c}.disable{color:#972f22;font-size:13px}
+#empty{margin:14px 0 0}
+@media(max-width:385px){main{width:calc(100% - 22px)}.panel{padding:14px}.grid{gap:8px}.grid label{font-size:13px}.durations{gap:3px}.brand{font-size:20px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><img src="/img/logo.webp" alt="">Emma’s Place</div><button class="minor" id="leave" hidden>Sair</button></header>
+<p class="tag">GESTÃO</p>
+<h1>Códigos promocionais</h1>
+<div role="alert" id="err"></div>
+<form id="login" class="panel" method="post">
+<p>Usa a chave da Gestão para criar códigos e consultar as utilizações.</p>
+<label>Chave da Gestão<input type="password" id="key" required autocomplete="current-password" autocapitalize="none" spellcheck="false"></label>
+<button class="primary" id="enter">Entrar</button>
+</form>
+<div id="app" hidden>
+<section id="result" class="panel" hidden tabindex="-1" aria-live="polite">
+<h2 id="benefit"></h2>
+<output id="code"></output>
+<p id="until"></p>
+<div class="actions"><button id="copy">Copiar código</button><button id="share">Partilhar</button></div>
+<small id="tip" role="status"></small>
+<button class="minor" style="color:white" id="hide">Ocultar código</button>
+</section>
+<form id="create" class="panel">
+<h2>Novo código</h2>
+<p>O prazo começa assim que o código é gerado.</p>
+<label>Benefício
+<select id="type"><option value="pct">Desconto em percentagem</option><option value="fixo">Desconto em ECV</option><option value="entrega">Entrega grátis</option></select></label>
+<div class="grid">
+<label id="amount"><span id="unit">Desconto (%)</span><input id="value" type="number" min="1" max="100" step="1" value="10" required inputmode="numeric"></label>
+<label>Limite de usos<input id="limit" type="number" min="1" max="10000" step="1" value="1" required inputmode="numeric"></label>
+</div>
+<small id="limitHint">Uma utilização no total.</small>
+<fieldset><legend>Validade</legend><div class="durations">
+<label><input type="radio" name="hours" value="12"><span>12 h</span></label>
+<label><input type="radio" name="hours" value="24" checked><span>24 h</span></label>
+<label><input type="radio" name="hours" value="48"><span>48 h</span></label>
+<label><input type="radio" name="hours" value="72"><span>72 h</span></label>
+<label><input type="radio" name="hours" value="168"><span>1 semana</span></label>
+</div></fieldset>
+<button class="primary" id="generate">Gerar código</button>
+<small>O código completo só aparece ao gerar. Copia-o antes de sair.</small>
+</form>
+<section class="panel"><div class="row"><h2>Histórico</h2><button class="minor" id="refresh">Atualizar</button></div>
+<small>Últimos 100 códigos · Hora de Cabo Verde</small>
+<div id="list"></div><p id="empty">Ainda não há códigos.</p>
+</section>
+</div>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const date=new Intl.DateTimeFormat('pt-PT',{timeZone:'Atlantic/Cape_Verde',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const endpoint='https://wispy-cherry-ee2e.joaomleal88.workers.dev/ep-codigos';
+let secret='',current=null,rows=[],base=0,tick=0,working=false;
+function hide(){current=null;el('result').hidden=true;el('code').textContent=''}
+function closeSession(){
+ secret='';rows=[];hide();el('key').value='';el('list').replaceChildren();
+ el('login').hidden=false;el('app').hidden=el('leave').hidden=true;el('err').textContent='';
+}
+async function api(op,opts={}){
+ const r=await fetch(endpoint,{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({key:secret,op,...opts})});
+ const d=await r.json();if(r.status===403)closeSession();
+ if(!r.ok||!d.ok)throw new Error(d.erro||'Não foi possível confirmar a operação.');
+ return d;
+}
+async function run(action){
+ if(working)return;
+ working=true;el('err').textContent='';
+ const buttons=[...document.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
+ try{await action()}catch(e){
+ el('err').textContent=e instanceof TypeError?'Sem resposta do servidor. Atualiza o histórico antes de repetir.':e.message;
+ el('err').scrollIntoView({block:'nearest'});
+ }finally{working=false;buttons.forEach(b=>b.disabled=false)}
+}
+const now=()=>base+performance.now()-tick;
+const statusOf=r=>r.revoked?'Desativado':now()>=r.expires?'Expirado':r.uses>=r.maxuses?'Esgotado':'Ativo';
+function node(parent,tag,value,cls=''){
+ const n=document.createElement(tag);n.className=cls;n.textContent=value;parent.append(n);return n;
+}
+function render(){
+ const list=el('list');list.replaceChildren();el('empty').hidden=!!rows.length;
+ for(const r of rows){
+  const state=statusOf(r),active=state==='Ativo',box=node(list,'div','','entry'),line=node(box,'div','','row');
+  const label=r.kind==='entrega'?'Entrega grátis':r.amount+(r.kind==='pct'?'%':' ECV')+' de desconto';
+  node(line,'strong',label);node(line,'span',state,active?'state active':'state');
+  node(box,'small','EP-••••-••••-••••-'+r.tail+' · '+r.uses+'/'+r.maxuses+' usos');
+  node(box,'small','Criado a '+date.format(r.created)+' · Prazo até '+date.format(r.expires));
+  if(!active&&current?.id===r.id)hide();
+  if(active){
+   const b=node(box,'button','Desativar','minor disable');
+   b.onclick=()=>{if(confirm('Desativar o código terminado em '+r.tail+'? Esta ação é definitiva.'))run(async()=>{
+    await api('revogar',{id:r.id});r.revoked=1;render();await load();
+   })};
+  }
+ }
+}
+async function load(){
+ const d=await api('listar');base=d.agora;tick=performance.now();rows=d.lista;
+ el('login').hidden=true;el('app').hidden=el('leave').hidden=false;el('key').value='';render();
+}
+el('login').onsubmit=e=>{e.preventDefault();run(async()=>{secret=el('key').value.trim();await load()})};
+el('leave').onclick=closeSession;
+el('hide').onclick=hide;
+el('refresh').onclick=()=>run(load);
+el('type').onchange=()=>{
+ const type=el('type').value;el('amount').hidden=el('value').disabled=type==='entrega';
+ el('unit').textContent=type==='pct'?'Desconto (%)':'Desconto (ECV)';
+ el('value').max=type==='pct'?100:100000;el('value').value=type==='pct'?10:100;
+};
+el('limit').oninput=()=>el('limitHint').textContent=Number(el('limit').value)===1?'Uma utilização no total.':'O limite é partilhado por todos os clientes.';
+el('create').onsubmit=e=>{
+ e.preventDefault();if(current&&!confirm('Já copiaste o código anterior? Vai ficar oculto.'))return;
+ const tipo=el('type').value,v=Number(el('value').value),limite=Number(el('limit').value),horas=Number(el('create').elements.hours.value);
+ if((limite>1||tipo==='pct'&&v===100)&&!confirm('Gerar '+(tipo==='entrega'?'entrega grátis':v+(tipo==='pct'?'%':' ECV')+' de desconto')+' para '+limite+' utilização(ões) durante '+horas+' h?'))return;
+ run(async()=>{
+  const d=await api('criar',{tipo,v,limite,horas});current=d;
+  el('code').textContent=d.code;el('benefit').textContent=d.d;
+  el('until').textContent='Válido até '+date.format(d.expires)+' (Cabo Verde)';
+  el('tip').textContent='Guarda o código agora. O histórico só mostra os últimos quatro caracteres.';
+  el('result').hidden=false;el('result').focus();el('result').scrollIntoView({block:'nearest'});await load();
+ });
+};
+async function copy(value){try{await navigator.clipboard.writeText(value);el('tip').textContent='Copiado.'}catch{el('tip').textContent='Seleciona o código acima e copia-o manualmente.'}}
+el('copy').onclick=()=>{if(current)copy(current.code)};
+if(!navigator.share)el('share').textContent='Copiar mensagem';
+el('share').onclick=async()=>{
+ if(!current)return;
+ const text='Emma’s Place · '+current.d+'\nUsa o código '+current.code+' em https://www.emmasplace.cv/\nVálido até '+date.format(current.expires)+' (hora de Cabo Verde), sujeito ao limite de utilizações.';
+ if(!navigator.share)return copy(text);
+ try{await navigator.share({text})}catch(e){if(e.name!=='AbortError')await copy(text)}
+};
+setInterval(()=>{if(secret&&!working&&rows.some((r,i)=>el('list').children[i]?.querySelector('.state')?.textContent!==statusOf(r)))render()},5000);
+window.addEventListener('pagehide',closeSession);
+</script>
+</body>
+</html>

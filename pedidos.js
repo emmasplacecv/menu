@@ -393,3 +393,309 @@
   if (location.hash === "#menu") setTimeout(function () { var m = $("menuCards") || $("catNav"); if (m) m.scrollIntoView({ block: "start" }); }, 600);
   setTimeout(function () { perguntar(true); }, 1500);
 })();
+
+/* Integração de vales EP. O envio com vale exige resposta positiva do servidor.
+   Manter enviarComCodigo em sintonia com sendWA do menu. */
+(function(){
+ if(typeof sendWA!=="function" || typeof aplicarPromo!=="function" || !$("fPromo"))return;
+ const envioNormal=sendWA;
+ $("fPromo").setAttribute("data-clarity-mask","true");
+ $("fPromo").setAttribute("autocomplete","off");
+ $("fPromo").spellcheck=false;
+ $("promoMsg").setAttribute("role","status");
+/* Códigos emitidos pela Gestão. A hora de referência vem do servidor. */
+function epTemPrazo(c){return /^EP[2-9A-HJ-NP-Z]{16}$/.test(String(c).toUpperCase().replace(/[-\s]/g,""))}
+function epConferir(c){
+ return fetch(PROMO_API+"/ep-validar",{method:"POST",cache:"no-store",credentials:"omit",
+  headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({code:c})});
+}
+function epAvisoPromo(msg){
+ const el=document.createElement("span");el.className="pbad";el.textContent=msg;
+ $("promoMsg").replaceChildren(el);
+}
+function epPrazo(p){
+ if(!p.expires)return "";
+ return " · Até "+new Date(p.expires).toLocaleString("pt-PT",{timeZone:"Atlantic/Cape_Verde",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"})+" (CV)";
+}
+aplicarPromo=async function(){
+ if($("fPromoBtn").disabled || enviando)return;
+ const c=($("fPromo").value||"").trim().toUpperCase();
+ if(!c){ $("promoMsg").innerHTML='<span class="pbad">Escreva um código.</span>'; return; }
+ $("promoMsg").innerHTML=t("verific");
+ $("fPromoBtn").disabled=true;
+ let d;
+ try{
+  const r=epTemPrazo(c)?await epConferir(c):await fetch(PROMO_API+"/check?code="+encodeURIComponent(c));
+  d=await r.json();
+ }catch(e){
+  $("promoMsg").innerHTML='<span class="pbad">'+t("codsemrede")+'</span>';
+  $("fPromoBtn").disabled=false; return;
+ }
+ $("fPromoBtn").disabled=false;
+ if(d.erro||!d.promo){ mtr("promo_recusada"); promo=null; refreshChk(); epAvisoPromo(d.erro||t("codsemrede")); return; }
+ const p=d.promo;
+ if(p.modo && p.modo!==mode){ $("promoMsg").innerHTML='<span class="pbad">Só válido para '+(p.modo==="entrega"?"entregas":"levantamento no local")+'.</span>'; return; }
+ if(p.min && sub()<p.min){ $("promoMsg").innerHTML='<span class="pbad">Precisa de '+p.min+' ECV em produtos para usar este código.</span>'; return; }
+ if((p.tipo==="catfree"||p.tipo==="pctcat") && !temCategoria(p.cat)){ $("promoMsg").innerHTML='<span class="pbad">Este código é para '+(p.cat==="BEBIDAS FRIAS"?I18N.pt.c_frias:p.cat).toLowerCase()+' — adicione ao pedido primeiro.</span>'; return; }
+ promo=p; promo.d=textoPromo(p);
+ mtr("promo_aplicada");
+ $("fPromo").value=promo.c;
+ refreshChk();
+}
+/* Confirma o uso no servidor mesmo antes de enviar — só aí o código é gasto */
+tentarRedeemPromo=async function(){
+ if(!promo) return true;
+ /* código que não chegou a dar desconto (ficou a campanha ou o desconto online, por serem maiores)
+    não se gasta: o cliente pode usá-lo noutro pedido */
+ if(promo.tipo!=="entrega" && desconto()===0) return true;
+ try{
+  const anterior=promo;
+  const r=epTemPrazo(promo.c)?await epConferir(promo.c):await fetch(PROMO_API+"/redeem?code="+encodeURIComponent(promo.c),{method:"POST"});
+  const d=await r.json();
+  if(anterior!==promo)return false;
+  if(epTemPrazo(promo.c)&&!d.erro&&(!r.ok||!d.ok||!d.promo))throw Error();
+  if(d.erro){
+   mtrErro("promo_gasto");
+   alert("Este código deixou de estar disponível: "+d.erro);
+   tirarPromo(); epAvisoPromo(d.erro); return false;
+  }
+  return true;
+ }catch(e){
+  mtrErro("promo_rede");
+  alert("Não foi possível confirmar o código agora. Tente enviar novamente.");
+  return false;
+ }
+}
+desenharPromo=function(){
+ if(promo){
+  $("promoMsg").innerHTML='<span class="pok">✓ '+promo.d+' '+t("aplicado")+epPrazo(promo)+'</span> · '+
+   '<button class="plink" onclick="tirarPromo()">'+t("remover")+'</button>';
+ }
+}
+
+async function enviarComCodigo(){
+ if(enviando) return;
+ const promoInicial=promo,valorInicial=total();
+ mtr("pedido_tentativa");
+ if(navigator.onLine===false && window.EP_PEDIDOS){ window.EP_PEDIDOS.avisoSemRede(); return; }   // 17-11-2026: sem rede o pedido fica no carrinho
+ if(pausaFechada() && !lojaFechada){ carregarEstado(); }
+ if(lojaFechada || pausaFechada()){avisar("avfechado");return;}
+ if(entregasOff && mode==="entrega"){avisar("entsusp");return;}
+ if(!cart.length){avisar("avvazio");return;}
+ const nome=$("fName").value.trim();
+ const tel=$("fTel").value.trim();
+ const addr=$("fAddr").value.trim();
+ if(mode==="entrega"){
+  if(!zona){ avisar("zonaerro"); return; }
+  if(zona.p>=ZONA_MARCADA_MIN && !(timeMode==="marcada" && slotVal)){ avisar("zonahoraerro"); return; }
+ }
+ if(soHoraMarcada() && !(timeMode==="marcada" && slotVal)){ acertarHora(); avisar("sohoraerro"); return; }
+ if(!nome){ avisar("avnome"); $("fName").focus(); return; }
+ if(tel.replace(/\D/g,"").length<7){ avisar("avtel"); $("fTel").focus(); return; }
+ if(mode==="entrega"&&!addr&&!geo){avisar("avmorada");return;}
+ const precisa=pagaAntes();
+ if(precisa&&!banco){avisar("avbanco");return;}
+ if(precisa&&banco.cartao&&window.EP_CARTAO&&!window.EP_CARTAO.dadosOk()) return;   // email e morada pedidos pelo banco (3-D Secure)
+ enviando=true;
+ /* 03-11-2026: algum extra escolhido acabou entretanto? O cliente tem de o ver antes de enviar
+    (e antes de transferir): retira-se do pedido, corrige-se o preço e pede-se confirmação. */
+ {
+  const t0=total(), sig0=cart.map(i=>i.key+"x"+i.q).join("|");
+  await carregarEsgotados();              /* lê a lista do dia outra vez: produtos e extras */
+  const mudou=exLimparCarrinho();
+  if(mudou.length || cart.map(i=>i.key+"x"+i.q).join("|")!==sig0){
+   enviando=false;
+   if(!cart.length){ avisar("avvazio"); return; }
+   if(mudou.length)
+    alert(ext("aviso")+"\n\n"+mudou.map(m=>"• "+m.nome+" — "+m.extras.map(x=>x+" ("+ext("acabou")+")").join(", ")).join("\n")+
+          (total()!==t0 ? "\n\n"+t("seupedido")+": "+total()+" ECV" : ""));
+   openCart(); return;
+  }
+ }
+ /* última verificação das opções do dia: se a campanha acabou entretanto (ou passou a ser só hora
+    marcada), o cliente vê o total certo antes de transferir */
+ {
+  const cfg0=cfgSinal(), tot0=total(), tm0=timeMode;
+  await carregarConfig();
+  if(cfg0!==cfgSinal()){
+   aplicarConfig();
+   if(total()!==tot0){ enviando=false; avisar("cfgmudou"); return; }
+   /* passou a ser só hora marcada: o cliente tem de ver (e poder mudar) a hora antes de enviar */
+   if(timeMode!==tm0 || (soHoraMarcada() && !(timeMode==="marcada" && slotVal))){ enviando=false; avisar("sohoraerro"); return; }
+  }
+ }
+ if(promoInicial!==promo||total()!==valorInicial){avisar("cfgmudou");return;}
+ if(!await tentarRedeemPromo())return;
+ // 1º: reservar o bloco de preparação. A capacidade é partilhada entre
+ //      entregas e levantamentos — são as mesmas pessoas a preparar tudo.
+ //      Pedidos "assim que possível" também ocupam um bloco (o servidor atribui).
+ let blocoPrep=null;
+ {
+  const pedido = (timeMode==="marcada" && slotVal) ? slotVal : "asap";
+  try{
+   const r=await fetch(PROMO_API+"/reserve?mode="+mode+"&cost="+custoPrep()+"&slot="+encodeURIComponent(pedido)+
+    (mode==="entrega"?"&ahead="+leadZona():""),{method:"POST"});
+   const d=await r.json();
+   if(d.erro){
+    enviando=false;
+    mtrErro("hora_cheia");
+    alert("A hora "+slotVal+" acabou de ficar cheia. Escolha outra, por favor.");
+    fillSlots(); return;
+   }
+   blocoPrep=d.slot||null;
+   if(d.quando){ slotQuando=d.quando; slotHoje=(d.hoje!==false); }
+   if(d.dia) diaISO=d.dia;
+   /* as opções valem pelo dia do levantamento: se este pedido afinal fica para outro dia, o total ou a hora
+      podem mudar, e o cliente tem de o ver antes de transferir */
+   if(d.quando){
+    const tot0=total(), tm0=timeMode;
+    if(notarServico(slotHoje,diaISO)){
+     aplicarConfig();
+     if(total()!==tot0){ enviando=false; avisar("cfgmudou"); return; }
+     if(timeMode!==tm0){ enviando=false; avisar("sohoraerro"); return; }
+    }
+   }
+  }catch(e){
+   enviando=false;
+   mtrErro("hora_rede");
+   alert("Não foi possível confirmar a hora agora. Tente enviar novamente.");
+   return;
+  }
+ }
+ if(promoInicial!==promo||total()!==valorInicial){avisar("cfgmudou");return;}
+ const codigoEP=!!(promo && epTemPrazo(promo.c) && (promo.tipo==="entrega"||desconto()>0));
+
+ const s=sub(), txe=taxa();
+ let L=[];
+ L.push("*PEDIDO FEITO NO SITE — Emma's Place*");
+ L.push("(é o mesmo pedido que já está no painel — não preparar duas vezes)");
+ L.push("Código: "+codigo);
+ L.push("Cliente: "+nome);
+ L.push("Contacto: "+tel);
+ L.push("");
+ L.push("*Produtos:*");
+ cart.forEach(i=>L.push(`• ${i.q}x ${nomeComCopo(i.name)}${i.opts.length?" ("+i.opts.join(", ")+")":""} — ${i.price*i.q} ECV`));
+ L.push("");
+ L.push(`Subtotal: ${s} ECV`);
+ if(desconto()) L.push(`Desconto (${codigoEP?"EP-…-"+promo.c.slice(-4):promo.c} — ${promo.d}): -${desconto()} ECV`);
+ if(descResto()) L.push(`Desconto encomenda online (-${DESC_ONLINE}%): -${descResto()} ECV`);
+ if(descAcai()) L.push(`Desconto açaí online (-${DESC_ACAI_TXT}%, ${nAcai()} açaí${nAcai()>1?"s":""}): -${descAcai()} ECV`);
+ const _dS=ganhaOnline()?shakeCalc().v:0, _dA=descCamp()-_dS;
+ if(_dA) L.push(escCalc().v ? `Campanha açaí (${escCalc().n} açaís, -${escCalc().off} ECV em cada): -${_dA} ECV`
+   : `Campanha açaí (${campCalc().tipo===3?"3 açaís, 1 grátis":"2 açaís, 2.º com -"+CAMP_PCT2+"%"}): -${_dA} ECV`);
+ if(_dS){ const z=shakeCalc(); L.push(`Campanha milkshakes (${z.n} milkshake${z.n>1?"s":""}: ${z.gratis?z.gratis+" grátis (leva 3 paga 2)":""}${z.gratis&&z.n%3?" + ":""}${z.n%3?"-"+SHAKE_CAMP.pct+"% em "+(z.n%3):""}): -${_dS} ECV`); }
+ if(servico()) L.push(`Taxa de serviço (${TAXA_SERVICO}%): ${servico()} ECV`);
+ if(mode==="entrega") L.push(txe?`Entrega: ${txe} ECV`:"Entrega: GRÁTIS");
+ L.push(`*TOTAL A PAGAR: ${total()} ECV*`);
+ L.push("");
+ L.push(mode==="entrega"?"*ENTREGA*":"*RECOLHA NO LOCAL* (Plateau, frente BAI/IMPAR)");
+ if(mode==="entrega"){
+  if(zona) L.push("Zona: "+zona.n);
+  if(addr) L.push("Morada: "+addr);
+  if(piso>0) L.push("Piso: "+piso+(semElevador?" (sem elevador)":"")+(taxaAndar()?" · +"+taxaAndar()+" ECV":""));
+  if(geo) L.push("Localização: https://maps.google.com/?q="+geo);
+ }
+ const diaTxt = (!slotHoje && slotQuando) ? (" — "+slotQuando.toUpperCase()) : "";
+ L.push("Quando: "+((timeMode==="marcada"&&slotVal)
+   ? ("hora marcada — "+slotVal+diaTxt)
+   : ("assim que possível"+(blocoPrep?(" (previsto ~"+blocoPrep+diaTxt+")"):""))));
+ if(timeMode==="marcada"&&slotVal&&pagaAntes()) L.push("(hora garantida após confirmarmos o comprovativo)");
+ const nt=$("fNotes").value.trim();
+ if(nt) L.push("Notas: "+nt);
+ L.push("");
+ const comCartao=!!(precisa && banco && banco.cartao);
+ if(comCartao){
+  L.push("*PAGAMENTO — CARTÃO (vinti4)*");
+ }else if(precisa){
+  L.push("*PAGAMENTO — TRANSFERÊNCIA*");
+  L.push("Banco: "+banco.b);
+  L.push("Titular: "+banco.t);
+  L.push(banco.lbl+": "+banco.c);
+  L.push("Valor: "+total()+" ECV");
+  L.push("Descrição: "+codigo);
+  L.push("");
+  L.push(MARCA_COMP);
+  if(!slotHoje && slotQuando) L.push("(pedido para "+slotQuando+" — confirmar na manhã do dia antes de preparar)");
+ }else{
+  L.push("*PAGAMENTO:* no balcão, no levantamento.");
+ }
+
+ guardarUltimo();
+ // regista o pedido no servidor, para o painel de gestão e para a cozinha
+ /* o que este pedido consome do stock do dia (combos ficam de fora:
+    o componente escolhido só se sabe no balcão) */
+ const mapaStock={};
+ cart.forEach(i=>{ if(i.meta&&i.meta.combo) return; mapaStock[i.name]=(mapaStock[i.name]||0)+i.q; });
+ const dadosPedido = JSON.stringify({
+  stock: mapaStock,
+  linhas: cart.map(i=>({n:i.name, q:i.q, p:i.price})),
+   code:codigo, nome:nome, tel:tel, modo:mode,
+   slot:(timeMode==="marcada"&&slotVal)?slotVal:(blocoPrep||""),
+   quando:(!slotHoje&&slotQuando)?slotQuando:"hoje",
+   dia:(!slotHoje&&diaISO)?diaISO:null,
+   zona:(mode==="entrega"&&zona)?zona.n:"",
+   piso:(mode==="entrega")?piso:0, semElevador:!!semElevador, taxaAndar:taxaAndar(),
+   itens:cart.map(i=>`${i.q}x ${i.name}${i.opts.length?" ("+i.opts.join(", ")+")":""}`),
+   total:total(), notas:nt, morada:(mode==="entrega"?addr:""), pago:precisa,
+   /* 11-11-2026: o servidor refaz as contas do pedido. Para as fazer iguais precisa de saber se a hora foi
+      marcada pelo cliente e que código promocional foi gasto (não muda nada no que o cliente vê). */
+   calc:{v:2, hm:!!(timeMode==="marcada"&&slotVal), promo:(promo&&(promo.tipo==="entrega"||desconto()>0))?promo.c:""},
+   /* 16-11-2026: pedido feito com a conta aberta — conta para o cartão de bebidas e fica no histórico do cliente */
+   sessao:(window.EP_CONTA?window.EP_CONTA.sessao():""),
+   pag:comCartao?"cartao":"", fat:(comCartao&&window.EP_CARTAO)?window.EP_CARTAO.dados():null
+ });
+
+ /* O pedido passa a ser registado só aqui, no site. Como é o único canal,
+    esperamos pela resposta do servidor antes de dizer ao cliente que ficou feito. */
+ let registado=false, respPedido=null;
+ try{
+  /* text/plain evita o pedido CORS preflight — menos uma coisa a falhar em rede fraca */
+  const r=await fetch(PROMO_API+"/order",{method:"POST",
+   headers:{"Content-Type":"text/plain;charset=UTF-8"}, body:dadosPedido});
+  registado = r.ok;
+  try{ respPedido=await r.json(); }catch(e){}            // 17-11-2026: traz a senha para seguir o pedido
+ }catch(e){}
+ if(codigoEP){
+  if(!registado||!respPedido||!respPedido.ok){
+   if(respPedido && respPedido.codigoErro){
+    tirarPromo(); epAvisoPromo(respPedido.erro); alert(respPedido.erro);
+   }else avisar("okErro");
+   return;
+  }
+ }
+ if(!registado||!respPedido?.ok){ avisar("okErro"); return; }
+
+ /* métricas: só características do pedido — nunca nome, contacto, morada ou código */
+ mtrTag("pedido_modo",mode); mtrTag("pedido_pagamento",precisa?"transferencia":"balcao");
+ if(precisa&&banco) mtrTag("pedido_banco",banco.id);
+ if(comCartao) mtrTag("pedido_pagamento","cartao");
+ mtrTag("pedido_hora",(timeMode==="marcada"&&slotVal)?"marcada":"assim que possivel");
+ mtrTag("pedido_promo",promo?"sim":"nao"); mtrTag("pedido_valor",mtrValor(total()));
+ mtrTag("pedido_campanha", descCamp() ? (escCalc().v ? (escCalc().n>=3 ? "acai3" : "acai2") : "acai_antiga") : "nao");
+ mtr("pedido_submetido");
+ const info={code:codigo, nome:nome, tel:tel, total:total(), banco:banco, resumo:L.join("\n")};
+ /* 17-11-2026: guarda o pedido no telemóvel (Os meus pedidos, seguir o estado, repetir) */
+ if(window.EP_PEDIDOS) try{ window.EP_PEDIDOS.novo(info, respPedido, { modo:mode, prePaga:!!precisa,
+   slot:(timeMode==="marcada"&&slotVal)?slotVal:"", quando:(!slotHoje&&slotQuando)?slotQuando:"",
+   itens:cart.map(i=>`${i.q}x ${td(i.name)}${i.opts.length?" ("+i.opts.join(", ")+")":""}`),
+   items:cart.map(i=>({n:i.name,m:i.meta,q:i.q})) }); }catch(e){}
+ cart=[]; promo=null; codigo=""; horaDoCliente=false;
+ if(window.EP_CONTA) window.EP_CONTA.depoisDoPedido();
+ refresh(); renderCart(); mostrarRepetir();
+ /* cartão: segue para a página segura da SISP. Se o servidor não deu endereço para pagar
+    (cartão desligado entretanto, ou pedido com valor a confirmar), fica a transferência. */
+ if(comCartao && window.EP_CARTAO){
+  if(respPedido && respPedido.pagar && window.EP_CARTAO.ir(respPedido.pagar, info)) return;
+  window.EP_CARTAO.paraTransferencia(info); return;
+ }
+ mostrarConfirmacao(precisa, info);
+}
+
+
+ sendWA=async function(){
+  if(enviando||$("fPromoBtn").disabled)return;
+  if(!promo||!epTemPrazo(promo.c))return envioNormal();
+  if(enviando)return;
+  try{return await enviarComCodigo()}finally{enviando=false}
+ };
+})();
