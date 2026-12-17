@@ -434,6 +434,7 @@ aplicarPromo=async function(){
  $("fPromoBtn").disabled=false;
  if(d.erro||!d.promo){ mtr("promo_recusada"); promo=null; refreshChk(); epAvisoPromo(d.erro||t("codsemrede")); return; }
  const p=d.promo;
+ if(p.tipo==="entrega"){ $("promoMsg").textContent=avisoEntregaAutomatica(); return; }
  if(p.modo && p.modo!==mode){ $("promoMsg").innerHTML='<span class="pbad">Só válido para '+(p.modo==="entrega"?"entregas":"levantamento no local")+'.</span>'; return; }
  if(p.min && sub()<p.min){ $("promoMsg").innerHTML='<span class="pbad">Precisa de '+p.min+' ECV em produtos para usar este código.</span>'; return; }
  if((p.tipo==="catfree"||p.tipo==="pctcat") && !temCategoria(p.cat)){ $("promoMsg").innerHTML='<span class="pbad">Este código é para '+(p.cat==="BEBIDAS FRIAS"?I18N.pt.c_frias:p.cat).toLowerCase()+' — adicione ao pedido primeiro.</span>'; return; }
@@ -447,7 +448,7 @@ tentarRedeemPromo=async function(){
  if(!promo) return true;
  /* código que não chegou a dar desconto (ficou a campanha ou o desconto online, por serem maiores)
     não se gasta: o cliente pode usá-lo noutro pedido */
- if(promo.tipo!=="entrega" && desconto()===0) return true;
+ if(promo.tipo==="entrega" || desconto()===0) return true;
  try{
   const anterior=promo;
   const r=epTemPrazo(promo.c)?await epConferir(promo.c):await fetch(PROMO_API+"/redeem?code="+encodeURIComponent(promo.c),{method:"POST"});
@@ -563,7 +564,7 @@ async function enviarComCodigo(){
   }
  }
  if(promoInicial!==promo||total()!==valorInicial){avisar("cfgmudou");return;}
- const codigoEP=!!(promo && epTemPrazo(promo.c) && (promo.tipo==="entrega"||desconto()>0));
+ const codigoEP=!!(promo && epTemPrazo(promo.c) && desconto()>0);
 
  const s=sub(), txe=taxa();
  let L=[];
@@ -639,7 +640,7 @@ async function enviarComCodigo(){
    total:total(), notas:nt, morada:(mode==="entrega"?addr:""), pago:precisa,
    /* 11-11-2026: o servidor refaz as contas do pedido. Para as fazer iguais precisa de saber se a hora foi
       marcada pelo cliente e que código promocional foi gasto (não muda nada no que o cliente vê). */
-   calc:{v:2, hm:!!(timeMode==="marcada"&&slotVal), promo:(promo&&(promo.tipo==="entrega"||desconto()>0))?promo.c:""},
+   calc:{v:2, hm:!!(timeMode==="marcada"&&slotVal), promo:(promo&&desconto()>0)?promo.c:""},
    /* 16-11-2026: pedido feito com a conta aberta — conta para o cartão de bebidas e fica no histórico do cliente */
    sessao:(window.EP_CONTA?window.EP_CONTA.sessao():""),
    pag:comCartao?"cartao":"", fat:(comCartao&&window.EP_CARTAO)?window.EP_CARTAO.dados():null
