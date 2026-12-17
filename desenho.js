@@ -9,10 +9,10 @@ window.EP_DESENHO="novo";
  window.EP_DESENHO="v2";
  try{sessionStorage.removeItem("ep_desenho")}catch(e){}
  const css=document.createElement("link");
- css.rel="stylesheet";css.href="menu-v2.css?v=4";
+ css.rel="stylesheet";css.href="menu-v2.css?v=5";
  document.head.append(css);
  const js=document.createElement("script");
- js.src="menu-v2.js?v=6"; js.async=false;
+ js.src="menu-v2.js?v=7"; js.async=false;
  document.head.append(js);
 })();
 /* Complementos do menu, também disponíveis no computador. */

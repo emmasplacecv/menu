@@ -8,13 +8,11 @@
 .ep-neve{position:fixed;inset:0;z-index:58;pointer-events:none!important;overflow:hidden;contain:strict;}
 .ep-neve i{position:absolute;top:-12px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fffdf7;box-shadow:0 0 1px #785b4260;opacity:var(--alpha);animation:ep-nevar var(--duration) var(--delay) linear infinite;}
 @keyframes ep-nevar{from{transform:translate3d(0,-12px,0)}to{transform:translate3d(var(--drift),calc(100vh + 28px),0)}}
-.ep-neve-pausa{min-height:44px;padding:8px 12px;border:0;background:transparent;color:#fff9e9;font:500 .875rem/1.25 'Jost',system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;}
-.ep-neve-pausa:focus-visible{outline:2px solid #f3d68b;outline-offset:2px;}
-.ep-neve[hidden],.ep-neve-pausa[hidden]{display:none!important;}
+.ep-neve[hidden]{display:none!important;}
 .ep-neve[data-pausa] i{animation-play-state:paused;}
 @media(max-width:600px){.ep-natal-faixa{gap:8px;margin-top:10px;padding:10px 12px;}.ep-natal-faixa small{display:none;}.ep-natal-faixa span{font-size:.9375rem;}.ep-neve i:nth-child(n+15){display:none;}}
-@media(prefers-reduced-motion:reduce){.ep-neve,.ep-neve-pausa{display:none!important;}.ep-neve i{animation:none;}}
-@media print{.ep-neve,.ep-neve-pausa,.ep-natal-faixa{display:none!important;}}
+@media(prefers-reduced-motion:reduce){.ep-neve{display:none!important;}.ep-neve i{animation:none;}}
+@media print{.ep-neve,.ep-natal-faixa{display:none!important;}}
 
 /* Voo em primeiro plano, com espaço próprio para preservar o texto e os botões. */
 .home-hero.capa.ep-capa-natal{padding-bottom:172px;}
@@ -37,10 +35,9 @@
 @keyframes ep-luzes{from{opacity:.63}to{opacity:1}}
 html[data-ep-natal-pausa] :is(.ep-natal-cortejo,.ep-natal-cortejo>svg,.ep-natal-rena,.ep-rena-pata,.ep-arvore-luzes){animation-play-state:paused;}
 @media(max-width:600px){
- .ep-natal-faixa{min-height:100px;display:grid;grid-template-columns:25px 1fr;padding:10px 86px 4px 12px;gap:0 8px;}
+ .ep-natal-faixa{min-height:100px;display:grid;grid-template-columns:25px 1fr;padding:10px 86px 10px 12px;gap:0 8px;}
  .ep-natal-faixa>svg{width:25px;height:25px;}
  .ep-natal-faixa>span{max-width:180px;text-align:left;text-wrap:balance;}
- .ep-neve-pausa{grid-column:2;justify-self:start;padding:4px 0;font-size:.8125rem;text-align:left;}
  .ep-natal-arvore{right:7px;width:75px;height:97px;}
  .home-hero.capa.ep-capa-natal{padding-bottom:108px;}
  .ep-natal-fundo{height:108px;}

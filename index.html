@@ -1491,13 +1491,13 @@ html.montra .best-card.blocked button:disabled,html.montra .pc-foto:disabled,htm
      Liga-se e desliga-se em desenho.js ("novo" / "antigo"). Só entra em ecrãs de telemóvel; no computador o site fica igual.
      Para experimentar sem mexer em nada: emmasplace.cv/?desenho=novo ou ?desenho=antigo (vale só nesse separador).
      Se movel.js ou movel.css não carregarem, fica o desenho antigo. -->
-<script src="desenho.js"></script>
+<script src="desenho.js?v=2"></script>
 <link rel="stylesheet" href="movel.css">
 <link rel="stylesheet" href="conta.css">
 <link rel="stylesheet" href="cartao.css">
 <link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="natal.css">
-<script defer src="natal.js"></script>
+<link rel="stylesheet" href="natal.css?v=2">
+<script defer src="natal.js?v=2"></script>
 <script>
 (function(){try{
  var H=document.documentElement, q=null, g=null;
@@ -1748,11 +1748,106 @@ html.montra .best-card.blocked button:disabled,html.montra .pc-foto:disabled,htm
 </div>
 
 <audio id="bgm" loop preload="none" src="musica-ambiente.mp3"></audio>
-<button class="musicbtn" id="musicBtn" onclick="alternarMusica()" aria-label="Ligar a música ambiente">
+<button class="musicbtn" id="musicBtn" type="button" aria-pressed="false" aria-label="Ligar a música ambiente">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>
   </svg>
 </button>
+<script>
+/* Música ambiente. Registar os gestos logo que o leitor existe, antes de carregar o menu. */
+(function(){
+ const a=document.getElementById("bgm"), btn=document.getElementById("musicBtn");
+ const VOL=0.15;
+ // Selecionar a faixa antes do primeiro gesto. Trocar o src mais tarde interromperia play().
+ const hoje=new Date(Date.now()-3600000);
+ if(hoje.getUTCMonth()===11 || (hoje.getUTCMonth()===0 && hoje.getUTCDate()<=6)){
+  a.src="media/we-wish-you.mp3";
+  document.getElementById("creditoNatal").hidden=false;
+ }
+ let silencio=false, ligada=false, pendente=false, tentativa=0, retomar=false;
+ let contexto=null, ganho=null;
+ function preparar(){
+  // Usar o leitor nativo sempre que permite controlar o volume.
+  if(!contexto){
+   try{ a.volume=VOL; }catch(e){}
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(Math.abs(a.volume-VOL)>.01 && AC){
+    try{
+     const ctx=new AC(), g=ctx.createGain();
+     g.gain.value=VOL;
+     g.connect(ctx.destination);
+     ctx.createMediaElementSource(a).connect(g);
+     contexto=ctx; ganho=g;
+    }catch(e){ /* O leitor nativo continua disponível. */ }
+   }
+  }
+  if(contexto && contexto.state!=="running") return contexto.resume();
+ }
+ function indicar(valor){
+  ligada=valor;
+  btn.classList.toggle("on",valor);
+  btn.setAttribute("aria-pressed",String(valor));
+  btn.setAttribute("aria-label",valor?"Desligar a música ambiente":"Ligar a música ambiente");
+ }
+ function parar(){
+  tentativa++;
+  pendente=false;
+  a.pause();
+  indicar(false);
+ }
+ function tocar(automatica){
+  if(document.hidden || silencio || pendente) return;
+  if(ligada && !a.paused && (!contexto || contexto.state==="running")) return;
+  const n=++tentativa;
+  pendente=true;
+  function falhou(){
+   if(n!==tentativa) return;
+   parar();
+   btn.setAttribute("aria-label","Tentar ligar a música novamente");
+  }
+  try{
+   if(a.error) a.load();
+   // Ambos os pedidos correm no próprio gesto, sem esperar por rede nem por promessas.
+   const pronto=preparar(), reproducao=a.play();
+   Promise.all([pronto,reproducao]).then(()=>{
+    if(n!==tentativa) return;
+    pendente=false;
+    if(a.paused || (contexto && contexto.state!=="running")) return falhou();
+    indicar(true);
+    if(automatica){ try{ mtrTag("musica","automatica"); }catch(e){} }
+   },falhou);
+  }catch(e){ falhou(); }
+ }
+ a.addEventListener("error",()=>{
+  if(!a.error) return;
+  parar();
+  btn.setAttribute("aria-label","Tentar ligar a música novamente");
+ });
+ btn.addEventListener("click",()=>{
+  silencio=ligada||pendente;
+  if(silencio) parar(); else tocar(false);
+  try{ mtr(silencio?"musica_desligada":"musica_ligada"); mtrTag("musica",silencio?"desligada":"ligada"); }catch(e){}
+ });
+ function primeiro(e){
+  if(btn.contains(e.target) || e.isTrusted===false) return;
+  if(e.type==="keydown" && (e.repeat || e.ctrlKey || e.metaKey || e.altKey)) return;
+  tocar(true);
+ }
+ for(const evento of ["touchend","pointerup","click","keydown"]){
+  document.addEventListener(evento,primeiro,{capture:true,passive:true});
+ }
+ document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+   retomar=ligada||pendente;
+   if(retomar) parar();
+  }else if(retomar){
+   retomar=false;
+   tocar(false);
+  }
+ });
+ window.epMusicaEstado=()=>({ligada, vol:ganho?ganho.gain.value:a.volume});
+})();
+</script>
 
 <nav class="bar" data-clarity-unmask="true">
   <button class="ct" id="cartBtn" onclick="openCart()"><span class="cnt" id="cnt">0</span><span data-i18n="verped"></span><span class="ctot" id="ctot"></span></button>
@@ -5261,90 +5356,6 @@ function pulsar(){
  if(!b) return;
  b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse");
 }
-
-/* ---------- MÚSICA AMBIENTE (11-10-2026) ----------
-   Os browsers não deixam tocar som antes do primeiro toque/clique na página (deslizar/scroll não conta).
-   Por isso a música começa no PRIMEIRO TOQUE EM QUALQUER SÍTIO (não é preciso botão de play), com o volume a
-   subir devagar. Se o browser recusar, fica à espera do toque seguinte.
-   O botão redondo serve para desligar (e voltar a ligar). Quem desliga fica desligado nas visitas seguintes.
-   Pára sozinha quando a pessoa muda de separador ou bloqueia o telemóvel, e volta quando regressa.
-   O ficheiro só é descarregado no primeiro toque. Sem o ficheiro musica-ambiente.mp3 na raiz, o botão esconde-se.
-   Música actual: "Coffee Jazz · Coffee Shop Music" (alex-morgan, Pixabay, licença Pixabay), em repetição sem salto. */
-(function(){
- const a=document.getElementById("bgm"), btn=document.getElementById("musicBtn");
- if(!a||!btn) return;
- const VOL=0.3;                                   // ambiente: baixo
- let fadeT=null, ligada=false, partiu=false;
- let desligou=false; try{ desligou = localStorage.getItem("ep_musica")==="0"; }catch(e){}
- function semMusica(){ btn.style.display="none"; ligada=false; }
- a.addEventListener("error", semMusica);
- /* volume pelo Web Audio: no iPhone o volume do <audio> não se pode mudar (tocaria no máximo) */
- let ac=null, ganho=null;
- function prepara(){
-  if(ac) return;
-  try{ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
-   ac=new AC(); const src=ac.createMediaElementSource(a); ganho=ac.createGain(); ganho.gain.value=0;
-   src.connect(ganho); ganho.connect(ac.destination); a.volume=1;
-  }catch(e){ ac=null; ganho=null; }
- }
- function fade(ligar){
-  clearInterval(fadeT); clearTimeout(fadeT);
-  let pr=null;
-  if(ligar){
-   prepara();
-   if(ac){ try{ ac.resume(); }catch(e){} }
-   pr=a.play(); if(pr&&pr.catch) pr=pr.catch(e=>{ btn.classList.remove("on"); ligada=false; throw e; });
-  }
-  if(ganho){                                      // sobe em 3 s, desce em 0,8 s
-   const t=ac.currentTime, g=ganho.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t);
-   g.linearRampToValueAtTime(ligar?VOL:0, t+(ligar?3:0.8));
-   if(!ligar) fadeT=setTimeout(()=>{ if(!ligada) a.pause(); },900);
-   return pr;
-  }
-  if(ligar) a.volume=0;                           // sem Web Audio: pelo volume do próprio <audio>
-  fadeT=setInterval(()=>{
-   a.volume = Math.max(0, Math.min(1, a.volume + (ligar?0.02:-0.04)));
-   if(ligar && a.volume>=VOL-.01){ a.volume=VOL; clearInterval(fadeT); }
-   if(!ligar && a.volume<=0.01){ a.volume=0; a.pause(); clearInterval(fadeT); }
-  }, 80);
-  return pr;
- }
- function liga(ligar){
-  ligada=ligar; btn.classList.toggle("on", ligar);
-  btn.setAttribute("aria-label", ligar ? "Desligar a música ambiente" : "Ligar a música ambiente");
-  return fade(ligar);
- }
- window.alternarMusica=function(){
-  const ligar=!ligada;
-  liga(ligar); acabou();
-  try{ localStorage.setItem("ep_musica", ligar?"1":"0"); }catch(e){}
-  try{ mtr(ligar?"musica_ligada":"musica_desligada"); mtrTag("musica", ligar?"ligada":"desligada"); }catch(e){}
- };
- window.epMusicaEstado=()=>({ligada, vol: ganho ? +ganho.gain.value.toFixed(2) : +a.volume.toFixed(2)});   // para testes
- /* primeiro toque em qualquer sítio (menos no próprio botão, que trata de si) */
- const EV=["pointerup","touchend","click","keydown"];
- let aTentar=false;
- function acabou(){ partiu=true; EV.forEach(n=>document.removeEventListener(n,primeiro,true)); }
- function primeiro(e){
-  if(partiu || aTentar) return;
-  if(e && e.target && e.target.closest && e.target.closest("#musicBtn")) return;
-  /* deslizar o dedo (scroll) não conta como toque para o browser: espera-se pelo próximo toque a sério */
-  if(navigator.userActivation && !navigator.userActivation.isActive) return;
-  if(desligou){ acabou(); return; }
-  aTentar=true;
-  const pr=liga(true);
-  const ok=()=>{ aTentar=false; acabou(); try{ mtrTag("musica","automatica"); }catch(e){} };
-  if(pr && pr.then) pr.then(ok, ()=>{ aTentar=false; });   // recusado: continua à espera do próximo toque
-  else ok();
- }
- EV.forEach(n=>document.addEventListener(n,primeiro,{capture:true,passive:true}));
- /* muda de separador / bloqueia o ecrã: pausa; ao voltar, retoma se estava a tocar */
- document.addEventListener("visibilitychange",()=>{
-  if(!ligada) return;
-  if(document.hidden){ clearInterval(fadeT); clearTimeout(fadeT); a.pause(); if(ganho) ganho.gain.value=0; }
-  else{ if(!ganho) a.volume=0; fade(true); }
- });
-})();
 
 carregarEstado();
 const _menuPronto=carregarMenuEdit();          /* o PDF do menu espera por isto (preços e produtos do /admin) */

@@ -5,11 +5,6 @@
     const hoje=new Date(Date.now()-3600000);
     if(hoje.getUTCMonth()!==11 && !(hoje.getUTCMonth()===0 && hoje.getUTCDate()<=6)) return;
     if(document.querySelector('.ep-natal-faixa')) return;
-    const musica=document.getElementById('bgm');
-    if(musica){
-      musica.src='media/we-wish-you.mp3';
-      document.getElementById('creditoNatal').hidden=false;
-    }
     if(!getComputedStyle(document.documentElement).getPropertyValue('--ep-natal'))return;
     const bar=document.querySelector('.sitebar');
     if(!bar)return;
@@ -83,32 +78,23 @@
       f.style.cssText=`--x:${(i*37.13)%100}%;--size:${2+i%3}px;--alpha:${.43+(i%4)*.09};--duration:${18+i%13}s;--delay:-${i*.93}s;--drift:${(i%2?1:-1)*(12+i%25)}px`;
       neve.appendChild(f);
     }
-    const b=document.createElement('button');
-    b.type='button';b.className='ep-neve-pausa';
     document.body.append(neve);
-    faixa.appendChild(b);
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
-    let pausa=false;
-    try{pausa=sessionStorage.getItem('ep_natal_pausa')==='1';}catch(e){}
-    const textos={pt:['Pausar animações','Ativar animações'],en:['Pause animations','Enable animations'],fr:['Arrêter les animations','Activer les animations'],de:['Animationen pausieren','Animationen aktivieren'],nl:['Animaties pauzeren','Animaties aanzetten']};
     const saudacoes={pt:'Feliz Natal',en:'Merry Christmas',fr:'Joyeux Noël',de:'Frohe Weihnachten',nl:'Fijne kerst'};
     const faixas={pt:['Um Natal cheio de carinho.','Boas festas · Emma’s Place'],en:['A Christmas filled with care.','Happy holidays · Emma’s Place'],fr:['Un Noël plein de douceur.','Joyeuses fêtes · Emma’s Place'],de:['Eine Weihnachtszeit voller Wärme.','Frohe Festtage · Emma’s Place'],nl:['Een kerst vol warmte.','Fijne feestdagen · Emma’s Place']};
     function atualizar(){
       const lang=document.documentElement.lang||'pt';
-      const t=textos[lang]||textos.pt, f=faixas[lang]||faixas.pt;
-      b.textContent=pausa?t[1]:t[0];
+      const f=faixas[lang]||faixas.pt;
       faixa.querySelector('span').textContent=f[0];faixa.querySelector('small').textContent=f[1];
-      neve.hidden=pausa||motion.matches;
-      neve.toggleAttribute('data-pausa',pausa||motion.matches||document.hidden);
-      b.hidden=motion.matches;
-      document.documentElement.toggleAttribute('data-ep-natal-pausa',pausa||motion.matches||document.hidden);
+      neve.hidden=motion.matches;
+      neve.toggleAttribute('data-pausa',motion.matches||document.hidden);
+      document.documentElement.toggleAttribute('data-ep-natal-pausa',motion.matches||document.hidden);
       const painel=document.querySelector('.ep-natal-painel-texto');
       if(painel){
         painel.textContent=saudacoes[lang]||saudacoes.pt;
         painel.setAttribute('font-size',lang==='de'?11:lang==='en'?14:18);
       }
     }
-    b.addEventListener('click',()=>{pausa=!pausa;try{sessionStorage.setItem('ep_natal_pausa',pausa?'1':'0');}catch(e){}atualizar();});
     document.addEventListener('visibilitychange',atualizar);
     if(motion.addEventListener) motion.addEventListener('change',atualizar);
     else motion.addListener(atualizar);

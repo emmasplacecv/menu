@@ -91,7 +91,7 @@ function init(){
  const cats=['c_frias','c_quentes','c_acai','c_matcha'];
  const bar=q('.bar'),again=id('againBox'),repeat=btn(bar,'vrepeat','',()=>{if(!cart.length&&!lojaFechada)repetirUltimo()});
  const rt=make('span','',repeat),rb=make('b','',rt),rs=make('small','',rt),rv=make('b','',repeat);
- const music=id('musicBtn');
+ header.insertBefore(id('musicBtn'),lang);
  D.addEventListener('click',e=>{
   if(!e.target.closest('.vlang'))B.classList.remove('vl-open');
   if(!e.target.closest('.vfind,.msearch')||e.target.closest('.msearch .add'))B.classList.remove('vs-open');
@@ -123,7 +123,7 @@ function init(){
  function grid(){
   locationUI();bottom();
   lang.textContent=LANG.toUpperCase()+' ⌄';find.setAttribute('aria-label',id('mBusca').placeholder||'Pesquisar');
-  h.replaceChildren(tr('O que vais pedir?','What would you like?','Que veux-tu commander ?','Was möchtest du?','Waar heb je zin in?'),music);
+  h.textContent=tr('O que vais pedir?','What would you like?','Que veux-tu commander ?','Was möchtest du?','Waar heb je zin in?');
   // Usa os destinos e traduções do menu original, na ordem visual das secções.
   dock.setAttribute('aria-label',tr('Atalhos','Shortcuts','Raccourcis','Schnellzugriff','Snelkoppelingen'));
   const links=all('button[data-alvo]',nav);
