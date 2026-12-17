@@ -6,11 +6,11 @@
    NÃO mexe nos painéis (/admin, /cozinha, /vendas): têm o seu próprio service worker.
    Os dados do servidor (menu, preços, esgotados) são guardados pela própria página (ver app.js),
    e os envios (pedidos, comprovativos) nunca passam por aqui. */
-const VERSAO = "ep-site-v2";            /* mudar o número sempre que a lista ESSENCIAL mudar */
+const VERSAO = "ep-site-v3";            /* mudar o número sempre que a lista ESSENCIAL mudar */
 const FOTOS = "ep-site-fotos";          /* fotos e letra: cache à parte, limitada */
 const ESSENCIAL = ["/", "/desenho.js", "/app.js", "/app.css", "/movel.js", "/movel.css", "/conta.js", "/conta.css",
   "/cartao.js", "/cartao.css", "/pedidos.js", "/menu-base.json", "/manifest.webmanifest", "/img/logo.webp",
-  "/app/icon-192.png", "/legal.css"];
+  "/app/icon-192.png", "/legal.css", "/natal.css", "/natal.js"];
 const PAINEIS = /^\/(admin|cozinha|vendas)(\/|$)/;
 const MAX_FOTOS = 160;
 
@@ -76,6 +76,7 @@ self.addEventListener("fetch", ev => {
   if (u.origin === self.location.origin) {
     if (PAINEIS.test(u.pathname)) return;                                     /* painéis: não tocar */
     if (u.pathname === "/sw.js") return;
+    if (u.pathname === "/media/we-wish-you.mp3") return; // O navegador gere pedidos parciais de áudio.
     if (req.mode === "navigate") {
       /* a página principal guarda-se sempre como "/", com ou sem ?app=1, #pedidos, ?cartao=… */
       const principal = u.pathname === "/" || u.pathname === "/index.html";
