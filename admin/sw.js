@@ -6,8 +6,8 @@
       Com internet vai sempre buscar a versão nova primeiro; sem internet usa a cópia.
       O que se vende sem internet fica numa fila (ver /painel-offline.js). */
 
-const VERSAO = "ep-admin-v8";       /* mudar o número sempre que este ficheiro mudar */
-const ESSENCIAL = ["./", "manifest-admin.json", "/painel-offline.js", "icon-192.png", "icon-512.png"];
+const VERSAO = "ep-admin-v9";       /* mudar o número sempre que este ficheiro mudar */
+const ESSENCIAL = ["./", "manifest-admin.json", "/painel-offline.js?v=2", "/stock.js?v=1", "/stock.css?v=1", "/stock-painel.js?v=1", "/menu-base.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(

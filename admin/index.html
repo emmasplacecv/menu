@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest-admin.json">
-<script src="/painel-offline.js?v=1"></script>
+<script src="/painel-offline.js?v=2"></script>
 <meta name="theme-color" content="#2E2018">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -340,6 +340,8 @@ body{padding-bottom:76px;}
  #lista .cat:first-child{margin-top:0;}
 }
 </style>
+<script src="/stock.js?v=1"></script>
+<link rel="stylesheet" href="/stock.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -464,11 +466,12 @@ body{padding-bottom:76px;}
 
   <div id="abaStk" style="display:none">
     <div class="aviso">
-      Quantidades <b>disponíveis</b> de cada produto (comidas, açaí, água de coco). Cada venda dá baixa sozinha.
-      Quando chega a <b>0</b>, o produto aparece esgotado no site automaticamente.
-      <br><br>Deixe em branco o que não quer controlar. <span id="notaStockEP"></span>
+      <b>TEM / ACABOU</b> guarda de imediato. Só a Gestão pode levantar os seus bloqueios.
+      <br>Para contar unidades, indique a quantidade e guarde o stock. Em branco, a quantidade é livre. Zero impede a venda.
+      <br><span id="notaStockEP" role="status"></span>
     </div>
-    <div id="stockEdit"></div>
+    <input id="fBuscaStk" class="fld" type="search" placeholder="Pesquisar produto, fruta ou extra…" aria-label="Pesquisar stock">
+    <div id="stockEdit" class="ep-stock"></div>
   </div>
 
   <div id="abaMen" style="display:none">
@@ -532,14 +535,12 @@ body{padding-bottom:76px;}
 
   <div id="abaEsg" style="display:none">
     <div class="aviso">
-      Tudo o que marcar volta a estar <b>disponível automaticamente amanhã</b>.
-      Não precisa de desmarcar ao fim do dia.
+      <b>ACABOU</b> mantém o produto indisponível até reposição manual. Só a Gestão pode retirar os seus bloqueios.
+      <span id="estadoEsg" role="status"></span>
     </div>
-    <div id="lista"></div>
-    <div class="exsep">Extras — toppings, fruta, leites, xaropes</div>
-    <div class="exnota">Em <b>ACABOU</b>, o extra fica bloqueado no site e nas Vendas e ninguém o pode escolher.
-      Volta sozinho ao <b>TEM</b> à meia-noite. A cozinha marca os mesmos extras no separador Stock.</div>
-    <div id="listaEx"></div>
+    <div id="lista" class="ep-stock"></div>
+    <div class="exsep">Extras</div>
+    <div id="listaEx" class="ep-stock"></div>
   </div>
 </div>
 
@@ -547,13 +548,13 @@ body{padding-bottom:76px;}
 
 <nav class="bar" id="barra" style="display:none">
   <button class="lim" id="btnGravar" onclick="gravarMenu()" style="display:none" title="Guardar alterações">Guardar</button>
-  <button class="lim" id="btnStock" onclick="gravarStock()" style="display:none">Guardar stock</button>
-  <button class="lim" id="btnRepor" onclick="limparTudo()" title="Repor tudo disponível">Repor tudo</button>
+  <button class="lim" id="btnStock" onclick="gravarStock()" style="display:none">Guardar</button>
   <a class="ver" href="../vendas/" title="Vendas ao balcão">Vendas</a>
   <a class="ver" href="../" target="_blank" title="Ver o site">Ver site</a>
   <button class="ver" onclick="sair()">Sair</button>
 </nav>
 
+<script src="/stock-painel.js?v=1"></script>
 <script>
 /* Substitua pelo URL do seu Worker (o mesmo do menu e da loja). */
 const PROMO_API="https://wispy-cherry-ee2e.joaomleal88.workers.dev";
@@ -577,7 +578,7 @@ function migrarNomes(ed){
 const COMBOS_BASE=[{"n": "PEQUENO-ALMOÇO", "d": "espresso + donut ou muffin de chocolate", "p": 225, "full": false}, {"n": "LANCHE", "d": "café gelado ou frappé clássico + donut", "p": 405, "full": false}, {"n": "SOPA E PÃO", "d": "sopa do dia + pão recheado de frango ou caprese", "p": 500, "full": false}, {"n": "ALMOÇO LEVE", "d": "pão recheado de frango ou caprese + sumo de laranja", "p": 570, "full": false}, {"n": "SALADA E PÃO", "d": "salada fria de frango + pão recheado de frango ou caprese", "p": 640, "full": false}, {"n": "SALADA E SUMO", "d": "salada fria de frango + sumo de laranja", "p": 785, "full": false}, {"n": "SUPER COMBO", "d": "sopa + pão recheado de frango ou caprese + café gelado ou frappé clássico", "p": 760, "full": true}];
 const MENU=[["BEBIDAS QUENTES", [{"n": "Espresso", "m": 85}, {"n": "Espresso Duplo", "m": 150}, {"n": "Latte Clássico", "m": 150, "g": 175, "d": "meia de leite"}, {"n": "Americano", "m": 150, "g": 175}, {"n": "Cappuccino", "m": 175, "g": 200}, {"n": "Mocha", "m": 200, "g": 225}, {"n": "Latte de Caramelo", "m": 200, "g": 225}]], ["MATCHA & COCO", [{"n": "Iced Matcha Latte", "m": 400, "g": 450}, {"n": "Matcha Crème Frappuccino", "m": 450, "g": 500}, {"n": "Raw Coconut Latte", "m": 450, "g": 500}, {"n": "Iced Caramel Macchiato", "m": 450, "g": 500, "d": "com leite de coco"}, {"n": "Matcha de Maracujá Gasoso", "m": 425, "d": "matcha e maracujá fresco com gás, com gelo · sem leite"}]], ["AÇAÍ & ÁGUA DE COCO", [{"n": "Açaí", "m": 950, "d": "copo de 355 ml · preços nas três linhas abaixo"}]], ["BEBIDAS FRIAS", [{"n": "Iced Latte", "m": 225, "g": 250}, {"n": "Café Instantâneo Gelado", "m": 275, "g": 300}, {"n": "Frappé Clássico", "m": 275, "g": 300}, {"n": "Frappé de Chocolate", "m": 325, "g": 350}, {"n": "Frappé de Caramelo", "m": 350, "g": 375}, {"n": "Iced Latte de Caramelo", "m": 350, "g": 375}, {"n": "Iced Mocha", "m": 350, "g": 375}, {"n": "Latte Espanhol", "m": 350, "d": "espresso, leite e leite condensado, com gelo"}]], ["SUMOS NATURAIS", [{"n": "Sumo de Laranja", "m": 475, "d": "473 ml"}, {"n": "Sumo de Ananás", "m": 475, "d": "473 ml"}, {"n": "Sumo de Maracujá", "m": 475, "d": "473 ml"}]], ["DONUTS & MUFFINS", [{"n": "Muffin de Laranja", "m": 125}, {"n": "Muffin de Chocolate", "m": 150}, {"n": "Donut de Chocolate", "m": 150}, {"n": "Donut de Doce de Leite", "m": 150}]], ["MERENDA & PÃO RECHEADO", [{"n": "Merenda Mista", "m": 175, "d": "fiambre, queijo"}, {"n": "Merenda de Chouriço", "m": 175, "d": "chouriço, queijo"}, {"n": "Pão Recheado de Frango", "m": 225, "d": "rúcula, queijo, tomate"}, {"n": "Pão Recheado de Atum", "m": 250, "d": "queijo, tomate"}, {"n": "Pão Recheado Caprese", "m": 225, "d": "queijo, tomate, molho pesto"}]], ["TOSTAS & WRAPS", [{"n": "Tosta com Manteiga", "m": 120}, {"n": "Tosta de Fiambre", "m": 170}, {"n": "Tosta de Queijo", "m": 170}, {"n": "Tosta Mista", "m": 200}, {"n": "Wrap de Frango", "m": 425}, {"n": "Wrap de Atum", "m": 450}]], ["ALMOÇO", [{"n": "Sopa do Dia", "m": 300, "d": "pergunte a opção!"}, {"n": "Salada Fria de Frango", "m": 450, "d": "massa espiral, legumes, molho leve"}, {"n": "Salada Fria de Atum", "m": 475, "d": "massa espiral, legumes, molho leve"}, {"n": "Poke Bowl de Frango", "m": 650}, {"n": "Poke Bowl de Salmão", "m": 700}, {"n": "Poke Bowl de Atum", "m": 725}]]];
 
-let KEY="", fora=[];
+let KEY="";
 const $=id=>document.getElementById(id);
 
 $("hoje").textContent = new Date().toLocaleDateString("pt-PT",
@@ -594,8 +595,7 @@ async function entrar(){
  $("loginBox").style.display="none";
  $("painel").style.display="block";
  $("barra").style.display="flex";
- fora = (r.itens || []).map(nomeAtual);
- desenhar();
+
  carregarPedidos();
  carregarMenuEdit();
  carregarEstado();
@@ -626,63 +626,6 @@ async function pedir(caminho){
   const r = await fetch(PROMO_API+caminho+sep+"key="+encodeURIComponent(KEY), {method:"POST"});
   return await r.json();
  }catch(e){ return null; }
-}
-
-function desenhar(){
- $("lista").innerHTML = MENU.map(([cat,itens],ci) =>
-  `<div class="cat">${rotCat(cat)}</div>` +
-  itens.map((it,ii)=>{
-   const n = it.n, off = fora.includes(n);
-   return `<div class="row${off?" off":""}">
-     <div class="n">${n}</div>
-     <button class="sw ${off?"no":"on"}" onclick="alternar(${ci},${ii})">${off?"ACABOU":"TEM"}</button>
-   </div>`;
-  }).join("")
- ).join("");
- desenharEx();
-}
-
-/* ============================================================
-   EXTRAS ESGOTADOS DO DIA (03-11-2026)
-   Mesma lista do dia que os produtos (/soldout), com a chave "@x:<tipo>:<nome>" —
-   por isso repõem-se sozinhos à meia-noite, como os produtos, e o servidor não mudou.
-   O site e as /vendas lêem as mesmas chaves e bloqueiam o extra; a cozinha marca-os
-   no separador Stock. >>> Extra novo no menu: acrescentar aqui, na cozinha e nas /vendas. <<<
-   tipos: acai (incluído) · acaix (topping extra pago) · leite · extra (sumos) · sem (xaropes)
-   ============================================================ */
-const EX_PRE="@x:";
-const exK=(tipo,nome)=>EX_PRE+tipo+":"+nome;
-const EX_GRUPOS=[
- {t:"AÇAÍ — o que leva (incluído)",tipo:"acai",
-  l:["Granola","Leite em pó","Leite condensado","Banana","Morango","Frutos vermelhos","Kiwi"]},
- {t:"AÇAÍ — toppings extra (+50)",tipo:"acaix",l:["Caramelo","Chocolate","Morango"]},
- {t:"AÇAÍ — GRANOLA DUBAI (+100)",tipo:"acaix",l:["Granola Dubai"]},
- {t:"LEITE À ESCOLHA (+100)",tipo:"leite",l:["Aveia","Coco","Soja","Amêndoa","Sem lactose"]},
- {t:"EXTRAS DOS SUMOS (+50)",tipo:"extra",l:["Gengibre","Hortelã"]},
- {t:"XAROPES",tipo:"sem",l:["Xarope de baunilha"]}
-];
-function desenharEx(){
- const alvo=$("listaEx"); if(!alvo) return;
- alvo.innerHTML=EX_GRUPOS.map(g=>
-  `<div class="cat">${g.t}</div>`+
-  g.l.map(n=>{
-   const off=fora.includes(exK(g.tipo,n));
-   /* a granola e o leite em pó mandam no preço do açaí: diz-se aqui o que acontece */
-   const nota=(g.tipo==="acai" && (n==="Granola"||n==="Leite em pó"))
-    ? `<small>se acabarem os dois, o açaí fica a 950 ECV (sem agravamento)</small>` : "";
-   return `<div class="row${off?" off":""}">
-     <div class="n">${hEsc(n)}${nota}</div>
-     <button class="sw ${off?"no":"on"}" onclick="alternarEx('${g.tipo}','${hEsc(n).replace(/'/g,"\\'")}')">${off?"ACABOU":"TEM"}</button>
-   </div>`;
-  }).join("")
- ).join("");
-}
-async function alternarEx(tipo,nome){
- const chave=exK(tipo,nome), off=fora.includes(chave);
- const r=await pedir("/soldout-set?item="+encodeURIComponent(chave)+"&on="+(off?"0":"1"));
- if(!r || r.erro){ alert((r&&r.erro)||"Não foi possível guardar. Tente outra vez."); return; }
- fora=(r.itens||[]).map(nomeAtual);
- desenhar();
 }
 
 /* ---------- ABERTO / FECHADO ---------- */
@@ -748,93 +691,8 @@ async function alternarEstado(){
 }
 
 
-/* ---------- STOCK DO DIA (tudo menos as bebidas feitas na hora) ----------
-   19-10-2026: antes era uma lista fechada de comidas — o açaí, a água de coco, as categorias
-   criadas aqui e os produtos acrescentados no separador Menu não apareciam.
-   A MESMA lista está na /cozinha (separador Stock): mudar nos dois. */
-const CAT_SEM_QTD = ["BEBIDAS QUENTES","MATCHA & COCO","BEBIDAS FRIAS","SUMOS NATURAIS"];
-let stock = {}, stockSujo = false, stockMudados = new Set();
-
-function controlaQtd(cat){
-  const n = String(cat||"").replace(/&amp;/g,"&").trim().toUpperCase();
-  return !CAT_SEM_QTD.includes(n) && !CAT_FEITA_NA_HORA.test(n);
-}
-/* 21-10-2026: milkshakes / smoothies / batidos (categoria criada no /admin) são feitos na hora: sem quantidade (igual à Cozinha) */
-const CAT_FEITA_NA_HORA = /MILKSHAKE|SMOOTHIE|BATIDO/;
-
-async function carregarStock(){
-  try{
-    const r = await fetch(PROMO_API+"/stock-dia");
-    const d = await r.json();
-    $("notaStockEP").textContent=d.continuo?"As quantidades mantêm-se até serem alteradas.":"Stock diário.";
-    stock = chavesAtuais(d.itens || {});
-  }catch(e){ stock = {}; }
-  stockSujo = false; stockMudados.clear();
-  $("btnStock").textContent = "Guardar stock";
-  desenharStock();
-}
-
-function desenharStock(){
-  let h = "";
-  MENU.forEach(([cat], ci) => {
-    if(!controlaQtd(cat) || catOff(cat)) return;
-    /* produtos do menu base + os acrescentados no separador Menu, sem os retirados */
-    const itens = itensDaCat(ci).filter(it => !(edit.off || []).includes(it.n));
-    if(!itens.length) return;
-    h += `<div class="cat">${rotCat(cat)}</div>`;
-    itens.forEach(it => {
-      const q = stock[it.n];
-      const zero = (q !== undefined && q <= 0);
-      h += `<div class="mrow${zero?" rem":""}">
-        <div class="n">${it.n}${zero?'<small style="color:#8C2F2F">acabou</small>':""}</div>
-        <input value="${q===undefined?"":q}" placeholder="—" inputmode="numeric"
-               onchange="setStock(${JSON.stringify(it.n).replace(/"/g,"&quot;")}, this.value)">
-      </div>`;
-    });
-  });
-  $("stockEdit").innerHTML = h;
-}
-
-function setStock(nome, v){
-  const s = String(v).trim();
-  if(s === ""){ delete stock[nome]; }
-  else {
-    const n = parseInt(s, 10);
-    if(isFinite(n) && n >= 0) stock[nome] = n;
-  }
-  stockSujo = true; stockMudados.add(nome);
-  $("btnStock").textContent = "Guardar stock •";
-}
-
-/* 15-10-2026: grava SÓ os produtos que mudou. Antes gravava a lista inteira tal como estava
-   quando abriu o separador — e apagava as baixas que as vendas tinham feito entretanto. */
-async function gravarStock(){
-  const nomes = [...stockMudados];
-  if(!nomes.length){ alert("Não mudou nenhuma quantidade."); return; }
-  try{
-    let erro = null, antigo = false;
-    for(const n of nomes){
-      const q = (stock[n] === undefined) ? "" : stock[n];
-      const r = await fetch(PROMO_API+"/stock-item?key="+encodeURIComponent(KEY)+"&item="+encodeURIComponent(n)+"&q="+q, {method:"POST"});
-      const d = await r.json();
-      if(d.erro === "Escreva um código."){ antigo = true; break; }      // servidor ainda sem a função nova
-      if(d.erro){ erro = d.erro; break; }
-    }
-    if(antigo){
-      /* lê o stock de agora (com as baixas das vendas) e só troca o que foi mudado aqui */
-      const ra = await fetch(PROMO_API+"/stock-dia", {cache:"no-store"});
-      const atual = chavesAtuais((await ra.json()).itens || {});
-      nomes.forEach(n => { if(stock[n] === undefined) delete atual[n]; else atual[n] = stock[n]; });
-      const r = await fetch(PROMO_API+"/stock-set?key="+encodeURIComponent(KEY),
-        {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({itens: atual})});
-      const d = await r.json();
-      if(d.erro) erro = d.erro;
-    }
-    if(erro){ alert(erro); return; }
-    await carregarStock();
-    alert("Stock guardado.");
-  }catch(e){ alert("Não foi possível guardar."); }
-}
+const carregarStock=()=>EPpainel.carregar(true);
+const gravarStock=()=>EPpainel.guardar();
 
 /* ---------- EDITAR MENU ---------- */
 let edit={p:{},off:[],add:[],ord:{},cp:{},coff:[],cadd:[],cord:[]}, sujo=false;
@@ -1458,12 +1316,14 @@ async function gravarMenu(){
     estão NO SERVIDOR: assim um /admin aberto há dias noutro aparelho não desliga sem querer uma campanha. */
  try{
   const r0=await fetch(PROMO_API+"/menu-edit"), d0=await r0.json();
-  if(!d0.erro && d0.edit && d0.edit.p){
+  if(d0._offline||d0.erro||!d0.edit)throw Error();
+  EPStock.copiarConfig(edit.ord,d0.edit.ord);
+  if(d0.edit.p){
    Object.keys(edit.p).forEach(k=>{ if(k.indexOf("__cfg:")===0) delete edit.p[k]; });
    Object.keys(d0.edit.p).forEach(k=>{ if(k.indexOf("__cfg:")===0) edit.p[k]=d0.edit.p[k]; });
    desenharCfg();
   }
- }catch(e){}
+ }catch(e){alert("Não foi possível confirmar o stock atual. Tente novamente.");return;}
  try{
   const r=await fetch(PROMO_API+"/menu-set?key="+encodeURIComponent(KEY),
    {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(edit)});
@@ -1492,10 +1352,9 @@ function verAba(q){
  });
  $("btnGravar").style.display = (q==="men")?"block":"none";
  $("btnStock").style.display  = (q==="stk")?"block":"none";
- $("btnRepor").style.display  = (q==="esg")?"block":"none";
  if(q==="ped") carregarPedidos();
  if(q==="men") desenharMenu();
- if(q==="stk") carregarStock();
+ if(q==="stk"||q==="esg") carregarStock();
  if(q==="his") hisAbrir();
  if(q==="can") canCarregar();
 }
@@ -2117,23 +1976,6 @@ async function mudar(id,st){
   if(d.erro){ alert(d.erro); return; }
  }catch(e){ alert("Não foi possível guardar."); return; }
  carregarPedidos();
-}
-
-async function alternar(ci,ii){
- const nome = MENU[ci][1][ii].n;
- const off = fora.includes(nome);
- const r = await pedir("/soldout-set?item="+encodeURIComponent(nome)+"&on="+(off?"0":"1"));
- if(!r || r.erro){ alert((r&&r.erro)||"Não foi possível guardar. Tente outra vez."); return; }
- fora = (r.itens || []).map(nomeAtual);
- desenhar();
-}
-
-async function limparTudo(){
- if(!confirm("Repor todos os produtos E todos os extras como disponíveis?")) return;
- const r = await pedir("/soldout-set?limpar=1");
- if(!r || r.erro){ alert((r&&r.erro)||"Não foi possível."); return; }
- fora = (r.itens || []).map(nomeAtual);
- desenhar();
 }
 
 /* ================= APP: alerta, vibração, ecrã aceso ================= */

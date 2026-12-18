@@ -214,7 +214,7 @@ async function copiaPedidos(u){
 function daCache(cam, u, c){
   const deHoje = c.dia === hojeISO();
   if (cam === "/orders" && !u.searchParams.get("dia")) return deHoje ? c.corpo : {pedidos: []};
-  if (cam === "/stock-dia") return deHoje ? c.corpo : {itens: {}};
+  if (cam === "/stock-dia") return (deHoje || c.corpo.continuo) ? c.corpo : {itens: {}};
   if (cam === "/soldout")   return deHoje ? c.corpo : {itens: []};
   if (cam === "/soldout-set") return {itens: deHoje ? ((c.corpo && c.corpo.itens) || []) : []};
   return c.corpo;
@@ -272,7 +272,7 @@ async function vistaEsgotados(base){
   return [...s];
 }
 async function baseCache(caminho, vazio){
-  try { const c = await idb.get("cache", API + caminho); if (c && c.dia === hojeISO()) return c.corpo.itens || vazio; } catch(e){}
+  try { const c = await idb.get("cache", API + caminho); if (c && (c.dia === hojeISO() || c.corpo.continuo)) return c.corpo.itens || vazio; } catch(e){}
   return vazio;
 }
 
@@ -418,8 +418,7 @@ async function enviarOp(op, fila, codigos){
         /* o servidor guarda o pedido no dia que vier em "dia" (senão, no dia em que o recebe):
            assim uma venda de ontem enviada hoje conta no fecho de ONTEM */
         if (!corpo.dia) corpo.dia = op.dia;
-        /* o servidor desconta o stock sempre no stock de HOJE: uma venda de outro dia não lhe pode mexer */
-        if (op.dia !== hojeISO()) corpo.stock = {};
+        /* As baixas também se aplicam ao stock contínuo após a meia-noite. */
         if (Date.now() - op.t > 5 * 60000)
           corpo.notas = (corpo.notas || "") + " · 📴 feito às " + op.hora +
             (op.dia !== hojeISO() ? " de " + op.dia.split("-").reverse().join("/") : "") + " sem internet";
@@ -447,8 +446,8 @@ async function enviarOp(op, fila, codigos){
     }
 
     /* operações sobre um pedido / stock / esgotados */
-    /* stock e esgotados são do dia: correcções de um dia que já passou não se aplicam ao de hoje */
-    if ((op.k === "baixa" || op.k === "esg") && op.dia !== hojeISO()){ await idb.del("fila", op.n); return "ok"; }
+    /* A fila antiga de esgotados é diária. As correções de quantidade são permanentes. */
+    if (op.k === "esg" && op.dia !== hojeISO()){ await idb.del("fila", op.n); return "ok"; }
     const u = new URL(op.url);
     if (op.alvo && op.alvo.indexOf("off-") === 0){
       const m = (await mapaIds())[op.alvo];

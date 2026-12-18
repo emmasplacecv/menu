@@ -147,10 +147,13 @@
   function erroTxt(c) { var k = "e_" + c; return (TX.pt[k] ? T(k) : (c || T("e_rede"))); }
   async function carregar() {
     if (!sessao) return;
-    var d = await pedir("conta-eu", { sessao: sessao });
+    var origem = sessao, d = await pedir("conta-eu", { sessao: origem });
+    if (origem !== sessao) return;
     if (d && d.ok) { conta = d.conta; trocar = !!d.trocar; nomeGuardado = conta.nome; guardarLocal(); if (trocar) vista = "senha"; }
     else if (d && d.erro === "sessao") saiu();
     tudo();
+    return !!(d && d.ok && d.conta);
+
   }
 
   /* ---------------- desenho ---------------- */
@@ -237,8 +240,9 @@
       '</div><button class="go" type="submit"' + (ocupado ? " disabled" : "") + '>' + (ocupado ? T("aguarde") : T("guardar")) + '</button></form>' +
       '<div class="lbl">' + T("hist") + '</div>';
     var hs = conta.hist || [];
-    h += hs.length ? hs.map(function (p) {
-      return '<div class="c-ped"><div><span>' + dataC(p.t) + ' · ' + (p.total | 0) + ' ECV</span><em class="' + E(p.est) + '">' + T(TX.pt[p.est] ? p.est : "aguarda") + '</em></div><p>' + (p.itens || []).map(E).join("<br>") + '</p></div>';
+    if(hs.length)h=h.replace('<form data-f="guardar"', '<button type="button" class="c-hist-atalho" data-a="hist">'+E(T("hist"))+' ↓</button><form data-f="guardar"');
+    h += hs.length ? hs.map(function (p, pos) {
+      return '<div class="c-ped"><div><span>' + dataC(p.t) + ' · ' + (p.total | 0) + ' ECV</span><em class="' + E(p.est) + '">' + T(TX.pt[p.est] ? p.est : "aguarda") + '</em></div><p>' + (p.itens || []).map(E).join("<br>") + '</p><button class="c-repetir" type="button" data-a="repetir" data-v="' + pos + '">↻ ' + E(TS("repetir")) + '</button></div>';
     }).join("") : '<div class="c-nota">' + T("semhist") + '</div>';
     h += '<div class="c-links"><button type="button" data-a="vista" data-v="senha">' + T("mudar") + '</button><button type="button" data-a="sair">' + T("sair") + '</button><button type="button" class="per" data-a="vista" data-v="apagar">' + T("apagar") + '</button></div>' +
       '<button class="gs" type="button" data-a="fechar">' + T("voltar") + '</button>';
@@ -292,7 +296,7 @@
   function tudo() { desenhar(); desenharBotao(); desenharChk(); }
 
   /* ---------------- acções ---------------- */
-  function abrir() { msg = null; if (sessao && !conta) carregar(); desenhar(); show("contaSheet"); folha.scrollTop = 0; }
+  function abrir() { msg = null; if (sessao) carregar(); desenhar(); show("contaSheet"); folha.scrollTop = 0; }
   function usar(cod) {
     var o = conta && (conta.ofertas || []).filter(function (x) { return x.c === cod; })[0];
     if (!o) return;
@@ -358,9 +362,65 @@
       tudo();
     }
   }
+  // O histórico do servidor contém as linhas da cozinha em português.
+  // Só se aceitam nomes e opções que ainda existam no menu.
+  function linhaAnterior(texto) {
+    const r=/^(\d{1,3})x (.+)$/.exec(String(texto));
+    if(!r||+r[1]<1||+r[1]>99||String(texto).length>=120)return null;
+    const q=+r[1], linha=r[2], m={};
+    if(linha.startsWith("Combo ")){
+      const c=COMBOS.find(c=>linha==="Combo "+c.n||linha.startsWith("Combo "+c.n+" ("));
+      return c?{q,n:"Combo "+c.n,m:{combo:c.n}}:null;
+    }
+    const par=linha.lastIndexOf(" (");
+    const n=nomeAtual(par<0?linha:linha.slice(0,par)), f=acharItem(n);
+    if(!f)return null;
+    const i=f.item, opts=par<0?[]:linha.slice(par+2,-1).split(", ");
+    if(i.top){m.top=[];m.xt=[];}
+    for(const o of opts){
+      if(i.top){
+        if(o==="SÓ AÇAÍ")continue;
+        if(i.top.includes(o)){m.top.push(o);continue;}
+        const xt=xtTodos(i).find(x=>(premDe(x)?x:"topping de "+x.toLowerCase())===o);
+        if(!xt)return null;
+        m.xt.push(xt);continue;
+      }
+      if(o==="Grande"||o==="Médio"){m.size=o==="Grande"?"G":"M";continue;}
+      const leite=LEITES.find(x=>"leite "+x[0].toLowerCase()===o);
+      if(leite&&f.cat.milk&&!i.nm){m.milk=leite[0];continue;}
+      const molho=MOLHOS_SALADA.find(x=>(x==="Sem molho"?"sem molho":"molho "+x.toLowerCase())===o);
+      if(molho&&temMolho(i)){m.molho=molho;continue;}
+      const extra=(f.cat.extras||[]).find(x=>x[0].toLowerCase()===o);
+      if(extra){(m.extras??=[]).push(extra[0]);continue;}
+      const chave=o.startsWith("sem ")?"sem":"com";
+      const op=(i[chave]||[]).find(x=>chave+" "+x.toLowerCase()===o);
+      if(!op)return null;
+      (m[chave]??=[]).push(op);
+    }
+    if(i.g&&!m.size)m.size="M";
+    return {q,n,m};
+  }
+  async function repetirConta(pos){
+    const p=conta?.hist?.[pos];
+    if(!p||ocupado)return;
+    if(cart.length&&!confirm("Substituir os artigos no carrinho por este pedido?"))return;
+    ocupado=true;
+    try{
+      await _menuPronto;
+      if(!await carregarEsgotados(true))return alert("Verifique a ligação e tente novamente.");
+      const items=(p.itens||[]).map(linhaAnterior);
+      if(!items.length||items.some(x=>!x))return alert("O menu mudou. Escolha novamente os artigos deste pedido.");
+      if(p.itens.length===12&&!confirm("O histórico guarda até 12 linhas por pedido. Confirme os artigos no carrinho antes de enviar."))return;
+      if(!conta||!sessao)return;
+      closeAll();
+      repetirItensEP({items,mode:p.modo});
+    }finally{ocupado=false;}
+  }
   function clique(ev) {
     var b = ev.target.closest("[data-a]"); if (!b) return;
     var a = b.getAttribute("data-a"), v = b.getAttribute("data-v");
+    if (a === "hist") { folha.querySelector(".c-ped")?.scrollIntoView({block:"center",behavior:"smooth"}); return; }
+    if (a === "repetir") return repetirConta(+v);
     if (a === "abrir") return abrir();
     if (a === "fechar") return closeAll();
     if (a === "usar") return usar(b.getAttribute("data-c"));
@@ -451,6 +511,13 @@
   }
   window.EP_CONTA = {
     sessao: function () { return sessao; },
+    confirmar: async function () {
+      if (!sessao) return true;
+      if (await carregar()) return true;
+      alert(sessao ? "Não foi possível confirmar a sua conta. Tente novamente." : "A sessão terminou. Volte a entrar para acumular pontos e guardar o pedido.");
+      if (!sessao) abrir();
+      return false;
+    },
     depoisDoPedido: function () { if (sessao) setTimeout(carregar, 1200); },
     abrir: function () { if (folha) abrir(); },
     prova: prova, telLimpo: telLimpo

@@ -68,3 +68,11 @@
     try { localStorage.setItem("ep_app_instalada", String(Date.now())); W.dispatchEvent(new CustomEvent("ep-instalar")); } catch (e) { }
   });
 })();
+
+/* Componentes de disponibilidade partilhados com os painéis, pela ordem de carregamento. */
+for(const urlStock of ["/stock.js?v=1","/stock-cliente.js?v=1"]){
+  const scriptStock=document.createElement("script");
+  scriptStock.async=false;
+  scriptStock.src=urlStock;
+  document.head.appendChild(scriptStock);
+}

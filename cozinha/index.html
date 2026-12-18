@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest-cozinha.json">
-<script src="/painel-offline.js?v=1"></script>
+<script src="/painel-offline.js?v=2"></script>
 <meta name="theme-color" content="#1F4A38">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -232,6 +232,8 @@ h1{font-family:'Playfair Display',serif;font-size:24px;letter-spacing:-.2px;}
  #stockLista .scat:first-child{margin-top:0;}
 }
 </style>
+<script src="/stock.js?v=1"></script>
+<link rel="stylesheet" href="/stock.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -276,27 +278,20 @@ h1{font-family:'Playfair Display',serif;font-size:24px;letter-spacing:-.2px;}
       <b>indisponível em todo o lado</b> (site, Vendas e aqui).
     </div>
     <div class="semstk" style="margin-bottom:10px;line-height:1.45">Quadrado vazio = sem controlo de quantidade nesse produto. O −1 é só para correcções (partiu-se, ofereceu-se, contou-se mal). Precisa de internet para guardar.</div>
-    <div class="buscabox" id="buscabox">
-      <input class="fld" id="fBuscaStk" placeholder="Pesquisar produto…" oninput="pesquisarStk(this.value)">
-      <button onclick="limparBuscaStk()" aria-label="Limpar pesquisa">×</button>
-    </div>
+    <input class="fld" id="fBuscaStk" type="search" aria-label="Pesquisar stock" placeholder="Pesquisar produto, fruta ou extra…">
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0">
       <span id="estadoContinuo" role="status" style="flex:1;min-width:165px;font-size:14px"></span>
-      <button id="stockZero" type="button" disabled onclick="zerarStockEP()" style="padding:12px 16px;border-radius:12px;border:1px solid #a82d33;color:#96272d;background:#fff;font-weight:600;cursor:pointer">Pôr stock a zero</button>
+      <button id="stockZero" type="button" disabled onclick="EPpainel.executar(zerarStockEP)" style="padding:12px 16px;border-radius:12px;border:1px solid #a82d33;color:#96272d;background:#fff;font-weight:600;cursor:pointer">Pôr stock a zero</button>
     </div>
-    <div id="stockLista"></div>
-    <div class="exsep">Extras — só TEM / ACABOU</div>
-    <div class="avisoStk">
-      Toppings, fruta, leites, xaropes e extras dos sumos. Em <b>ACABOU</b>, o extra fica
-      <b>bloqueado no site e nas Vendas</b> e ninguém o pode escolher. Volta sozinho ao
-      <b>TEM</b> à meia-noite. As quantidades são independentes.
-    </div>
-    <div id="extrasLista"></div>
+    <div class="avisoStk">ACABOU mantém o produto indisponível até reposição manual. Quando aparece GESTÃO, só a Gestão pode reativar. Alterar a quantidade mantém o bloqueio.</div>
+    <div id="stockLista" class="ep-stock"></div>
+
   </div>
 </div>
 
 </div>
 
+<script src="/stock-painel.js?v=1"></script>
 <script>
 /* Substitua pelo URL do seu Worker (o mesmo do menu). */
 const PROMO_API="https://wispy-cherry-ee2e.joaomleal88.workers.dev";
@@ -499,7 +494,14 @@ function atrasado(slot){
    Categorias com leite: a lista da Gestão (ord["__cat:leite"]) ou, sem ela, LEITE_PADRAO — as mesmas do site e das /vendas. */
 const LEITE_PADRAO = ["BEBIDAS QUENTES","MATCHA & COCO","BEBIDAS FRIAS","SMOOTHIES/ MILKSHAKE/ BATIDOS"];
 const SEM_LEITE = ["Espresso","Espresso Duplo","Americano","Matcha de Maracujá Gasoso"];   // 19-11: o matcha gasoso não leva leite
-let catLeite = LEITE_PADRAO.slice();
+let catLeite = LEITE_PADRAO.slice(), MENU_STK=[];
+async function aplicarMenuStk(){
+ try{
+   const {edit}=await (await fetch(PROMO_API+"/menu-edit",{cache:"no-store"})).json();
+   MENU_STK=await EPStock.catalogo(migrarNomes(edit||{}));
+   if(edit?.ord?.["__cat:leite"])catLeite=edit.ord["__cat:leite"].map(n=>n.toUpperCase());
+ }catch(e){}
+}
 function levaLeite(nome){
   const n = String(nome||"").trim();
   if(SEM_LEITE.includes(n) || /^combo /i.test(n) || /^açaí$/i.test(n)) return false;
@@ -801,24 +803,6 @@ if("serviceWorker" in navigator){
 
 
 
-/* ---------- STOCK DO DIA ---------- */
-/* 19-10-2026: lista igual à da Gestão e das Vendas (antes faltava a categoria AÇAÍ & ÁGUA DE COCO).
-   Ao mudar produtos/categorias no código do site, actualizar também aqui, no /admin e em /vendas. */
-const MENU_STK = [["BEBIDAS QUENTES", [{"n": "Espresso", "m": 85}, {"n": "Espresso Duplo", "m": 150}, {"n": "Latte Clássico", "m": 150, "g": 175, "d": "meia de leite"}, {"n": "Americano", "m": 150, "g": 175}, {"n": "Cappuccino", "m": 175, "g": 200}, {"n": "Mocha", "m": 200, "g": 225}, {"n": "Latte de Caramelo", "m": 200, "g": 225}]], ["MATCHA & COCO", [{"n": "Iced Matcha Latte", "m": 400, "g": 450}, {"n": "Matcha Crème Frappuccino", "m": 450, "g": 500}, {"n": "Raw Coconut Latte", "m": 450, "g": 500}, {"n": "Iced Caramel Macchiato", "m": 450, "g": 500, "d": "com leite de coco"}, {"n": "Matcha de Maracujá Gasoso", "m": 425, "d": "matcha e maracujá fresco com gás, com gelo · sem leite"}]], ["AÇAÍ & ÁGUA DE COCO", [{"n": "Açaí", "m": 950, "d": "copo de 355 ml · preços nas três linhas abaixo"}]], ["BEBIDAS FRIAS", [{"n": "Iced Latte", "m": 225, "g": 250}, {"n": "Café Instantâneo Gelado", "m": 275, "g": 300}, {"n": "Frappé Clássico", "m": 275, "g": 300}, {"n": "Frappé de Chocolate", "m": 325, "g": 350}, {"n": "Frappé de Caramelo", "m": 350, "g": 375}, {"n": "Iced Latte de Caramelo", "m": 350, "g": 375}, {"n": "Iced Mocha", "m": 350, "g": 375}, {"n": "Latte Espanhol", "m": 350, "d": "espresso, leite e leite condensado, com gelo"}]], ["SUMOS NATURAIS", [{"n": "Sumo de Laranja", "m": 475, "d": "473 ml"}, {"n": "Sumo de Ananás", "m": 475, "d": "473 ml"}, {"n": "Sumo de Maracujá", "m": 475, "d": "473 ml"}]], ["DONUTS & MUFFINS", [{"n": "Muffin de Laranja", "m": 125}, {"n": "Muffin de Chocolate", "m": 150}, {"n": "Donut de Chocolate", "m": 150}, {"n": "Donut de Doce de Leite", "m": 150}]], ["MERENDA & PÃO RECHEADO", [{"n": "Merenda Mista", "m": 175, "d": "fiambre, queijo"}, {"n": "Merenda de Chouriço", "m": 175, "d": "chouriço, queijo"}, {"n": "Pão Recheado de Frango", "m": 225, "d": "rúcula, queijo, tomate"}, {"n": "Pão Recheado de Atum", "m": 250, "d": "queijo, tomate"}, {"n": "Pão Recheado Caprese", "m": 225, "d": "queijo, tomate, molho pesto"}]], ["TOSTAS & WRAPS", [{"n": "Tosta com Manteiga", "m": 120}, {"n": "Tosta de Fiambre", "m": 170}, {"n": "Tosta de Queijo", "m": 170}, {"n": "Tosta Mista", "m": 200}, {"n": "Wrap de Frango", "m": 425}, {"n": "Wrap de Atum", "m": 450}]], ["ALMOÇO", [{"n": "Sopa do Dia", "m": 300, "d": "pergunte a opção!"}, {"n": "Salada Fria de Frango", "m": 450, "d": "massa espiral, legumes, molho leve"}, {"n": "Salada Fria de Atum", "m": 475, "d": "massa espiral, legumes, molho leve"}, {"n": "Poke Bowl de Frango", "m": 650}, {"n": "Poke Bowl de Salmão", "m": 700}, {"n": "Poke Bowl de Atum", "m": 725}]]];
-/* 19-10-2026: quantidade em TODAS as categorias menos as bebidas feitas na hora.
-   Antes era uma lista fechada de comidas: o açaí, a água de coco e as categorias novas do /admin ficavam de fora.
-   A MESMA lista está no /admin (separador Stock): mudar nos dois. */
-const CAT_SEM_QTD = ["BEBIDAS QUENTES","MATCHA & COCO","BEBIDAS FRIAS","SUMOS NATURAIS"];
-let stock = {}, fora = [];
-
-function controlaQtd(cat){
-  const n = String(cat||"").replace(/&amp;/g,"&").trim().toUpperCase();
-  return !CAT_SEM_QTD.includes(n) && !CAT_FEITA_NA_HORA.test(n);
-}
-/* 21-10-2026: categorias de bebidas batidas criadas no /admin (milkshakes, smoothies, batidos) são feitas na hora:
-   sem quantidade, só TEM / ACABOU — como as outras bebidas. A MESMA regra está no /admin. */
-const CAT_FEITA_NA_HORA = /MILKSHAKE|SMOOTHIE|BATIDO/;
-
 function verSeccao(q){
   const p = (q === "ped");
   document.getElementById("secPed").style.display = p ? "block" : "none";
@@ -832,7 +816,7 @@ let aZerarEP=false, leituraEP=0;
 async function zerarStockEP(){
  const btn=document.getElementById("stockZero");
  if(btn.disabled||aZerarEP||!KEY)return;
- if(_aEditar){alert("Guarde a quantidade antes de continuar.");return}
+
  aZerarEP=true;btn.disabled=true;leituraEP++;
  try{
   const r=await fetch(PROMO_API+"/stock-dia",{cache:"no-store"});
@@ -844,267 +828,12 @@ async function zerarStockEP(){
   const res=await fetch(PROMO_API+"/stock-zero",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:KEY,confirmar:"ZERAR_CONTROLADOS",itens:d.itens})});
   const dados=await res.json();
   if(!res.ok||!dados.ok||!dados.continuo||!dados.itens||Object.values(dados.itens).some(q=>q!==0))throw Error(dados.erro||"Operação não confirmada.");
-  stock=chavesAtuais(dados.itens);desenharStock();
+  await carregarStock();
   document.getElementById("estadoContinuo").textContent="Stock a zero. Introduza as novas quantidades quando disponíveis.";
  }catch(e){alert(e.message||"Verifique a ligação e o stock antes de tentar novamente.")}
  finally{aZerarEP=false;btn.disabled=false}
 }
-async function carregarStock(){
-  if(aZerarEP)return;
-  const seq=++leituraEP;
-  await aplicarMenuStk();
-  if(_aEditar) return;
-  try{
-    const [r1, r2] = await Promise.all([
-      fetch(PROMO_API + "/stock-dia",{cache:"no-store"}).then(r => r.json()).catch(() => ({})),
-      fetch(PROMO_API + "/soldout").then(r => r.json()).catch(() => ({}))
-    ]);
-    if(seq!==leituraEP||aZerarEP||_aEditar)return;
-    document.getElementById("stockZero").disabled=!r1.continuo||!r1.itens;
-    document.getElementById("estadoContinuo").textContent=!r1.itens?"Sem ligação ao stock.":r1.continuo?"As quantidades passam para o dia seguinte.":"Stock diário. A reposição manual aguarda atualização do servidor.";
-    if(!r1.itens)return;
-    stock = chavesAtuais(r1.itens);
-    fora  = (r2.itens || []).map(nomeAtual);
-  }catch(e){}
-  desenharStock();
-}
-
-/* pesquisa sem distinguir acentos ou maiúsculas: "acai" encontra "Açaí" */
-function normalizar(s){ return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); }
-
-let buscaStk="";
-function pesquisarStk(v){
-  buscaStk = normalizar(v.trim());
-  document.getElementById("buscabox").classList.toggle("tem", buscaStk.length>0);
-  desenharStock();
-}
-function limparBuscaStk(){ document.getElementById("fBuscaStk").value=""; pesquisarStk(""); }
-
-function desenharStock(){
-  let h = "", achou = false, titBebidas = false;
-  /* primeiro o que tem quantidade (comida, açaí…), depois as bebidas feitas na hora (só TEM / ACABOU) */
-  const ordem = MENU_STK.map((c, ci) => ci).sort((a, b) => (controlaQtd(MENU_STK[b][0]) - controlaQtd(MENU_STK[a][0])) || (a - b));
-  ordem.forEach(ci => {
-    const [cat, itens] = MENU_STK[ci];
-    const qtd = controlaQtd(cat);
-    const filtrados = itens
-      .map((it, ii) => ({ it, ii }))
-      .filter(({it}) => !buscaStk || normalizar(it.n).includes(buscaStk));
-    if(!filtrados.length) return;
-    achou = true;
-    if(!qtd && !titBebidas){ titBebidas = true; h += `<div class="sbeb">Bebidas feitas na hora — só TEM / ACABOU</div>`; }
-    h += `<div class="scat">${rotCat(cat)}</div>`;
-    if(!qtd){
-      /* 21-10-2026: bebidas feitas na hora — sem quantidade, mas a Cozinha pode marcar ACABOU
-         (ex.: acabou o maracujá). Antes estas categorias nem apareciam aqui. */
-      filtrados.forEach(({it, ii}) => {
-        const marcado = fora.includes(it.n);
-        h += `<div class="srow beb${marcado ? " zero" : ""}">
-          <div class="sn">${it.n}<div class="semstk">${marcado ? '<span style="color:var(--vermelho);font-weight:700">acabou — indisponível</span>' : "feito na hora · sem quantidade"}</div></div>
-          <button class="stog ${marcado ? "no" : "on"}" onclick="alternarItem(${ci},${ii})">${marcado ? "ACABOU" : "TEM"}</button>
-        </div>`;
-      });
-      return;
-    }
-    filtrados.forEach(({it, ii}) => {
-      const q = stock[it.n];
-      const temStock = (q !== undefined);
-      const zero = temStock && q <= 0;
-      const marcado = fora.includes(it.n);
-      const inactivo = zero || marcado;
-      /* (M)/(G) a negrito quando o produto tiver os dois tamanhos */
-      /* uma só linha de stock cobre os dois tamanhos, por isso mostra ambos juntos */
-      const tam = it.g ? `<span class="tam">(M)(G)</span> ` : "";
-      h += `<div class="srow${inactivo ? " zero" : ""}">
-        <div class="sn">${tam}${it.n}${!temStock ? '<div class="semstk">sem quantidade definida</div>' : (zero ? '<div class="semstk" style="color:var(--vermelho);font-weight:700">acabou — indisponível</div>' : "")}</div>
-        <form class="sqf" onsubmit="event.preventDefault();definirQtd(${ci},${ii},this.q.value)">
-          <input class="sqi" name="q" value="${temStock ? q : ""}" placeholder="—" inputmode="numeric" pattern="[0-9]*" maxlength="3"
-                 aria-label="Quantidade de ${esc(it.n)}" onfocus="_aEditar=true;this.select()" onblur="_aEditar=false">
-          <button class="sok" type="submit">OK</button>
-        </form>
-        <button class="sminus" onclick="baixar(${ci},${ii})" ${(!temStock || zero) ? "disabled" : ""} title="só para correcções — as vendas já descontam sozinhas">−1</button>
-        <button class="stog ${marcado ? "no" : "on"}" onclick="alternarItem(${ci},${ii})">${marcado ? "ACABOU" : "TEM"}</button>
-      </div>`;
-    });
-  });
-  if(!achou) h = '<div class="vazio">Nenhum produto encontrado.</div>';
-  document.getElementById("stockLista").innerHTML = h;
-  desenharExtras();
-}
-
-/* ============================================================
-   EXTRAS DO DIA — TEM / ACABOU (03-11-2026)
-   Guardam-se na MESMA lista do dia que os produtos esgotados (/soldout), com a chave
-   "@x:<tipo>:<nome>". Por isso apagam-se sozinhos à meia-noite, como os produtos, e
-   o servidor não precisou de nenhuma função nova.
-   O site e as /vendas lêem as mesmas chaves e bloqueiam o extra.
-   >>> QUANDO SE ACRESCENTA UM EXTRA NOVO AO MENU, acrescenta-se aqui também (e no site
-       e nas /vendas, que geram a chave a partir dos seus próprios dados). <<<
-   tipos: acai (vai incluído) · acaix (topping extra pago) · leite · extra (sumos) · sem (xaropes) */
-const EX_PRE = "@x:";
-const exK = (tipo, nome) => EX_PRE + tipo + ":" + nome;
-const EX_GRUPOS = [
-  { t: "AÇAÍ — o que leva (incluído)", tipo: "acai",
-    l: ["Granola", "Leite em pó", "Leite condensado", "Banana", "Morango", "Frutos vermelhos", "Kiwi"] },
-  { t: "AÇAÍ — toppings extra (+50)", tipo: "acaix", l: ["Caramelo", "Chocolate", "Morango"] },
-  { t: "AÇAÍ — GRANOLA DUBAI (+100)", tipo: "acaix", l: ["Granola Dubai"] },
-  { t: "LEITE À ESCOLHA (+100)", tipo: "leite", l: ["Aveia", "Coco", "Soja", "Amêndoa", "Sem lactose"] },
-  { t: "EXTRAS DOS SUMOS (+50)", tipo: "extra", l: ["Gengibre", "Hortelã"] },
-  { t: "XAROPES", tipo: "sem", l: ["Xarope de baunilha"] }
-];
-function desenharExtras(){
-  const alvo = document.getElementById("extrasLista");
-  if(!alvo) return;
-  let h = "", achou = false;
-  EX_GRUPOS.forEach(g => {
-    const l = g.l.filter(n => !buscaStk || normalizar(n).includes(buscaStk));
-    if(!l.length) return;
-    achou = true;
-    h += `<div class="scat">${g.t}</div>`;
-    l.forEach(n => {
-      const marcado = fora.includes(exK(g.tipo, n));
-      /* a granola e o leite em pó mandam no preço do açaí: avisa-se aqui para ninguém
-         marcar os dois sem saber o que isso faz ao preço */
-      const peso = (g.tipo === "acai" && (n === "Granola" || n === "Leite em pó"))
-        ? '<div class="semstk">se acabarem os dois, o açaí fica a 950 ECV (sem agravamento)</div>' : "";
-      h += `<div class="srow beb${marcado ? " zero" : ""}">
-        <div class="sn">${esc(n)}<div class="semstk">${marcado
-          ? '<span style="color:var(--vermelho);font-weight:700">acabou — bloqueado no site e nas Vendas</span>'
-          : "disponível"}</div>${peso}</div>
-        <button class="stog ${marcado ? "no" : "on"}" onclick="alternarExtra('${g.tipo}','${esc(n).replace(/'/g,"\\'")}')">${marcado ? "ACABOU" : "TEM"}</button>
-      </div>`;
-    });
-  });
-  alvo.innerHTML = achou ? h : '<div class="vazio">Nenhum extra encontrado.</div>';
-}
-async function alternarExtra(tipo, nome){
-  const chave = exK(tipo, nome);
-  const marcado = fora.includes(chave);
-  try{
-    const r = await fetch(PROMO_API + "/soldout-set?key=" + encodeURIComponent(KEY) +
-                          "&item=" + encodeURIComponent(chave) + "&on=" + (marcado ? "0" : "1"),
-                          {method:"POST"});
-    const d = await r.json();
-    if(d.erro){ alert(d.erro); return; }
-    fora = (d.itens || []).map(nomeAtual);
-    try{ if(navigator.vibrate) navigator.vibrate(40); }catch(e){}
-    desenharStock();
-  }catch(e){ alert("Não foi possível guardar."); }
-}
-
-/* ---------- 15-10-2026: DEFINIR A QUANTIDADE DE HOJE ----------
-   Guarda só este produto no servidor (não mexe nos outros nem nas baixas das vendas).
-   Servidor ainda sem a função nova ("stock-item"): para produtos que já têm quantidade,
-   faz a diferença com uma correcção (stock-baixa); para começar/deixar de controlar, avisa. */
-let _aEditar = false;
-async function definirQtd(ci, ii, v){
-  if(aZerarEP)return;
-  const nome = MENU_STK[ci][1][ii].n;
-  const s = String(v).trim();
-  if(s !== "" && !/^\d{1,3}$/.test(s)){ alert("Escreva um número (0, 1, 2 …) ou deixe vazio para não controlar."); desenharStock(); return; }
-  const novo = (s === "") ? null : parseInt(s, 10);
-  const antes = stock[nome];
-  _aEditar = false;
-  if((antes === undefined && novo === null) || antes === novo){ desenharStock(); return; }
-  try{
-    let r = await fetch(PROMO_API + "/stock-item?key=" + encodeURIComponent(KEY) + "&item=" + encodeURIComponent(nome) +
-                        "&q=" + (novo === null ? "" : novo), {method:"POST"});
-    let d = await r.json();
-    if(d.erro === "Escreva um código."){                       // servidor ainda não actualizado
-      if(antes === undefined || novo === null){
-        alert("O servidor ainda não foi actualizado.\n\nPor agora, para começar ou deixar de controlar um produto, use a Gestão (separador Stock).");
-        desenharStock(); return;
-      }
-      r = await fetch(PROMO_API + "/stock-baixa?key=" + encodeURIComponent(KEY) + "&item=" + encodeURIComponent(nome) +
-                      "&n=" + (antes - novo), {method:"POST"});
-      d = await r.json();
-    }
-    if(d.erro){ alert(d.erro); carregarStock(); return; }
-    stock = chavesAtuais(d.itens || {});
-    /* pôs quantidade num produto marcado ACABOU: volta a TEM, senão continuava indisponível */
-    if(novo > 0 && fora.includes(nome)){
-      try{
-        const r2 = await fetch(PROMO_API + "/soldout-set?key=" + encodeURIComponent(KEY) + "&item=" + encodeURIComponent(nome) + "&on=0", {method:"POST"});
-        const d2 = await r2.json(); if(!d2.erro) fora = (d2.itens || []).map(nomeAtual);
-      }catch(e){}
-    }
-    try{ if(navigator.vibrate) navigator.vibrate(30); }catch(e){}
-    desenharStock();
-  }catch(e){ alert("Não foi possível guardar. Verifique a internet."); carregarStock(); }
-}
-
-/* produtos acrescentados ou retirados na Gestão (separador Menu) também aparecem aqui */
-let _menuStkOk = false;
-async function aplicarMenuStk(){
-  if(_menuStkOk) return;
-  try{
-    const d = await (await fetch(PROMO_API + "/menu-edit")).json();
-    const ed = d && !d.erro ? migrarNomes(d.edit || null) : null;
-    if(!ed) return;
-    const norm = s => String(s || "").replace(/&amp;/g, "&").trim().toUpperCase();
-    /* categorias criadas / retiradas no /admin (chaves "__cat:" dentro de ed.ord — as mesmas do site) */
-    const o = ed.ord || {}, lst = k => Array.isArray(o[k]) ? o[k] : [];
-    const novas = [];
-    lst("__cat:add").forEach(n => { n = String(n).replace(/[<>"]/g, "").trim();
-      if(n && !MENU_STK.some(x => norm(x[0]) === norm(n))){ const c = [n, []]; MENU_STK.push(c); novas.push(c); } });
-    (ed.add || []).forEach(a => {
-      const c = MENU_STK.find(x => norm(x[0]) === norm(a.c));
-      if(c && !c[1].some(i => i.n === a.n)) c[1].push({n: a.n, m: a.m});
-    });
-    /* 22-10-2026: milkshakes de framboesa e groselha (no código, como no site e nas /vendas) */
-    { const sc = MENU_STK.find(x => /MILKSHAKE|SMOOTHIE|BATIDO/.test(norm(x[0])));
-      if(sc) [["Milkshake de Framboesa",400],["Milkshake de Groselha",400]].forEach(([n,m]) => { if(!sc[1].some(i => i.n === n)) sc[1].push({n, m}); }); }
-    if(Array.isArray(o["__cat:leite"])) catLeite = o["__cat:leite"].map(norm);
-    const off = ed.off || [];
-    if(off.length) MENU_STK.forEach(c => { c[1] = c[1].filter(i => !off.includes(i.n)); });
-    const catOff = lst("__cat:off").map(norm);
-    for(let i = MENU_STK.length - 1; i >= 0; i--){
-      const c = MENU_STK[i];
-      if(catOff.includes(norm(c[0])) || (novas.includes(c) && !c[1].length)) MENU_STK.splice(i, 1);
-    }
-    _menuStkOk = true;
-  }catch(e){}
-}
-/* com o separador Stock aberto, vai buscando as baixas das vendas (sem estragar o que se está a escrever) */
-setInterval(() => {
-  const sec = document.getElementById("secStk");
-  if(sec && sec.style.display !== "none" && document.visibilityState === "visible" && !_aEditar && KEY) carregarStock();
-}, 15000);
-
-/* Vendeu um: baixa imediata no ecrã, confirmação no servidor a seguir */
-async function baixar(ci, ii){
-  if(aZerarEP)return;
-  const nome = MENU_STK[ci][1][ii].n;
-  if(stock[nome] === undefined || stock[nome] <= 0) return;
-  stock[nome] = stock[nome] - 1;      // resposta imediata para quem está a servir
-  desenharStock();
-  try{ if(navigator.vibrate) navigator.vibrate(40); }catch(e){}
-  try{
-    const r = await fetch(PROMO_API + "/stock-baixa?key=" + encodeURIComponent(KEY) +
-                          "&item=" + encodeURIComponent(nome), {method:"POST"});
-    const d = await r.json();
-    if(d.erro){ alert(d.erro); carregarStock(); return; }
-    stock = d.itens ? chavesAtuais(d.itens) : stock;         // o servidor manda
-    desenharStock();
-  }catch(e){
-    alert("Sem ligação — a baixa não foi guardada.");
-    carregarStock();
-  }
-}
-
-async function alternarItem(ci, ii){
-  const nome = MENU_STK[ci][1][ii].n;
-  const marcado = fora.includes(nome);
-  try{
-    const r = await fetch(PROMO_API + "/soldout-set?key=" + encodeURIComponent(KEY) +
-                          "&item=" + encodeURIComponent(nome) + "&on=" + (marcado ? "0" : "1"),
-                          {method:"POST"});
-    const d = await r.json();
-    if(d.erro){ alert(d.erro); return; }
-    fora = (d.itens || []).map(nomeAtual);
-    desenharStock();
-  }catch(e){ alert("Não foi possível guardar."); }
-}
+function carregarStock(){return EPpainel.carregar(true);}
 
 /* ============ REGISTAR ESTE TELEMÓVEL PARA NOTIFICAÇÕES ============ */
 function b64uParaU8(s){
