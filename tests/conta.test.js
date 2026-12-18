@@ -64,6 +64,7 @@ test("criar conta: a password não sai do telemóvel; perfil, checkout e pedido 
     const daGestao = await page.evaluate(async src => { const f = new Function(src + "; return ctProva(ctTelLimpo('00238 9912233'), 'segredo-da-ana-1');"); return f(); }, fn);
     assert.equal(daGestao, certa, "Gestão e site têm de fazer a mesma prova");
     /* guardar dados de entrega */
+    await page.tap('#contaSheet [data-v="perfil"]');
     await page.tap('#contaSheet [data-a="modo"][data-v="entrega"]');
     await page.selectOption("#pZona", "Palmarejo"); await page.fill("#pMorada", "Rua 5");
     await page.tap('#contaSheet [data-a="piso"][data-v="1"]');
@@ -84,6 +85,7 @@ test("criar conta: a password não sai do telemóvel; perfil, checkout e pedido 
     assert.equal(ped.sessao, SESSAO);
     /* sair */
     await page.evaluate(() => { closeAll(); document.getElementById("contaBtn").click(); });
+    await page.tap('#contaSheet [data-v="perfil"]');
     await page.tap('#contaSheet [data-a="sair"]');
     assert.equal(await page.evaluate(() => localStorage.getItem("ep_conta")), null);
     assert.deepEqual(erros, []);
@@ -103,7 +105,10 @@ test("bebida grátis do cartão: só na categoria certa, desconta a mais cara at
     await page.waitForFunction(() => document.getElementById("contaBtn").classList.contains("oferta"));
     await page.tap("#contaBtn"); await page.waitForSelector("#contaSheet .c-oferta");
     assert.match(await page.textContent("#contaSheet .c-cartao"), /4/);
-    assert.equal(await page.locator("#contaSheet .c-ped img").count(), 0, "o histórico aparece como texto");
+    await page.tap('#contaSheet [data-v="hist"]');
+    assert.equal(await page.locator("#contaSheet .c-ped img[onerror]").count(), 0);
+    assert.equal(await page.locator("#contaSheet .c-ped img").count(), 2);
+    assert.match(await page.innerText("#contaSheet .c-ped"), /<img src=x/);
     /* sem bebida fria no pedido: não aplica */
     await page.evaluate(() => { closeAll(); abrirProduto("Latte Clássico"); confirmAdd(); closeAll(); openCheckout(); });
     await page.tap("#contaChk .of");
@@ -142,4 +147,39 @@ test("sem conta e no desenho antigo o site fica como era; a conta abre nas 5 lí
     assert.equal(await p2.evaluate(() => getComputedStyle(document.getElementById("contaBtn")).display !== "none" && !document.documentElement.classList.contains("nv")), true);
     assert.deepEqual(erros, []);
   } finally { await amb.fechar(); }
+});
+
+test("cartões, favoritos, seleção de oferta e revisão da quantidade e do tamanho", async () => {
+  const conta=Object.assign(contaNova(),{nome:"Miguel",tel:"9912233"});
+  conta.cartao.f={n:8,expira:Date.now()+864e5};
+  conta.ofertas=[{c:"OF-TEST-0001",k:"f",cat:"BEBIDAS FRIAS",v:350,ate:Date.now()+864e5}];
+  conta.hist=[{t:Date.now(),est:"confirmado",total:175,modo:"recolha",itens:["1x Cappuccino (Médio)"]}];
+  const amb=await abrir({contexto:TEL,servidor:{extra:servidorDeContas(conta).extra}});
+  try{
+    await amb.context.addInitScript(s=>localStorage.setItem("ep_conta",JSON.stringify({s})),SESSAO);
+    const {page,erros}=await pagina(amb);
+    page.setDefaultTimeout(6000);
+    await page.evaluate(()=>{closeAll();EP_CONTA.abrir()});
+    const sheet=page.locator("#contaSheet");
+    await sheet.locator(".ep-urgent").waitFor();
+    assert.equal(await sheet.locator(".ep-main .on").count(),8);
+    assert.match(await sheet.locator(".ep-favs").innerText(),/Cappuccino/);
+    await sheet.locator('[data-a="escolher"]').click();
+    assert.ok(await sheet.locator(".ep-favs").first().locator("button").count()>1);
+    await sheet.locator('[data-a="cartao"][data-v="m"]').click();
+    assert.match(await sheet.locator(".ep-main").innerText(),/matcha/i);
+    for(const lang of ["pt","en","de","nl","fr","pt"]){
+      await page.setViewportSize({width:320,height:700});
+      await page.evaluate(l=>setLang(l),lang);
+      assert.ok(await sheet.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    }
+    await sheet.locator('[data-v="hist"]').click();
+    await sheet.locator(".c-repetir").click();
+    await sheet.locator('[value="G"]').check();
+    await sheet.locator('[data-a="q"][data-v="1"]').click();
+    await sheet.locator('[data-f="rever"] .go').click();
+    await page.waitForSelector("#cartSheet.on");
+    assert.deepEqual(await page.evaluate(()=>cart.map(x=>[x.name,x.q,x.meta.size,x.price])),[["Cappuccino",2,"G",200]]);
+    assert.deepEqual(erros,[]);
+  }finally{await amb.fechar()}
 });

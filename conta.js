@@ -140,7 +140,7 @@
   }
   function guardarLocal() { try { if (sessao) localStorage.setItem(LS, JSON.stringify({ s: sessao, n: conta ? conta.nome : nomeGuardado, c: conta || null }));   /* 17-11-2026: a conta fica no telemóvel (abre sem rede) */ else localStorage.removeItem(LS); } catch (e) { } }
   function entrou(d) { sessao = d.sessao || sessao; if (d.conta) conta = d.conta; trocar = !!d.trocar; nomeGuardado = conta ? conta.nome : ""; ed = null; prefsPostas = false; guardarLocal(); vista = trocar ? "senha" : ""; }
-  function saiu() {
+  function saiu() { inicializarPainel();
     sessao = ""; conta = null; nomeGuardado = ""; ed = null; trocar = false; vista = ""; guardarLocal();
     try { if (promo && promo.tipo === "oferta") tirarPromo(); } catch (e) { }
   }
@@ -149,7 +149,7 @@
     if (!sessao) return;
     var origem = sessao, d = await pedir("conta-eu", { sessao: origem });
     if (origem !== sessao) return;
-    if (d && d.ok) { conta = d.conta; trocar = !!d.trocar; nomeGuardado = conta.nome; guardarLocal(); if (trocar) vista = "senha"; }
+    if (d && d.ok) { if(painel==="perfil")lerCampos();else ed=null; conta = d.conta; trocar = !!d.trocar; nomeGuardado = conta.nome; guardarLocal(); if (trocar) vista = "senha"; }
     else if (d && d.erro === "sessao") saiu();
     tudo();
     return !!(d && d.ok && d.conta);
@@ -175,12 +175,76 @@
       (c ? '<p class="cpriv">' + T("priv") + '</p>' : '<p class="cpriv">' + T("esqueci") + '</p>') +
       '</form><button class="gs" type="button" data-a="fechar">' + T("voltar") + '</button>';
   }
-  function htmlCartao(k) {
-    var c = (conta.cartao && conta.cartao[k]) || { n: 0 }, s = "";
-    for (var i = 1; i <= 9; i++) s += '<span class="' + (i <= c.n ? "on" : "") + '">' + (i <= c.n ? "✓" : i) + '</span>';
-    s += '<span class="pr">🎁</span>';
-    return '<div class="c-cartao' + (c.n ? "" : " z") + '"><b>' + T(k) + '</b><small>' + T("de9").replace("{n}", c.n) + '</small><div class="c-selos" aria-hidden="true">' + s + '</div><p>' +
-      (c.n ? T("sai").replace("{d}", dataC(c.expira)) : T("vazio")) + '</p></div>';
+  const fotosCartao = {f:'iced-latte-de-caramelo',q:'cappuccino',m:'iced-matcha-latte',s:'sumo-de-laranja',k:'milkshake-de-morango'};
+  const rotulos = {
+    pt:['Perfil','Os meus cartões','Os meus pedidos','Outros cartões','Como funciona?','Falta só uma bebida para ganhar a próxima!','Escolher bebida','As mais pedidas por si','Quantidade','Rever carrinho','Ver cartão','Preço por unidade','Oferta disponível','Diferença a pagar','Faltam {n} bebidas para ganhar a próxima.'],
+    en:['Profile','My cards','My orders','Other cards','How does it work?','One more drink to earn a free one!','Choose a drink','Your most ordered drinks','Quantity','Review cart','View card','Unit price','Reward available','Difference to pay','{n} more drinks to earn a free one.'],
+    fr:['Profil','Mes cartes','Mes commandes','Autres cartes','Comment ça marche ?','Encore une boisson pour en gagner une !','Choisir une boisson','Vos boissons préférées','Quantité','Voir le panier','Voir la carte','Prix unitaire','Cadeau disponible','Reste à payer','Encore {n} boissons pour en gagner une.'],
+    de:['Profil','Meine Karten','Bestellungen','Weitere Karten','Wie geht das?','Noch ein Getränk bis zum Gratisgetränk!','Getränk wählen','Am häufigsten bestellt','Menge','Warenkorb prüfen','Karte ansehen','Stückpreis','Prämie verfügbar','Aufpreis','Noch {n} Getränke bis zum Gratisgetränk.'],
+    nl:['Profiel','Mijn kaarten','Bestellingen','Andere kaarten','Hoe werkt het?','Nog één drankje voor een gratis drankje!','Drankje kiezen','Meest besteld','Aantal','Winkelwagen bekijken','Kaart bekijken','Prijs per stuk','Beloning beschikbaar','Bijbetalen','Nog {n} drankjes voor een gratis drankje.']
+  };
+  const label = i => (rotulos[L()] || rotulos.pt)[i];
+  let painel='cards', destaque='', escolha='', revisao=null;
+  function inicializarPainel(){ painel='cards'; destaque=escolha=''; revisao=null; }
+  function fotoConta(src){
+    return '<img loading="lazy" alt="" src="'+E(src || 'img/logo.webp')+'">';
+  }
+  function htmlCartao(k,principal){
+    const c=conta.cartao?.[k]||{n:0}, n=c.n, foto=fotoConta('img/p/'+fotosCartao[k]+'.webp');
+    const inicio='<button type="button" data-a="cartao" data-v="'+k+'" class="c-cartao ep-cat-'+k;
+    if(!principal)return inicio+'">'+foto+'<b>'+T(k)+'</b><span class="ep-bar"><progress max="9" value="'+n+'"></progress>'+n+'/9</span></button>';
+    const urgente=c.expira && c.expira-Date.now()<=3*864e5;
+    const selos=Array.from({length:9},(_,i)=>'<span class="'+(i<n?'on':'')+'">'+(i<n?'✓':i+1)+'</span>').join('');
+    return inicio+' ep-main">'+foto+'<small>'+T('de9').replace('{n}',n)+'</small><b>'+T(k)+'</b><span class="ep-copy">'+
+      (n===8?label(5):n?label(14).replace('{n}',9-n):T('vazio'))+'</span><span class="c-selos" aria-hidden="true">'+selos+'</span>'+
+      '<span class="ep-date'+(urgente?' ep-urgent':'')+'">'+(n&&c.expira?T('sai').replace('{d}',dataC(c.expira)):T('chkFora'))+'</span></button>';
+  }
+  function bebida(n){
+    const f=acharItem(n);
+    return f && !esgotados.includes(f.item.n) && !(mode==='entrega'&&f.item.nd) &&
+      ['BEBIDAS FRIAS','BEBIDAS GELADAS','BEBIDAS QUENTES','MATCHA & COCO','SUMOS NATURAIS','SMOOTHIES/ MILKSHAKE/ BATIDOS'].includes(f.cat.cat.replace(/&amp;/g,'&'));
+  }
+  function preferidas(){
+    const freq=new Map();
+    for(const p of conta.hist||[])if(p.est==='confirmado')for(const linha of p.itens||[]){
+      const x=linhaAnterior(linha);
+      if(x && bebida(x.n))freq.set(x.n,(freq.get(x.n)||0)+x.q);
+    }
+    return [...freq.keys()].sort((a,b)=>freq.get(b)-freq.get(a));
+  }
+  function produtosConta(lista){
+    return '<div class="ep-favs">'+lista.map(n=>'<button type="button" data-a="produto" data-v="'+E(n)+'">'+fotoConta(fotoProd(n))+'<strong>'+E(td(n))+'</strong></button>').join('')+'</div>';
+  }
+  function cartoesConta(){
+    const ks=Object.keys(fotosCartao).sort((a,b)=>(conta.cartao?.[b]?.n||0)-(conta.cartao?.[a]?.n||0));
+    const k=ks.includes(destaque)?destaque:ks[0], fav=preferidas().slice(0,4);
+    return htmlOfertas()+'<div class="c-cartoes">'+htmlCartao(k,true)+
+      '<details class="ep-rules"><summary>'+label(4)+'</summary>'+T('regra')+' '+T('regra2')+' '+(conta.regras?.teto==='media'?T('teto'):'')+'</details>'+
+      '<strong class="ep-title">'+label(3)+'</strong>'+ks.filter(x=>x!==k).map(x=>htmlCartao(x,false)).join('')+'</div>'+
+      (fav.length?'<h4 class="ep-title">'+label(7)+'</h4>'+produtosConta(fav):'');
+  }
+  function historicoConta(){
+    const hs=conta.hist||[];
+    if(!hs.length)return '<p class="c-nota">'+T('semhist')+'</p>';
+    return hs.map((p,pos)=>{
+      const linhas=(p.itens||[]).map(txt=>{
+        const x=linhaAnterior(txt);
+        return '<div class="ep-line">'+fotoConta(x&&fotoProd(x.n))+'<span>'+E(txt)+'</span></div>';
+      }).join('');
+      const est=['confirmado','cancelado'].includes(p.est)?p.est:'aguarda';
+      return '<article class="c-ped"><div><span>'+dataC(p.t)+' · '+E(TS(p.modo==='entrega'?'entrega':'recolha'))+'</span><em class="'+est+'">'+T(est)+'</em></div>'+linhas+
+        '<div><b>'+E(p.total)+' ECV</b><button type="button" class="c-repetir" data-a="repetir" data-v="'+pos+'">↻ '+E(TS('repetir'))+'</button></div></article>';
+    }).join('');
+  }
+  function editarPedido(){
+    const p=revisao;
+    return '<form data-f="rever">'+p.itens.map((txt,i)=>{
+      const x=linhaAnterior(txt), item=x&&acharItem(x.n)?.item;
+      const desc=x?String(txt).replace(/^\d+x /,'').replace(/\((Grande|Médio), /,'(').replace(/ \((Grande|Médio)\)$/,''):txt;
+      return '<article class="c-ped"><div class="ep-line">'+fotoConta(x&&fotoProd(x.n))+'<span>'+E(desc)+'</span></div>'+
+        (item?.g?'<div class="chips">'+['M','G'].map(s=>'<label class="ep-size"><input type="radio" name="tam'+i+'" value="'+s+'" '+(x.m.size===s?'checked':'')+'> '+s+' · '+(s==='G'?item.g:item.p)+' ECV</label>').join('')+'</div>':'')+
+        (x?'<div class="ep-q">'+label(8)+'<button type="button" data-a="q" data-v="-1">−</button><input aria-label="'+label(8)+'" required type="number" min="1" max="99" name="q'+i+'" value="'+x.q+'"><button type="button" data-a="q" data-v="1">+</button></div>':'')+'</article>';
+    }).join('')+'<button class="go" type="submit">'+label(9)+'</button><button type="button" class="gs" data-a="tab" data-v="hist">'+T('voltar')+'</button></form>';
   }
   /* a categoria como o site a escreve no carrinho (ex.: "MATCHA &amp; COCO") */
   function catDoSite(nome) {
@@ -191,8 +255,11 @@
   function ofertaEmUso(o) { try { return !!(promo && promo.c === o.c); } catch (e) { return false; } }
   function htmlOfertas() {
     return (conta.ofertas || []).map(function (o) {
-      return '<div class="c-oferta"><b>🎁 ' + T("gratis").replace("{c}", T(o.k + "1")) + '</b><span>' + (o.v > 0 ? T("ateV").replace("{v}", o.v) + " · " : "") + T("valida").replace("{d}", dataC(o.ate)) + '</span>' +
-        '<button type="button" data-a="usar" data-c="' + E(o.c) + '"' + (ofertaEmUso(o) ? " disabled" : "") + '>' + T(ofertaEmUso(o) ? "emuso" : "usar") + '</button></div>';
+      const cat=catDoSite(o.cat), aplica=temCategoria(cat), aberta=escolha===o.c;
+      const produtos=aberta&&!aplica?(MENU.find(m=>m.cat===cat)?.items||[]).filter(i=>bebida(i.n)).map(i=>i.n):[];
+      return '<div class="c-oferta"><small>'+label(12)+'</small><b>'+T("gratis").replace("{c}",T(o.k+"1"))+'</b><span>'+(o.v>0?T("ateV").replace("{v}",o.v)+" · ":"")+T("valida").replace("{d}",dataC(o.ate))+'</span>'+
+        '<button type="button" data-a="'+(aplica?'usar':'escolher')+'" data-c="'+E(o.c)+'"'+(ofertaEmUso(o)?' disabled':'')+'>'+(aplica?T(ofertaEmUso(o)?'emuso':'usar'):label(6))+'</button></div>'+
+        (aberta&&!aplica?(produtos.length?produtosConta(produtos):'<p>'+E(TS("acabou"))+'</p>'):'');
     }).join("");
   }
   /* 17-11-2026: duas moradas de entrega (principal e secundária), cada uma com localização captada pelo telemóvel */
@@ -228,22 +295,19 @@
   }
   function htmlDentro() {
     if (!ed) { var p = conta.prefs || {}; ed = { nome: conta.nome, modo: p.modo || "recolha", ms: moradasDe(p) }; }
-    var h = '<h3>' + T("ola").replace("{n}", E(conta.nome.split(" ")[0])) + '</h3>' + htmlMsg() +
-      '<div class="lbl">' + T("cartao") + '</div><div class="c-cartoes">' + Object.keys(conta.cartao || {}).sort(function (a, b) { return conta.cartao[b].n - conta.cartao[a].n; }).map(htmlCartao).join("") + '</div>' + htmlOfertas() +
-      '<div class="c-nota">' + T("regra") + ' ' + T("regra2") + ((conta.regras && conta.regras.teto === "media") ? " " + T("teto") : "") + '</div>' +
+    let h='<div class="ep-head">'+fotoConta('img/logo.webp')+'<h3>'+T("ola").replace("{n}",E(conta.nome.split(" ")[0]))+'</h3>'+
+      '<button data-a="tab" data-v="perfil" aria-pressed="'+(painel==='perfil')+'">'+label(0)+'</button><button data-a="fechar" aria-label="'+T('voltar')+'">×</button></div>'+
+      '<div class="ep-tabs">'+['cards','hist'].map((v,i)=>'<button data-a="tab" data-v="'+v+'" aria-pressed="'+(painel===v)+'">'+label(i+1)+'</button>').join('')+'</div>'+htmlMsg();
+    if(painel==='cards')return h+cartoesConta();
+    if(painel==='hist')return h+(revisao?editarPedido():historicoConta());
+    h+=
       '<form data-f="guardar" novalidate><div class="lbl">' + T("dados") + '</div>' +
       '<input class="fld" id="pNome" autocomplete="name" maxlength="60" value="' + E(ed.nome) + '" aria-label="' + T("nome") + '">' +
       '<input class="fld" value="' + E(conta.tel) + '" disabled aria-label="' + T("tel") + '" style="margin-top:8px;opacity:.7">' +
       '<div class="lbl">' + TS("comorec2") + '</div><div class="chips"><button type="button" class="chip' + (ed.modo === "recolha" ? " sel" : "") + '" data-a="modo" data-v="recolha">' + TS("recolha") + '</button><button type="button" class="chip' + (ed.modo === "entrega" ? " sel" : "") + '" data-a="modo" data-v="entrega">' + TS("entrega") + '</button></div>' +
       '<div id="pEnt" style="display:' + (ed.modo === "entrega" ? "block" : "none") + '">' +
       htmlMorada(0) + htmlMorada(1) +
-      '</div><button class="go" type="submit"' + (ocupado ? " disabled" : "") + '>' + (ocupado ? T("aguarde") : T("guardar")) + '</button></form>' +
-      '<div class="lbl">' + T("hist") + '</div>';
-    var hs = conta.hist || [];
-    if(hs.length)h=h.replace('<form data-f="guardar"', '<button type="button" class="c-hist-atalho" data-a="hist">'+E(T("hist"))+' ↓</button><form data-f="guardar"');
-    h += hs.length ? hs.map(function (p, pos) {
-      return '<div class="c-ped"><div><span>' + dataC(p.t) + ' · ' + (p.total | 0) + ' ECV</span><em class="' + E(p.est) + '">' + T(TX.pt[p.est] ? p.est : "aguarda") + '</em></div><p>' + (p.itens || []).map(E).join("<br>") + '</p><button class="c-repetir" type="button" data-a="repetir" data-v="' + pos + '">↻ ' + E(TS("repetir")) + '</button></div>';
-    }).join("") : '<div class="c-nota">' + T("semhist") + '</div>';
+      '</div><button class="go" type="submit"' + (ocupado ? " disabled" : "") + '>' + (ocupado ? T("aguarde") : T("guardar")) + '</button></form>';
     h += '<div class="c-links"><button type="button" data-a="vista" data-v="senha">' + T("mudar") + '</button><button type="button" data-a="sair">' + T("sair") + '</button><button type="button" class="per" data-a="vista" data-v="apagar">' + T("apagar") + '</button></div>' +
       '<button class="gs" type="button" data-a="fechar">' + T("voltar") + '</button>';
     return h;
@@ -266,10 +330,14 @@
   }
   function desenhar() {
     if (!folha) return;
+    const formAnterior=folha.querySelector('[data-f="rever"]');
+    const ajustes=formAnterior&&revisao?new FormData(formAnterior):null;
     var antes = guardarCampos(), foco = document.activeElement && document.activeElement.id;
     var corpo = !sessao ? htmlFora() : (!conta ? '<h3>' + T("conta") + '</h3><div class="sd">' + T("aguarde") + '</div>' + htmlMsg() + '<div class="c-links"><button type="button" data-a="sair">' + T("sair") + '</button></div>' :
       (vista === "senha" ? htmlSenha() : vista === "apagar" ? htmlApagar() : htmlDentro()));
     folha.innerHTML = '<div class="grab"></div>' + corpo;
+    const novoForm=folha.querySelector('[data-f="rever"]');
+    if(novoForm&&ajustes)for(const [k,v] of ajustes)if(novoForm.elements[k])novoForm.elements[k].value=v;
     Object.keys(antes).forEach(function (id) { var i = $(id); if (i && !i.disabled && id.charAt(0) !== "p") i.value = antes[id]; });
     if (foco && $(foco) && folha.contains($(foco))) { try { $(foco).focus(); } catch (e) { } }
   }
@@ -287,6 +355,7 @@
     else {
       h = T("chkDentro").replace("{n}", E((conta ? conta.nome : nomeGuardado).split(" ")[0])) + ' <button type="button" data-a="abrir">' + T("ver") + '</button>';
       if (conta) (conta.ofertas || []).forEach(function (o) {
+        if(ofertaEmUso(o)&&o.v>0)h+='<div class="ep-saving">'+label(13)+' <b>'+Math.max(0,maisCaraDaCat(catDoSite(o.cat))-o.v)+' ECV</b></div>';
         h += '<button type="button" class="of" data-a="usar" data-c="' + E(o.c) + '"' + (ofertaEmUso(o) ? " disabled" : "") + '>🎁 ' + (ofertaEmUso(o) ? T("emuso") : T("usar") + ": " + T("gratis").replace("{c}", T(o.k + "1"))) + '</button>';
       });
     }
@@ -296,7 +365,7 @@
   function tudo() { desenhar(); desenharBotao(); desenharChk(); }
 
   /* ---------------- acções ---------------- */
-  function abrir() { msg = null; if (sessao) carregar(); desenhar(); show("contaSheet"); folha.scrollTop = 0; }
+  function abrir() { inicializarPainel(); msg = null; if (sessao) carregar(); desenhar(); show("contaSheet"); folha.scrollTop = 0; }
   function usar(cod) {
     var o = conta && (conta.ofertas || []).filter(function (x) { return x.c === cod; })[0];
     if (!o) return;
@@ -312,6 +381,7 @@
   }
   async function submeter(f) {
     if (ocupado) return;
+    if(f.dataset.f==='rever')return repetirConta(new FormData(f));
     var tipo = f.getAttribute("data-f"), d, v = function (id) { return $(id) ? $(id).value : ""; };
     msg = null;
     if (tipo === "guardar") {
@@ -400,8 +470,8 @@
     if(i.g&&!m.size)m.size="M";
     return {q,n,m};
   }
-  async function repetirConta(pos){
-    const p=conta?.hist?.[pos];
+  async function repetirConta(form){
+    const p=revisao, origem=sessao;
     if(!p||ocupado)return;
     if(cart.length&&!confirm("Substituir os artigos no carrinho por este pedido?"))return;
     ocupado=true;
@@ -411,7 +481,12 @@
       const items=(p.itens||[]).map(linhaAnterior);
       if(!items.length||items.some(x=>!x))return alert("O menu mudou. Escolha novamente os artigos deste pedido.");
       if(p.itens.length===12&&!confirm("O histórico guarda até 12 linhas por pedido. Confirme os artigos no carrinho antes de enviar."))return;
-      if(!conta||!sessao)return;
+      if(!conta||!sessao||origem!==sessao||revisao!==p)return;
+      items.forEach((item,i)=>{
+        const q=Number(form.get('q'+i)), tam=form.get('tam'+i);
+        if(Number.isInteger(q)&&q>=1&&q<=99)item.q=q;
+        if(tam==='M'||tam==='G')item.m.size=tam;
+      });
       closeAll();
       repetirItensEP({items,mode:p.modo});
     }finally{ocupado=false;}
@@ -419,8 +494,23 @@
   function clique(ev) {
     var b = ev.target.closest("[data-a]"); if (!b) return;
     var a = b.getAttribute("data-a"), v = b.getAttribute("data-v");
-    if (a === "hist") { folha.querySelector(".c-ped")?.scrollIntoView({block:"center",behavior:"smooth"}); return; }
-    if (a === "repetir") return repetirConta(+v);
+    if(a==="q"){
+      const input=b.parentNode.querySelector("input");
+      if(+v>0)input.stepUp();else input.stepDown();
+      return;
+    }
+    if(a==="produto"){closeAll();abrirProduto(v);return;}
+    if(["tab","cartao","repetir","escolher"].includes(a)){
+      lerCampos();msg=null;
+      if(a==="tab"){destaque="";painel=v;revisao=null;escolha="";}
+      if(a==="cartao"){
+        if(b.classList.contains("ep-main")){const r=folha.querySelector(".ep-rules");r.open=!r.open;return;}
+        destaque=v;
+      }
+      if(a==="repetir")revisao=conta.hist[+v];
+      if(a==="escolher")escolha=escolha===b.dataset.c?"":b.dataset.c;
+      desenhar();folha.scrollTop=0;return;
+    }
     if (a === "abrir") return abrir();
     if (a === "fechar") return closeAll();
     if (a === "usar") return usar(b.getAttribute("data-c"));
@@ -496,6 +586,11 @@
     folha = document.createElement("div"); folha.className = "sheet"; folha.id = "contaSheet"; folha.setAttribute("role", "dialog"); folha.setAttribute("aria-modal", "true");
     folha.setAttribute("data-clarity-mask", "true");
     cs.parentNode.insertBefore(folha, cs);
+    folha.addEventListener("error",function(e){
+      const i=e.target;
+      if(i.tagName!=="IMG"||i.src.endsWith("/img/logo.webp"))return;
+      i.src=i.src.endsWith("-hd.webp")?i.src.replace(/-hd\.webp$/,".webp"):"img/logo.webp";
+    },true);
     folha.addEventListener("click", clique);
     folha.addEventListener("submit", function (ev) { ev.preventDefault(); submeter(ev.target); });
     chk = document.createElement("div"); chk.className = "conta-chk"; chk.id = "contaChk"; chk.addEventListener("click", clique);
