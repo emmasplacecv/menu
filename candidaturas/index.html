@@ -282,7 +282,7 @@ let R = {}, passo = 0, inicio = Date.now(), aEnviar = false;
 try { const g = JSON.parse(localStorage.getItem(LS) || "null"); if (g && g.R) { R = g.R; passo = Math.min(g.passo || 0, NPASSOS); inicio = g.inicio || inicio; } } catch (e) {}
 try { localStorage.removeItem("ep_cand_rascunho"); localStorage.removeItem("ep_cand_rascunho_v5"); } catch (e) {}   // rascunhos das versões anteriores (perguntas diferentes)
 R._ord = R._ord || {};
-function guardar() { try { localStorage.setItem(LS, JSON.stringify({ R, passo, inicio })); } catch (e) {} }
+function guardar() { try { localStorage.setItem(LS, JSON.stringify({ R, passo, inicio })); return true; } catch (e) { return false; } }
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const visivel = q => !q.se || q.se(R);
@@ -422,26 +422,68 @@ function seguir() {
   if (passo === NPASSOS) return enviar();
   passo++; guardar(); desenhar("ir"); scrollTo(0, 0);
 }
+// O Worker lê o corpo como texto e interpreta o JSON. Um pedido simples
+// dispensa a chamada OPTIONS prévia nos navegadores móveis.
+async function entregar(body) {
+  const controlo = new AbortController();
+  const limite = setTimeout(() => controlo.abort(), 20000);
+  try {
+    const r = await fetch(CFG.API + "/candidatura", {
+      method: "POST", body, signal: controlo.signal, credentials: "omit",
+      redirect: "error", referrerPolicy: "no-referrer",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" }
+    });
+    const texto = await r.text();
+    let d;
+    try { d = JSON.parse(texto); } catch (_) {}
+    if (r.ok && d?.ok === true) return;
+    const msg = typeof d?.erro === "string" ? d.erro : "";
+    const e = new Error(msg || ("O serviço de candidaturas não confirmou a receção (HTTP " + r.status + ")."));
+    e.status = r.status;
+    e.repetida = r.status === 409 && !!msg;
+    e.velho = r.status === 400 && Array.isArray(d?.faltam) && d.faltam.some(id => !acharQ(id).id || (R[id] != null && R[id] !== ""));
+    e.transitorio = [502,503,504].includes(r.status) && !msg;
+    throw e;
+  } finally { clearTimeout(limite); }
+}
 async function enviar() {
-  if (aEnviar) return; aEnviar = true; const b = $("seguir"); b.disabled = true; b.textContent = "A enviar…";
-  const de = (new URLSearchParams(location.search).get("de") || "").slice(0, 20);   // origem do link: ?de=instagram, ?de=tiktok…
-  const corpo = { r: Object.assign({}, R, { _ord: undefined }), de, seg: Math.round((Date.now() - inicio) / 1000), mel: ($("mel") || {}).value || "" };
+  if (aEnviar) return;
+  aEnviar = true;
+  const b = $("seguir"), barra = $("barra"), corpo = $("corpo");
+  const gravado = guardar();
+  b.disabled = true; b.textContent = "A enviar…";
+  barra.inert = corpo.inert = true;
+  const de = (new URLSearchParams(location.search).get("de") || "").slice(0, 20);
+  const body = JSON.stringify({ r: { ...R, _ord: undefined }, de, seg: Math.round((Date.now() - inicio) / 1000), mel: $("mel")?.value || "" });
+  let recebido = !CFG.API;
   try {
     if (CFG.API) {
-      const r = await fetch(CFG.API + "/candidatura", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
-      let d = null; try { d = await r.json(); } catch (x) {}
-      if (!d || !d.ok) { const e = new Error((d && d.erro) || ""); e.servidor = !!(d && d.erro); e.repetida = r.status === 409;
-        e.velho = r.status === 400 && d && Array.isArray(d.faltam) && d.faltam.some(id => !acharQ(id).id || (R[id] != null && R[id] !== ""));   // servidor ainda com as perguntas/opções antigas
-        throw e; }
+      try { await entregar(body); }
+      catch (e) {
+        if (!(e.transitorio || e.name === "TypeError") || navigator.onLine === false) throw e;
+        b.textContent = "A tentar novamente…";
+        await new Promise(resolve => setTimeout(resolve, 1200));
+        await entregar(body);
+      }
+      recebido = true;
     }
-    try { localStorage.removeItem(LS); localStorage.setItem("ep_cand_enviada", "1"); } catch (e) {}
-    obrigado();
   } catch (e) {
-    if (e.repetida) { try { localStorage.removeItem(LS); } catch (x) {} alert(e.message); obrigado(); return; }
-    aEnviar = false; b.disabled = false; b.textContent = "Enviar candidatura";
-    if (e.velho) { alert("Estamos a actualizar o formulário neste momento. As tuas respostas ficaram guardadas neste telemóvel — tenta enviar outra vez daqui a algumas horas."); return; }
-    alert(e.servidor ? e.message : "Não foi possível enviar. Verifica a internet e tenta outra vez — as respostas continuam guardadas.");
+    if (e.repetida) { recebido = true; alert(e.message); }
+    else {
+      const aviso = gravado ? "As tuas respostas ficaram guardadas neste navegador." : "Mantém esta página aberta para não perderes as respostas.";
+      const mensagem = e.velho ? "Estamos a actualizar o formulário neste momento." :
+        e.status ? e.message :
+        e.name === "AbortError" ? "O serviço demorou demasiado a responder." :
+        navigator.onLine === false ? "O dispositivo está sem ligação." : "Não foi possível contactar o serviço de candidaturas.";
+      alert(mensagem + " " + aviso + (e.status === 400 && !e.velho ? "" : " Tenta novamente daqui a pouco."));
+    }
+  } finally {
+    barra.inert = corpo.inert = false;
+    if (!recebido) { aEnviar = false; b.disabled = false; b.textContent = "Enviar candidatura"; }
   }
+  if (!recebido) return;
+  try { localStorage.removeItem(LS); localStorage.setItem("ep_cand_enviada", "1"); } catch (_) {}
+  obrigado();
 }
 function confetes() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -460,7 +502,7 @@ function obrigado() {
     <p class="sub">Recebemos a tua candidatura. Se passares à 2.ª fase, recebes um convite por WhatsApp para a entrevista presencial, em até ${CFG.dias} dias.</p>
     ${CFG.API ? "" : '<p class="nota">(Pré-visualização: nada foi enviado.)</p>'}</div>`;
   $("barra").innerHTML = `<a class="bt" href="/" style="display:grid;place-items:center;text-decoration:none">Ver o nosso menu</a>`;
-  scrollTo(0,0); confetes();
+  scrollTo(0,0); try { confetes(); } catch (_) {}
 }
 desenhar("anim");
 </script>
