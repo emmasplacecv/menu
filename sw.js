@@ -6,10 +6,10 @@
    NÃO mexe nos painéis (/admin, /cozinha, /vendas): têm o seu próprio service worker.
    Os dados do servidor (menu, preços, esgotados) são guardados pela própria página (ver app.js),
    e os envios (pedidos, comprovativos) nunca passam por aqui. */
-const VERSAO = "ep-site-v6";            /* mudar o número sempre que a lista ESSENCIAL mudar */
+const VERSAO = "ep-site-v7";            /* mudar o número sempre que a lista ESSENCIAL mudar */
 const FOTOS = "ep-site-fotos";          /* fotos e letra: cache à parte, limitada */
-const ESSENCIAL = ["/", "/desenho.js?v=2", "/menu-v2.js?v=7", "/menu-v2.css?v=5", "/app.js", "/app.css", "/movel.js", "/movel.css", "/stock.js?v=1", "/stock-cliente.js?v=1", "/conta.js", "/conta.css",
-  "/cartao.js", "/cartao.css", "/pedidos.js?v=799", "/menu-base.json", "/manifest.webmanifest", "/img/logo.webp",
+const ESSENCIAL = ["/", "/menu/", "/desenho.js?v=2", "/menu-v2.js?v=7", "/menu-v2.css?v=5", "/app.js", "/app.css", "/movel.js", "/movel.css", "/stock.js?v=1", "/stock-cliente.js?v=1", "/conta.js", "/conta.css",
+  "/cartao.js", "/cartao.css", "/pedidos.js?v=800", "/menu-base.json", "/manifest.webmanifest", "/img/logo.webp",
   "/app/icon-192.png", "/legal.css", "/natal.css?v=2", "/natal.js?v=2"];
 const PAINEIS = /^\/(admin|cozinha|vendas)(\/|$)/;
 const MAX_FOTOS = 160;
@@ -42,7 +42,7 @@ function redePrimeiro(ev, chaveCache) {
   return new Promise(resolve => {
     let feito = false;
     const daCopia = () => caches.match(chaveCache || req, { ignoreSearch: !chaveCache && req.mode === "navigate" })
-      .then(c => c || (req.mode === "navigate" ? caches.match("/") : null));
+      .then(c => c || (req.mode === "navigate" ? caches.match("/menu/") : null));
     const t = setTimeout(() => daCopia().then(c => { if (c && !feito) { feito = true; resolve(c); } }), 6000);
     /* 19-11-2026: pergunta sempre ao site se há versão nova (cache "no-cache": sem isto o telemóvel podia
        usar durante 10 min a cópia do navegador e mostrar preços antigos depois de uma publicação) */
@@ -80,7 +80,8 @@ self.addEventListener("fetch", ev => {
     if (req.mode === "navigate") {
       /* a página principal guarda-se sempre como "/", com ou sem ?app=1, #pedidos, ?cartao=… */
       const principal = u.pathname === "/" || u.pathname === "/index.html";
-      return ev.respondWith(redePrimeiro(ev, principal ? "/" : null));
+      const menu = ["/menu", "/menu/", "/menu/index.html"].includes(u.pathname);
+      return ev.respondWith(redePrimeiro(ev, menu ? "/menu/" : principal ? "/" : null));
     }
     if (/\.(webp|jpe?g|png|svg|gif)$/i.test(u.pathname)) return ev.respondWith(copiaPrimeiro(ev));
     return ev.respondWith(redePrimeiro(ev));                                   /* .js, .css, .json, .pdf */

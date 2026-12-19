@@ -5,7 +5,7 @@
   "description": "Menu e encomendas da Emma's Place, Plateau, Praia. Funciona sem rede.",
   "lang": "pt",
   "dir": "ltr",
-  "start_url": "/?app=1",
+  "start_url": "/menu?app=1",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
@@ -19,7 +19,7 @@
     { "src": "/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Os meus pedidos", "short_name": "Pedidos", "url": "/?app=1#pedidos", "icons": [{ "src": "/app/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Menu", "short_name": "Menu", "url": "/?app=1#menu", "icons": [{ "src": "/app/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Os meus pedidos", "short_name": "Pedidos", "url": "/menu?app=1#pedidos", "icons": [{ "src": "/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Menu", "short_name": "Menu", "url": "/menu?app=1#menu", "icons": [{ "src": "/app/icon-192.png", "sizes": "192x192" }] }
   ]
 }

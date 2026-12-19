@@ -501,7 +501,7 @@ function obrigado() {
     <h2>Obrigado${R.nome ? ", " + esc(primeiroNome()) : ""}!</h2>
     <p class="sub">Recebemos a tua candidatura. Se passares à 2.ª fase, recebes um convite por WhatsApp para a entrevista presencial, em até ${CFG.dias} dias.</p>
     ${CFG.API ? "" : '<p class="nota">(Pré-visualização: nada foi enviado.)</p>'}</div>`;
-  $("barra").innerHTML = `<a class="bt" href="/" style="display:grid;place-items:center;text-decoration:none">Ver o nosso menu</a>`;
+  $("barra").innerHTML = `<a class="bt" href="/menu" style="display:grid;place-items:center;text-decoration:none">Ver o nosso menu</a>`;
   scrollTo(0,0); try { confetes(); } catch (_) {}
 }
 desenhar("anim");

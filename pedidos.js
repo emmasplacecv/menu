@@ -357,7 +357,7 @@
       s.addEventListener("click", function (ev) {
         var b = ev.target.closest("[data-a]"); if (!b) return;
         if (b.getAttribute("data-a") === "copiar") {
-          var u = location.origin + "/?app=1";
+          var u = location.origin + "/menu?app=1";
           try { navigator.clipboard.writeText(u).then(function () { b.textContent = T("copiado"); }); } catch (e) { prompt("", u); }
         } else fechar();
       });
