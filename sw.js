@@ -6,7 +6,7 @@
    NÃO mexe nos painéis (/admin, /cozinha, /vendas): têm o seu próprio service worker.
    Os dados do servidor (menu, preços, esgotados) são guardados pela própria página (ver app.js),
    e os envios (pedidos, comprovativos) nunca passam por aqui. */
-const VERSAO = "ep-site-v7";            /* mudar o número sempre que a lista ESSENCIAL mudar */
+const VERSAO = "ep-site-v8";            /* mudar o número sempre que a lista ESSENCIAL mudar */
 const FOTOS = "ep-site-fotos";          /* fotos e letra: cache à parte, limitada */
 const ESSENCIAL = ["/", "/menu/", "/desenho.js?v=2", "/menu-v2.js?v=7", "/menu-v2.css?v=5", "/app.js", "/app.css", "/movel.js", "/movel.css", "/stock.js?v=1", "/stock-cliente.js?v=1", "/conta.js", "/conta.css",
   "/cartao.js", "/cartao.css", "/pedidos.js?v=800", "/menu-base.json", "/manifest.webmanifest", "/img/logo.webp",
@@ -46,8 +46,12 @@ function redePrimeiro(ev, chaveCache) {
     const t = setTimeout(() => daCopia().then(c => { if (c && !feito) { feito = true; resolve(c); } }), 6000);
     /* 19-11-2026: pergunta sempre ao site se há versão nova (cache "no-cache": sem isto o telemóvel podia
        usar durante 10 min a cópia do navegador e mostrar preços antigos depois de uma publicação) */
+    /* O Pages redireciona /menu para /menu/. Uma resposta já redirecionada
+       pode ser rejeitada pelo navegador em navegações controladas pela app. */
+    const destino = new URL(req.url);
+    if (chaveCache === "/menu/") destino.pathname = "/menu/";
     const pedido = req.mode === "navigate"
-      ? new Request(req.url, { cache: "no-cache", credentials: "same-origin" })
+      ? new Request(destino.href, { cache: "no-cache", credentials: "same-origin" })
       : new Request(req, { cache: "no-cache" });
     fetch(pedido).then(r => {
       clearTimeout(t);
